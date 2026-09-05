@@ -1,0 +1,14 @@
+.fixtures {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+
+.fixtures__item {
+  margin-block: 2rem;
+}
+
+.fixtures__item svg {
+  max-width: 100%;
+  height: auto;
+}

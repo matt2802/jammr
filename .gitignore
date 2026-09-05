@@ -8,6 +8,9 @@ build/
 # test / coverage
 coverage/
 
+# TypeScript incremental build info
+*.tsbuildinfo
+
 # local env
 .env
 .env.local
