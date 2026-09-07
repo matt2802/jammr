@@ -8,6 +8,9 @@ export type Chord = DiatonicTriad;
 /** Whether chord labels read as Roman numerals or note names. */
 export type LabelStyle = 'number' | 'name';
 
+/** A multi-toggle subset shown on the pentatonic board (spec §3.3). */
+export type PentatonicFilter = 'box1' | 'box4' | 'box1Diagonal' | 'box4Diagonal';
+
 export interface Session {
   /** Tonic, spelled for the key. */
   key: string;
@@ -19,6 +22,8 @@ export interface Session {
   /** Slot → integer nudge applied on top of the global position for that one chord. */
   perChordShapeOverrides: Record<number, number>;
   labelStyle: LabelStyle;
+  /** Which subsets the pentatonic board emphasises — independent multi-toggles. */
+  pentatonicFilters: PentatonicFilter[];
 }
 
 export type SessionAction =
@@ -29,4 +34,5 @@ export type SessionAction =
   | { type: 'removeChord'; slot: number }
   | { type: 'moveChord'; slot: number; delta: 1 | -1 }
   | { type: 'stepPosition'; delta: 1 | -1 }
-  | { type: 'nudgeChord'; slot: number; delta: 1 | -1 };
+  | { type: 'nudgeChord'; slot: number; delta: 1 | -1 }
+  | { type: 'togglePentatonicFilter'; filter: PentatonicFilter };

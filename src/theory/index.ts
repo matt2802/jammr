@@ -18,6 +18,16 @@ export { diatonicTriads } from './diatonic';
 export { pentatonicNotes } from './pentatonic';
 
 export {
+  BOARD_FRETS,
+  boxWindow,
+  cellKey,
+  diagonalExtension,
+  landmarkBox,
+  pentatonicBoard,
+} from './fretboard';
+export type { BoardTone } from './fretboard';
+
+export {
   cagedTargets,
   defaultPosition,
   gripChoices,

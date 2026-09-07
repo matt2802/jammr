@@ -18,7 +18,8 @@ describe('<App> — start from key', () => {
 
     const items = () => container.querySelectorAll('[data-testid="chord-strip-item"]');
     expect(items()).toHaveLength(4);
-    expect(container.querySelectorAll('[data-testid="fretboard"]')).toHaveLength(4);
+    const strip = container.querySelector('[data-testid="chord-strip"]')!;
+    expect(strip.querySelectorAll('[data-testid="fretboard"]')).toHaveLength(4);
 
     // playable grips near each other on the neck
     const start = baseFrets(container);
@@ -35,5 +36,25 @@ describe('<App> — start from key', () => {
     const afterNudge = baseFrets(container);
     expect(afterNudge[2]).not.toBe(beforeNudge[2]);
     expect(afterNudge.filter((f, i) => f !== beforeNudge[i])).toHaveLength(1);
+  });
+
+  it('shows the full-neck pentatonic board with its box filters', () => {
+    const { container } = render(<App />);
+    const board = container.querySelector('[data-testid="pentatonic-board"]')!;
+    expect(board.querySelector('[data-testid="fretboard"]')?.getAttribute('aria-label')).toBe(
+      'Fretboard, frets 0 to 15',
+    );
+    // Opens on the faint full-scale wash — no box lifted out yet.
+    expect(
+      board.querySelector('[data-testid="filter-box1Diagonal"]')?.getAttribute('aria-pressed'),
+    ).toBe('false');
+    expect(
+      board.querySelector('[data-testid="filter-box4Diagonal"]')?.getAttribute('aria-pressed'),
+    ).toBe('false');
+
+    fireEvent.click(board.querySelector('[data-testid="filter-box1Diagonal"]')!);
+    expect(
+      board.querySelector('[data-testid="filter-box1Diagonal"]')?.getAttribute('aria-pressed'),
+    ).toBe('true');
   });
 });
