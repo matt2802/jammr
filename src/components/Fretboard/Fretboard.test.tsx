@@ -83,6 +83,50 @@ describe('<Fretboard>', () => {
     expect(Number(label?.getAttribute('x'))).toBeLessThan(dotCx - dotR);
   });
 
+  it('renders a multi-colour chord-tone position as a pie of wedges, one per colour', () => {
+    const { container } = render(
+      <Fretboard
+        fretWindow={[0, 5]}
+        positions={[{ string: 1, fret: 1, wedges: ['red', 'blue'] }]}
+      />,
+    );
+    const marker = container.querySelector('[data-testid="position-chord-tone"]');
+    expect(marker).not.toBeNull();
+    const wedges = marker!.querySelectorAll('path');
+    expect(wedges).toHaveLength(2);
+    expect([...wedges].map((w) => w.getAttribute('fill'))).toEqual(['red', 'blue']);
+    expect(container.querySelector('[data-testid="position-dot"]')).toBeNull();
+  });
+
+  it('renders a single-colour chord-tone position as one filled circle', () => {
+    const { container } = render(
+      <Fretboard fretWindow={[0, 5]} positions={[{ string: 1, fret: 1, wedges: ['green'] }]} />,
+    );
+    const marker = container.querySelector('[data-testid="position-chord-tone"]');
+    expect(marker!.querySelectorAll('path')).toHaveLength(0);
+    const circle = marker!.querySelector('circle');
+    expect(circle?.getAttribute('fill')).toBe('green');
+  });
+
+  it('renders an off-scale chord tone as concentric hollow rings, one per colour', () => {
+    const { container } = render(
+      <Fretboard
+        fretWindow={[0, 5]}
+        positions={[{ string: 1, fret: 1, rings: ['red', 'blue'] }]}
+      />,
+    );
+    const marker = container.querySelector('[data-testid="position-chord-tone-outline"]');
+    expect(marker).not.toBeNull();
+    const circles = [...marker!.querySelectorAll('circle')];
+    expect(circles).toHaveLength(2);
+    expect(circles.every((c) => c.getAttribute('fill') === 'none')).toBe(true);
+    expect(circles.map((c) => c.getAttribute('stroke'))).toEqual(['red', 'blue']);
+    // outer ring larger than inner
+    expect(Number(circles[0].getAttribute('r'))).toBeGreaterThan(
+      Number(circles[1].getAttribute('r')),
+    );
+  });
+
   it('renders overlay layer positions on top of the base positions', () => {
     const window: [number, number] = [0, 5];
     const { container } = render(

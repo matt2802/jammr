@@ -13,6 +13,17 @@ export interface FretPosition {
   color?: string;
   /** 'root' renders visually distinct from a plain chord-tone dot. */
   variant?: 'dot' | 'root';
+  /**
+   * Chord-tone highlight: one filled circle per colour, drawn as an equal pie split when
+   * there is more than one (a cell that is a chord tone for several chords at once).
+   * Overrides `variant` / `label`.
+   */
+  wedges?: string[];
+  /**
+   * Off-scale chord-tone highlight: concentric hollow rings, one per colour, outermost
+   * first. Overrides `variant` / `label`.
+   */
+  rings?: string[];
 }
 
 export interface OverlayLayer {
