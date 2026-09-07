@@ -21,6 +21,7 @@ export const initialSession: Session = {
   perChordShapeOverrides: {},
   labelStyle: 'number',
   pentatonicFilters: [],
+  chordToneDegrees: [],
 };
 
 /** Drop the removed slot and slide every higher slot key down by one. */
@@ -157,6 +158,16 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
         pentatonicFilters: active
           ? state.pentatonicFilters.filter((f) => f !== action.filter)
           : [...state.pentatonicFilters, action.filter],
+      };
+    }
+
+    case 'toggleChordToneDegree': {
+      const active = state.chordToneDegrees.includes(action.degree);
+      return {
+        ...state,
+        chordToneDegrees: active
+          ? state.chordToneDegrees.filter((d) => d !== action.degree)
+          : [...state.chordToneDegrees, action.degree],
       };
     }
 

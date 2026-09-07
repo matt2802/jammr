@@ -5,10 +5,32 @@
   padding: 1rem 1.25rem 1.5rem;
 }
 
-.pentatonic-board__filters {
+.pentatonic-board__controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.pentatonic-board__filters,
+.pentatonic-board__degrees {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
+}
+
+.pentatonic-board__degrees {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--border);
+}
+
+.pentatonic-board__control-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .pentatonic-board__board {

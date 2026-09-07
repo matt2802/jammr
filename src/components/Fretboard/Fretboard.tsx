@@ -1,4 +1,12 @@
-import { fretLineX, inlayFrets, noteX, stringExtentX, stringY, viewBox } from './geometry';
+import {
+  fretLineX,
+  inlayFrets,
+  noteX,
+  stringExtentX,
+  stringY,
+  viewBox,
+  wedgePath,
+} from './geometry';
 import { DEFAULT_TUNING, type FretboardProps, type FretPosition } from './types';
 
 /**
@@ -31,7 +39,42 @@ export function Fretboard({
     const isRoot = position.variant === 'root';
     const cx = noteX(position.fret, fretWindow);
     const cy = stringY(position.string);
-    const fill = position.color ?? layerColor ?? '#2b6cb0';
+    const fill = position.color ?? layerColor ?? '#64748b';
+
+    // Chord-tone highlight (Phase 5): a pie of colours in the scale, hollow rings outside it.
+    const HIGHLIGHT_R = 10;
+    if (position.wedges && position.wedges.length > 0) {
+      const colors = position.wedges;
+      return (
+        <g key={key} data-testid="position-chord-tone">
+          {colors.length === 1 ? (
+            <circle cx={cx} cy={cy} r={HIGHLIGHT_R} fill={colors[0]} />
+          ) : (
+            colors.map((c, i) => (
+              <path key={i} d={wedgePath(cx, cy, HIGHLIGHT_R, i, colors.length)} fill={c} />
+            ))
+          )}
+        </g>
+      );
+    }
+    if (position.rings && position.rings.length > 0) {
+      return (
+        <g key={key} data-testid="position-chord-tone-outline">
+          {position.rings.map((c, i) => (
+            <circle
+              key={i}
+              cx={cx}
+              cy={cy}
+              r={HIGHLIGHT_R - i * 3}
+              fill="none"
+              stroke={c}
+              strokeWidth={2}
+            />
+          ))}
+        </g>
+      );
+    }
+
     return (
       <g key={key}>
         <circle

@@ -17,6 +17,9 @@ export { diatonicTriads } from './diatonic';
 
 export { pentatonicNotes } from './pentatonic';
 
+export { chordToneNeckPositions, chordTonePitchClasses } from './chordTones';
+export type { ChordTonePosition, ChordToneRole } from './chordTones';
+
 export {
   BOARD_FRETS,
   boxWindow,

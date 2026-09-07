@@ -202,3 +202,42 @@ describe('sessionReducer — pentatonic filters', () => {
     ).toEqual(filters);
   });
 });
+
+describe('sessionReducer — chord-tone degrees', () => {
+  it('starts with no chord-tone degree highlighted on the board', () => {
+    expect(initialSession.chordToneDegrees).toEqual([]);
+  });
+
+  it('turns a degree on when it is off', () => {
+    const next = sessionReducer(session(), { type: 'toggleChordToneDegree', degree: 'third' });
+    expect(next.chordToneDegrees).toEqual(['third']);
+  });
+
+  it('turns a degree off when it is on', () => {
+    const next = sessionReducer(session({ chordToneDegrees: ['root', 'third'] }), {
+      type: 'toggleChordToneDegree',
+      degree: 'third',
+    });
+    expect(next.chordToneDegrees).toEqual(['root']);
+  });
+
+  it('is an independent multi-select', () => {
+    let next = sessionReducer(session(), { type: 'toggleChordToneDegree', degree: 'root' });
+    next = sessionReducer(next, { type: 'toggleChordToneDegree', degree: 'fifth' });
+    expect(next.chordToneDegrees).toEqual(['root', 'fifth']);
+  });
+
+  it('leaves the degrees untouched when the key or quality changes', () => {
+    const degrees: Session['chordToneDegrees'] = ['third', 'fifth'];
+    expect(
+      sessionReducer(session({ chordToneDegrees: degrees }), { type: 'setKey', key: 'D' })
+        .chordToneDegrees,
+    ).toEqual(degrees);
+    expect(
+      sessionReducer(session({ key: 'C', quality: 'major', chordToneDegrees: degrees }), {
+        type: 'setQuality',
+        quality: 'minor',
+      }).chordToneDegrees,
+    ).toEqual(degrees);
+  });
+});
