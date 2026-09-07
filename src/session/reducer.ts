@@ -21,6 +21,7 @@ export const initialSession: Session = {
   perChordShapeOverrides: {},
   labelStyle: 'number',
   pentatonicFilters: [],
+  activeChordToneChords: [],
 };
 
 /** Drop the removed slot and slide every higher slot key down by one. */
@@ -53,6 +54,16 @@ function overridesAfterSwap(
   return next;
 }
 
+/** Drop the removed slot from the highlight list and slide higher slots down by one. */
+function highlightsAfterRemove(highlights: number[], removed: number): number[] {
+  return highlights.filter((slot) => slot !== removed).map((slot) => (slot > removed ? slot - 1 : slot));
+}
+
+/** Move a highlight between two swapped slot indices. */
+function highlightsAfterSwap(highlights: number[], a: number, b: number): number[] {
+  return highlights.map((slot) => (slot === a ? b : slot === b ? a : slot));
+}
+
 /** A fresh, empty progression for a new key, starting at that key's default position. */
 function restart(session: Session, patch: Partial<Session>): Session {
   const key = patch.key ?? session.key;
@@ -62,6 +73,7 @@ function restart(session: Session, patch: Partial<Session>): Session {
     ...patch,
     progression: [],
     perChordShapeOverrides: {},
+    activeChordToneChords: [],
     cagedPositionIndex: defaultPosition(pitchClass(key), quality),
   };
 }
@@ -97,6 +109,10 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
           state.perChordShapeOverrides,
           action.slot,
         ),
+        activeChordToneChords: highlightsAfterRemove(
+          state.activeChordToneChords,
+          action.slot,
+        ),
       };
     }
 
@@ -113,6 +129,11 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
         progression,
         perChordShapeOverrides: overridesAfterSwap(
           state.perChordShapeOverrides,
+          action.slot,
+          target,
+        ),
+        activeChordToneChords: highlightsAfterSwap(
+          state.activeChordToneChords,
           action.slot,
           target,
         ),
@@ -157,6 +178,17 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
         pentatonicFilters: active
           ? state.pentatonicFilters.filter((f) => f !== action.filter)
           : [...state.pentatonicFilters, action.filter],
+      };
+    }
+
+    case 'toggleChordToneHighlight': {
+      if (!state.progression[action.slot]) return state;
+      const active = state.activeChordToneChords.includes(action.slot);
+      return {
+        ...state,
+        activeChordToneChords: active
+          ? state.activeChordToneChords.filter((s) => s !== action.slot)
+          : [...state.activeChordToneChords, action.slot],
       };
     }
 

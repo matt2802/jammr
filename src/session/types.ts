@@ -24,6 +24,8 @@ export interface Session {
   labelStyle: LabelStyle;
   /** Which subsets the pentatonic board emphasises — independent multi-toggles. */
   pentatonicFilters: PentatonicFilter[];
+  /** Progression slots whose chord tones are lit on the pentatonic board, in the chord's colour. */
+  activeChordToneChords: number[];
 }
 
 export type SessionAction =
@@ -35,4 +37,5 @@ export type SessionAction =
   | { type: 'moveChord'; slot: number; delta: 1 | -1 }
   | { type: 'stepPosition'; delta: 1 | -1 }
   | { type: 'nudgeChord'; slot: number; delta: 1 | -1 }
-  | { type: 'togglePentatonicFilter'; filter: PentatonicFilter };
+  | { type: 'togglePentatonicFilter'; filter: PentatonicFilter }
+  | { type: 'toggleChordToneHighlight'; slot: number };

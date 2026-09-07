@@ -202,3 +202,58 @@ describe('sessionReducer — pentatonic filters', () => {
     ).toEqual(filters);
   });
 });
+
+describe('sessionReducer — chord-tone highlights', () => {
+  it('starts with no chord highlighted on the board', () => {
+    expect(initialSession.activeChordToneChords).toEqual([]);
+  });
+
+  it('turns a slot highlight on when it is off', () => {
+    const next = sessionReducer(session({ progression: [C, G, Am] }), {
+      type: 'toggleChordToneHighlight',
+      slot: 2,
+    });
+    expect(next.activeChordToneChords).toEqual([2]);
+  });
+
+  it('turns a slot highlight off when it is on', () => {
+    const next = sessionReducer(
+      session({ progression: [C, G, Am], activeChordToneChords: [0, 2] }),
+      { type: 'toggleChordToneHighlight', slot: 0 },
+    );
+    expect(next.activeChordToneChords).toEqual([2]);
+  });
+
+  it('slides highlight slots down when an earlier chord is removed', () => {
+    const next = sessionReducer(
+      session({ progression: [C, G, Am], activeChordToneChords: [1, 2] }),
+      { type: 'removeChord', slot: 0 },
+    );
+    expect(next.activeChordToneChords).toEqual([0, 1]);
+  });
+
+  it('drops the removed slot from the highlights', () => {
+    const next = sessionReducer(
+      session({ progression: [C, G, Am], activeChordToneChords: [1] }),
+      { type: 'removeChord', slot: 1 },
+    );
+    expect(next.activeChordToneChords).toEqual([]);
+  });
+
+  it('follows a chord to its new slot when it is moved', () => {
+    const next = sessionReducer(
+      session({ progression: [C, G, Am], activeChordToneChords: [0] }),
+      { type: 'moveChord', slot: 0, delta: 1 },
+    );
+    expect(next.progression).toEqual([G, C, Am]);
+    expect(next.activeChordToneChords).toEqual([1]);
+  });
+
+  it('clears the highlights when the key changes (the progression restarts)', () => {
+    const next = sessionReducer(
+      session({ progression: [C, G], activeChordToneChords: [0, 1] }),
+      { type: 'setKey', key: 'D' },
+    );
+    expect(next.activeChordToneChords).toEqual([]);
+  });
+});
