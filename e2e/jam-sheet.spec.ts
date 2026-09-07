@@ -23,7 +23,7 @@ test.describe('Jam Sheet — start from key', () => {
 
   test('builds C major I–V–vi–IV and moves the grips as a set', async ({ page }) => {
     await buildCMajorLoop(page);
-    await expect(page.getByTestId('fretboard')).toHaveCount(4);
+    await expect(page.getByTestId('chord-strip').getByTestId('fretboard')).toHaveCount(4);
     await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
 
     const start = await baseFrets(page);
