@@ -6,7 +6,10 @@ import { DEFAULT_TUNING, type FretboardProps, type FretPosition } from './types'
  * and the large pentatonic board (only `fretWindow`, size, and `positions` differ).
  *
  * Orientation (keep identical everywhere this is used):
- * - Horizontal neck, headstock to the LEFT: `fretWindow[0]` is the leftmost fret.
+ * - Horizontal neck, headstock to the LEFT: `fretWindow[0]` is the leftmost fret wire.
+ * - A note at fret `f` is drawn in the space to the LEFT of wire `f`, so a window
+ *   `[start, end]` shows playable frets `start + 1 .. end` — pass `start` one fret below
+ *   the lowest note you need to show (or `0` for the nut / open strings).
  * - String 1 (high E) is drawn at the TOP, string 6 (low E) at the BOTTOM.
  * - `tuning` is ordered low → high (default EADGBE), so `tuning[0]` is the low E
  *   (string 6) and `tuning[5]` is the high E (string 1).
@@ -15,6 +18,7 @@ export function Fretboard({
   tuning = DEFAULT_TUNING,
   fretWindow,
   positions = [],
+  color,
   overlays = [],
   showStringLabels = true,
   className,
@@ -45,7 +49,8 @@ export function Fretboard({
             y={cy}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={10}
+            fontSize={11}
+            fontWeight={700}
             fill="white"
           >
             {position.label}
@@ -94,13 +99,14 @@ export function Fretboard({
       {start !== 0 && (
         <text
           data-testid="fret-number"
-          x={fretLineX(start, fretWindow)}
-          y={stringY(6) + 14}
-          textAnchor="middle"
-          fontSize={10}
-          fill="#666"
+          x={leftEdge}
+          y={stringY(6) + 17}
+          textAnchor="start"
+          fontSize={13}
+          fontWeight={700}
+          fill="#444"
         >
-          {start}
+          {start + 1}fr
         </text>
       )}
 
@@ -125,14 +131,14 @@ export function Fretboard({
             y={stringY(string)}
             textAnchor="end"
             dominantBaseline="central"
-            fontSize={10}
-            fill="#666"
+            fontSize={11}
+            fill="#555"
           >
             {tuning[6 - string]}
           </text>
         ))}
 
-      {positions.map((position, i) => renderPosition(position, `base-${i}`))}
+      {positions.map((position, i) => renderPosition(position, `base-${i}`, color))}
 
       {overlays.map((layer, layerIndex) => (
         <g key={layerIndex} opacity={layer.opacity ?? 1}>

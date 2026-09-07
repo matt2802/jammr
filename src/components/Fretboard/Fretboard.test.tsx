@@ -57,12 +57,30 @@ describe('<Fretboard>', () => {
     const { container } = render(<Fretboard fretWindow={[5, 9]} />);
     const label = container.querySelector('[data-testid="fret-number"]');
     expect(label).not.toBeNull();
-    expect(label?.textContent).toBe('5');
+    // window [5, 9] shows playable frets 6..9 — the first space is fret 6.
+    expect(label?.textContent).toBe('6fr');
   });
 
   it('omits the fret-number label when the window starts at the nut', () => {
     const { container } = render(<Fretboard fretWindow={[0, 5]} />);
     expect(container.querySelector('[data-testid="fret-number"]')).toBeNull();
+  });
+
+  it('keeps the fret-number label clear of a note dot on the low-E string at the first fret', () => {
+    // Root-position E-shape barre: root dot on string 6, first shown fret.
+    const { container } = render(
+      <Fretboard
+        fretWindow={[7, 11]}
+        positions={[{ string: 6, fret: 8, variant: 'root', label: '1' }]}
+      />,
+    );
+    const label = container.querySelector('[data-testid="fret-number"]');
+    const dot = container.querySelector('[data-testid="position-root"]');
+    const dotCx = Number(dot?.getAttribute('cx'));
+    const dotR = Number(dot?.getAttribute('r'));
+    // Left-aligned in the margin, entirely left of the dot's horizontal extent.
+    expect(label?.getAttribute('text-anchor')).toBe('start');
+    expect(Number(label?.getAttribute('x'))).toBeLessThan(dotCx - dotR);
   });
 
   it('renders overlay layer positions on top of the base positions', () => {

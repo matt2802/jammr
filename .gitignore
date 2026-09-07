@@ -24,3 +24,11 @@ coverage/
 
 # claude code local settings
 .claude/settings.local.json
+.claude/*.local.md
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

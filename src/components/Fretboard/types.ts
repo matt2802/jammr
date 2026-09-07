@@ -28,6 +28,8 @@ export interface FretboardProps {
   tuning?: Tuning;
   fretWindow: [start: number, end: number];
   positions?: FretPosition[];
+  /** Default dot colour for `positions`, used when a position has no `color` of its own. */
+  color?: string;
   /** Stacked after `positions`, each in its own <g opacity>. */
   overlays?: OverlayLayer[];
   showStringLabels?: boolean;

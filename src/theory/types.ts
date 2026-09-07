@@ -3,10 +3,10 @@
 /** Whether a key is treated as its major tonic or its relative minor. */
 export type KeyQuality = 'major' | 'minor';
 
-/** Triad qualities that occur in diatonic harmony. */
-export type TriadQuality = 'major' | 'minor' | 'diminished';
+/** Triad qualities CAGED covers — the diminished triad is left out of scope. */
+export type TriadQuality = 'major' | 'minor';
 
-/** One diatonic triad: spelled root, quality, and Nashville number (1–7). */
+/** One diatonic triad: spelled root, quality, and scale-degree number (1–7). */
 export interface DiatonicTriad {
   root: string;
   quality: TriadQuality;

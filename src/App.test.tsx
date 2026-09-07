@@ -1,13 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import App from './App';
-import { fixtureDiagrams } from './fixtures/diagrams';
 
-describe('<App>', () => {
-  it('renders a heading for every fixture diagram', () => {
-    render(<App />);
-    for (const { title } of fixtureDiagrams) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+function baseFrets(container: HTMLElement): number[] {
+  return [...container.querySelectorAll('[data-testid="chord-strip-item"]')].map((el) =>
+    Number(el.getAttribute('data-base-fret')),
+  );
+}
+
+describe('<App> — start from key', () => {
+  it('builds C major I–V–vi–IV and controls the grips end to end', () => {
+    const { container } = render(<App />);
+
+    for (const number of [1, 5, 6, 4]) {
+      fireEvent.click(container.querySelector(`[data-testid="palette-chord-${number}"]`)!);
     }
+
+    const items = () => container.querySelectorAll('[data-testid="chord-strip-item"]');
+    expect(items()).toHaveLength(4);
+    expect(container.querySelectorAll('[data-testid="fretboard"]')).toHaveLength(4);
+
+    // playable grips near each other on the neck
+    const start = baseFrets(container);
+    expect(Math.max(...start) - Math.min(...start)).toBeLessThanOrEqual(2);
+
+    // global step moves every grip up the neck together
+    fireEvent.click(container.querySelector('[data-testid="global-up"]')!);
+    const stepped = baseFrets(container);
+    expect(stepped.reduce((a, b) => a + b)).toBeGreaterThan(start.reduce((a, b) => a + b));
+
+    // per-chord nudge changes only that chord
+    const beforeNudge = baseFrets(container);
+    fireEvent.click(items()[2].querySelector('[data-testid="nudge-up"]')!);
+    const afterNudge = baseFrets(container);
+    expect(afterNudge[2]).not.toBe(beforeNudge[2]);
+    expect(afterNudge.filter((f, i) => f !== beforeNudge[i])).toHaveLength(1);
   });
 });

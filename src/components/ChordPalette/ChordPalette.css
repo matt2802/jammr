@@ -1,0 +1,21 @@
+.chord-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+.chord-palette__hint {
+  margin: 0 0.25rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.chord-palette button {
+  min-width: 3.25rem;
+  font-weight: 600;
+}

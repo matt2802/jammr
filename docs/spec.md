@@ -42,7 +42,7 @@ each chord.
 | Persistence | `localStorage` only. Named session library. Fully client-side static site. |
 | Primary device | Tablet / desktop (landscape). Responsive, but not phone-first. |
 | Tuning / neck | Standard EADGBE, right-handed, ~15-fret neck. |
-| Theory scope | Major keys + relative minor, diatonic triads only. Nashville numbers. |
+| Theory scope | Major keys + relative minor, diatonic triads only. Roman numerals. |
 | Progression model | Ordered chord list. No bars, tempo, or rhythm. |
 | Modes | **Reference** (everything shown) and **Learning** (grips revealed per chord + "why" hints). Global toggle. |
 | Stack | React + Vite + TypeScript. No music-theory library. Static deploy. |
@@ -66,7 +66,7 @@ A single screen. Four regions, top to bottom.
 
 ### 3.1 Setup bar
 
-Key + quality selector · entry-point control · number ⇄ name label toggle · mode toggle
+Key + quality selector · entry-point control · numeral ⇄ name label toggle · mode toggle
 (Reference / Learning) · session menu (new / save / load / duplicate / delete).
 
 ### 3.2 Chord strip — Layers 1 + 2
@@ -86,8 +86,8 @@ fretboard**:
   shapes" idea expressed as a control).
 - **Per-chord ▲ / ▼ nudge** — bump a single chord's grip independently when the global
   choice isn't ideal for it.
-- **Practical ranking** — the weak D-shape (lowest root on the 4th string) is flagged as
-  a passing shape, not a landing one.
+- **Practical ranking** — E / A / D in decreasing strength (the D-shape, lowest root on
+  the 4th string, is the weakest). Ties in the auto grip choice go to the stronger shape.
 
 ### 3.3 Pentatonic board — Layer 3
 
@@ -123,8 +123,8 @@ The fiddly logic lives here and is covered by Vitest.
 | File | Responsibility |
 | --- | --- |
 | `notes.ts` | Pitch classes, note-spelling helpers. |
-| `keys.ts` | 15-key circle-of-fifths table → correct enharmonic spelling per key (F wants B♭, not A♯); relative minor. |
-| `diatonic.ts` | Key → the 7 diatonic triads with qualities + Nashville numbers. |
+| `keys.ts` | Correct enharmonic spelling per key (F wants B♭, not A♯); relative minor. Selectable-key lists are 12 tonics, one per pitch class, chromatic from C. |
+| `diatonic.ts` | Key → the 7 diatonic triads with qualities + scale-degree numbers. |
 | `pentatonic.ts` | Key + quality → pentatonic pitch set and interval degrees. |
 | `parseChord.ts` | Chord-name string → `{ root, quality }` (triads: maj / min / dim; extendable to 7ths later). |
 | `inferKey.ts` | Chord list → ranked candidate keys scored by diatonic fit. |
@@ -139,6 +139,15 @@ The fiddly logic lives here and is covered by Vitest.
 - **`<ChordStrip>`** — the horizontal row + global and per-chord shape controls.
 - **`<PentatonicBoard>`** — a big `<Fretboard>` + filters + per-chord chord-tone toggles.
 - **`<SetupBar>`**, **`<HintsPanel>`**, **`<SessionMenu>`**.
+
+`display/` holds the presentation helpers shared between components — how a chord is
+shown, as opposed to what it *is* (`theory/`). They live outside any one component
+because more than one needs them.
+
+| File | Responsibility |
+| --- | --- |
+| `chordColors.ts` | The fixed eight-colour palette, assigned by progression slot. A chord's slot colour is reused for its chord-tone highlight on the pentatonic board, so the two layers agree. |
+| `chordLabel.ts` | Chord → its written label in the current style: note name (`C`, `Am`) or Roman numeral cased by quality (`I`, `vi`). |
 
 ### 4.3 State
 
@@ -167,7 +176,7 @@ and a `sessions` index to `localStorage`.
   degrees, key inference, CAGED geometry and stepping.
 - **React Testing Library** for interactions: build a progression, move shapes globally
   and per-chord, toggle chord-tone highlights, save / load / duplicate / delete a session,
-  flip the number ⇄ name toggle, switch modes.
+  flip the numeral ⇄ name toggle, switch modes.
 
 ## 5. Delivery plan
 
@@ -183,7 +192,7 @@ Ten build phases, each a self-contained GitHub issue. Rough dependency order:
 | 6 | Start from a progression: chord-name parser + key inference + palette fallback | 2, 3 |
 | 7 | Session library: `localStorage` save / load / duplicate / delete / name | 3, 4 |
 | 8 | Modes: per-chord grip reveal in Learning mode; write hints-panel content | 3, 4 |
-| 9 | Polish: number ⇄ name toggle, responsive tablet/desktop layout, onboarding / empty states, keyboard nudge | 3–8 |
+| 9 | Polish: numeral ⇄ name toggle, responsive tablet/desktop layout, onboarding / empty states, keyboard nudge | 3–8 |
 | 10 | Content pass: concise original explainer + hint copy for all three layers | 8 |
 
 ## 6. Open questions

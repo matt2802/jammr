@@ -11,10 +11,21 @@ export {
 } from './notes';
 export type { Letter, Note } from './notes';
 
-export { MAJOR_KEYS, majorScale, relativeMinor } from './keys';
+export { MAJOR_KEYS, MINOR_KEYS, majorScale, relativeMajor, relativeMinor, tonicFor } from './keys';
 
 export { diatonicTriads } from './diatonic';
 
 export { pentatonicNotes } from './pentatonic';
+
+export {
+  cagedTargets,
+  defaultPosition,
+  gripChoices,
+  gripsForProgression,
+  positionCount,
+  solveStrip,
+  stepPosition,
+} from './caged';
+export type { CagedShape, DrawnGrip, Grip, GripChoice, GripTone } from './caged';
 
 export type { DiatonicTriad, KeyQuality, Pentatonic, TriadQuality } from './types';

@@ -26,7 +26,7 @@ export const LETTER_PITCH_CLASS: Record<Letter, number> = {
 };
 
 /** True modulo — always in `[0, m)`, unlike `%` for negative operands. */
-function mod(n: number, m: number): number {
+export function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
