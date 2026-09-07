@@ -123,41 +123,44 @@ export function PentatonicBoard() {
 
   return (
     <section className="pentatonic-board" data-testid="pentatonic-board" aria-label="Pentatonic board">
-      <div
-        className="pentatonic-board__filters"
-        role="group"
-        aria-label="Pentatonic board filters"
-      >
-        {FILTERS.map(({ value, text }) => (
-          <button
-            key={value}
-            type="button"
-            data-testid={`filter-${value}`}
-            aria-pressed={has(value)}
-            onClick={() => dispatch({ type: 'togglePentatonicFilter', filter: value })}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
+      <div className="pentatonic-board__controls">
+        <div
+          className="pentatonic-board__filters"
+          role="group"
+          aria-label="Pentatonic board filters"
+        >
+          <span className="pentatonic-board__control-label">Shapes</span>
+          {FILTERS.map(({ value, text }) => (
+            <button
+              key={value}
+              type="button"
+              data-testid={`filter-${value}`}
+              aria-pressed={has(value)}
+              onClick={() => dispatch({ type: 'togglePentatonicFilter', filter: value })}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
 
-      <div
-        className="pentatonic-board__degrees"
-        role="group"
-        aria-label="Highlight chord tones"
-      >
-        <span className="pentatonic-board__degrees-label">Chord tones</span>
-        {DEGREES.map(({ role, text }) => (
-          <button
-            key={role}
-            type="button"
-            data-testid={`degree-${role}`}
-            aria-pressed={chordToneDegrees.includes(role)}
-            onClick={() => dispatch({ type: 'toggleChordToneDegree', degree: role })}
-          >
-            {text}
-          </button>
-        ))}
+        <div
+          className="pentatonic-board__degrees"
+          role="group"
+          aria-label="Highlight chord tones"
+        >
+          <span className="pentatonic-board__control-label">Chord tones</span>
+          {DEGREES.map(({ role, text }) => (
+            <button
+              key={role}
+              type="button"
+              data-testid={`degree-${role}`}
+              aria-pressed={chordToneDegrees.includes(role)}
+              onClick={() => dispatch({ type: 'toggleChordToneDegree', degree: role })}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="pentatonic-board__board">
