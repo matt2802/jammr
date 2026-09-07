@@ -1,14 +1,83 @@
-.fixtures {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+.jam-sheet {
+  /* The <Fretboard> primitive bakes in light-mode ink colours, so the sheet commits to a
+     light surface regardless of the OS theme; a full dark theme is a later polish pass. */
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-sunk: #f1f0ed;
+  --text: #1c1c1c;
+  --text-muted: #5b5b5b;
+  --border: #dcdad4;
+  --border-strong: #b6b3ab;
+  --accent: #2b6cb0;
+  --accent-contrast: #ffffff;
+  --radius: 6px;
+  --control-h: 2rem;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 12px rgba(0, 0, 0, 0.05);
+
+  color-scheme: light;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    15px / 1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
 }
 
-.fixtures__item {
-  margin-block: 2rem;
+.jam-sheet__title {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-.fixtures__item svg {
-  max-width: 100%;
-  height: auto;
+/* Shared control look, so every button and select across the sheet matches. */
+.jam-sheet button {
+  font: inherit;
+  line-height: 1;
+  min-height: var(--control-h);
+  padding: 0 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.jam-sheet button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.jam-sheet button:active:not(:disabled) {
+  background: var(--surface-sunk);
+}
+
+.jam-sheet button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.jam-sheet button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.jam-sheet select {
+  font: inherit;
+  min-height: var(--control-h);
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
 }

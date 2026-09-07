@@ -9,5 +9,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // `e2e/` holds Playwright end-to-end specs — run those with `npm run e2e`, not Vitest.
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });

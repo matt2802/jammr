@@ -1,24 +1,24 @@
-import { Fretboard } from './components/Fretboard';
-import { fixtureDiagrams } from './fixtures/diagrams';
+import { SessionProvider } from './session';
+import { SetupBar } from './components/SetupBar';
+import { ChordPalette } from './components/ChordPalette';
+import { ChordStrip } from './components/ChordStrip';
 import './App.css';
 
 /**
- * Temporary fixtures gallery for Phase 1 — proves out <Fretboard> with sample
- * diagrams. Gets replaced by the real Jam Sheet (setup bar, chord strip,
- * pentatonic board) in later phases.
+ * The Jam Sheet. Phase 3 wires Layers 1 + 2 — setup bar, "start from key" palette, and
+ * the CAGED chord strip. The pentatonic board, hints panel and session menu land in
+ * later phases.
  */
 function App() {
   return (
-    <main className="fixtures">
-      <h1>jammr — Fretboard fixtures</h1>
-      {fixtureDiagrams.map(({ title, description, props }) => (
-        <section key={title} className="fixtures__item">
-          <h2>{title}</h2>
-          <p>{description}</p>
-          <Fretboard {...props} />
-        </section>
-      ))}
-    </main>
+    <SessionProvider>
+      <main className="jam-sheet">
+        <h1 className="jam-sheet__title">jammr</h1>
+        <SetupBar />
+        <ChordPalette />
+        <ChordStrip />
+      </main>
+    </SessionProvider>
   );
 }
 
