@@ -166,3 +166,39 @@ describe('sessionReducer — shape controls', () => {
     expect(sessionReducer(state, { type: 'nudgeChord', slot: 5, delta: 1 })).toBe(state);
   });
 });
+
+describe('sessionReducer — pentatonic filters', () => {
+  it('starts with no subset lifted out — just the faint full-scale wash', () => {
+    expect(initialSession.pentatonicFilters).toEqual([]);
+  });
+
+  it('turns a filter off when it is on', () => {
+    const next = sessionReducer(session({ pentatonicFilters: ['box1', 'box4'] }), {
+      type: 'togglePentatonicFilter',
+      filter: 'box1',
+    });
+    expect(next.pentatonicFilters).toEqual(['box4']);
+  });
+
+  it('turns a filter on when it is off', () => {
+    const next = sessionReducer(session({ pentatonicFilters: [] }), {
+      type: 'togglePentatonicFilter',
+      filter: 'box1',
+    });
+    expect(next.pentatonicFilters).toEqual(['box1']);
+  });
+
+  it('leaves the filters untouched when the key or quality changes', () => {
+    const filters: Session['pentatonicFilters'] = ['box1Diagonal', 'box4'];
+    expect(
+      sessionReducer(session({ pentatonicFilters: filters }), { type: 'setKey', key: 'D' })
+        .pentatonicFilters,
+    ).toEqual(filters);
+    expect(
+      sessionReducer(session({ key: 'C', quality: 'major', pentatonicFilters: filters }), {
+        type: 'setQuality',
+        quality: 'minor',
+      }).pentatonicFilters,
+    ).toEqual(filters);
+  });
+});

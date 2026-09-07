@@ -74,11 +74,11 @@ export function Fretboard({
         const cx = noteX(fret, fretWindow);
         const midY = (stringY(1) + stringY(6)) / 2;
         return dots === 1 ? (
-          <circle key={fret} data-testid="inlay" cx={cx} cy={midY} r={4} fill="#00000022" />
+          <circle key={fret} data-testid="inlay" cx={cx} cy={midY} r={5} fill="#0000004a" />
         ) : (
           <g key={fret} data-testid="inlay">
-            <circle cx={cx} cy={stringY(2)} r={4} fill="#00000022" />
-            <circle cx={cx} cy={stringY(5)} r={4} fill="#00000022" />
+            <circle cx={cx} cy={stringY(2)} r={5} fill="#0000004a" />
+            <circle cx={cx} cy={stringY(5)} r={5} fill="#0000004a" />
           </g>
         );
       })}

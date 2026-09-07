@@ -20,6 +20,7 @@ export const initialSession: Session = {
   cagedPositionIndex: defaultPosition(pitchClass('C'), 'major'),
   perChordShapeOverrides: {},
   labelStyle: 'number',
+  pentatonicFilters: [],
 };
 
 /** Drop the removed slot and slide every higher slot key down by one. */
@@ -147,6 +148,16 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       if (nextIndex === autoIndex) delete perChordShapeOverrides[action.slot];
       else perChordShapeOverrides[action.slot] = nextIndex - autoIndex;
       return { ...state, perChordShapeOverrides };
+    }
+
+    case 'togglePentatonicFilter': {
+      const active = state.pentatonicFilters.includes(action.filter);
+      return {
+        ...state,
+        pentatonicFilters: active
+          ? state.pentatonicFilters.filter((f) => f !== action.filter)
+          : [...state.pentatonicFilters, action.filter],
+      };
     }
 
     default:

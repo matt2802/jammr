@@ -18,6 +18,7 @@
  */
 
 import { mod, pitchClass } from './notes';
+import { NECK_FRETS, OPEN_STRING_PC } from './tuning';
 import type { DiatonicTriad, KeyQuality, TriadQuality } from './types';
 
 export type CagedShape = 'E' | 'A' | 'G' | 'C' | 'D';
@@ -72,8 +73,6 @@ export interface Grip {
   baseFret: number;
 }
 
-/** A ~15-fret neck. */
-const NECK_FRETS = 15;
 /** The strip's fret zone is a fixed 5 fret spaces wide. */
 const ZONE_SPAN = 5;
 
@@ -84,9 +83,6 @@ const DEGREE_SEMITONES: Record<CagedDegree, number> = {
   b3: 3,
   '5': 7,
 };
-
-/** Open-string pitch classes of standard tuning, indexed by `string - 1` (1 = high E). */
-const OPEN_STRING_PC: readonly number[] = ['E', 'B', 'G', 'D', 'A', 'E'].map(pitchClass);
 
 /** Practical shape order, strongest landing grip first — also the practical-rank ladder. */
 export const CAGED_ORDER: readonly CagedShape[] = ['E', 'A', 'G', 'C', 'D'];
