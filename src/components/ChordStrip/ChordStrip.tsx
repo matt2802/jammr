@@ -18,8 +18,15 @@ function toDot({ string, fret, degree }: GripTone): FretPosition {
  */
 export function ChordStrip() {
   const { session, dispatch } = useSession();
-  const { progression, key, quality, cagedPositionIndex, perChordShapeOverrides, labelStyle } =
-    session;
+  const {
+    progression,
+    key,
+    quality,
+    cagedPositionIndex,
+    perChordShapeOverrides,
+    labelStyle,
+    activeChordToneChords,
+  } = session;
 
   if (progression.length === 0) {
     return (
@@ -72,6 +79,7 @@ export function ChordStrip() {
         {progression.map((chord, slot) => {
           const { grip, candidates, index } = choices[slot];
           const color = chordColor(slot);
+          const highlighted = activeChordToneChords.includes(slot);
           const { window: frame, positions } = drawn[slot];
           return (
             <li
@@ -97,6 +105,18 @@ export function ChordStrip() {
               </div>
 
               <div className="chord-strip__controls">
+                <button
+                  type="button"
+                  className="is-highlight"
+                  data-testid="highlight-chord-tones"
+                  aria-label="Highlight chord tones on the board"
+                  title="Highlight chord tones on the board"
+                  aria-pressed={highlighted}
+                  style={highlighted ? { backgroundColor: color, color: 'white' } : undefined}
+                  onClick={() => dispatch({ type: 'toggleChordToneHighlight', slot })}
+                >
+                  ◎
+                </button>
                 <button
                   type="button"
                   data-testid="move-left"
