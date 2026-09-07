@@ -203,57 +203,41 @@ describe('sessionReducer — pentatonic filters', () => {
   });
 });
 
-describe('sessionReducer — chord-tone highlights', () => {
-  it('starts with no chord highlighted on the board', () => {
-    expect(initialSession.activeChordToneChords).toEqual([]);
+describe('sessionReducer — chord-tone degrees', () => {
+  it('starts with no chord-tone degree highlighted on the board', () => {
+    expect(initialSession.chordToneDegrees).toEqual([]);
   });
 
-  it('turns a slot highlight on when it is off', () => {
-    const next = sessionReducer(session({ progression: [C, G, Am] }), {
-      type: 'toggleChordToneHighlight',
-      slot: 2,
+  it('turns a degree on when it is off', () => {
+    const next = sessionReducer(session(), { type: 'toggleChordToneDegree', degree: 'third' });
+    expect(next.chordToneDegrees).toEqual(['third']);
+  });
+
+  it('turns a degree off when it is on', () => {
+    const next = sessionReducer(session({ chordToneDegrees: ['root', 'third'] }), {
+      type: 'toggleChordToneDegree',
+      degree: 'third',
     });
-    expect(next.activeChordToneChords).toEqual([2]);
+    expect(next.chordToneDegrees).toEqual(['root']);
   });
 
-  it('turns a slot highlight off when it is on', () => {
-    const next = sessionReducer(
-      session({ progression: [C, G, Am], activeChordToneChords: [0, 2] }),
-      { type: 'toggleChordToneHighlight', slot: 0 },
-    );
-    expect(next.activeChordToneChords).toEqual([2]);
+  it('is an independent multi-select', () => {
+    let next = sessionReducer(session(), { type: 'toggleChordToneDegree', degree: 'root' });
+    next = sessionReducer(next, { type: 'toggleChordToneDegree', degree: 'fifth' });
+    expect(next.chordToneDegrees).toEqual(['root', 'fifth']);
   });
 
-  it('slides highlight slots down when an earlier chord is removed', () => {
-    const next = sessionReducer(
-      session({ progression: [C, G, Am], activeChordToneChords: [1, 2] }),
-      { type: 'removeChord', slot: 0 },
-    );
-    expect(next.activeChordToneChords).toEqual([0, 1]);
-  });
-
-  it('drops the removed slot from the highlights', () => {
-    const next = sessionReducer(
-      session({ progression: [C, G, Am], activeChordToneChords: [1] }),
-      { type: 'removeChord', slot: 1 },
-    );
-    expect(next.activeChordToneChords).toEqual([]);
-  });
-
-  it('follows a chord to its new slot when it is moved', () => {
-    const next = sessionReducer(
-      session({ progression: [C, G, Am], activeChordToneChords: [0] }),
-      { type: 'moveChord', slot: 0, delta: 1 },
-    );
-    expect(next.progression).toEqual([G, C, Am]);
-    expect(next.activeChordToneChords).toEqual([1]);
-  });
-
-  it('clears the highlights when the key changes (the progression restarts)', () => {
-    const next = sessionReducer(
-      session({ progression: [C, G], activeChordToneChords: [0, 1] }),
-      { type: 'setKey', key: 'D' },
-    );
-    expect(next.activeChordToneChords).toEqual([]);
+  it('leaves the degrees untouched when the key or quality changes', () => {
+    const degrees: Session['chordToneDegrees'] = ['third', 'fifth'];
+    expect(
+      sessionReducer(session({ chordToneDegrees: degrees }), { type: 'setKey', key: 'D' })
+        .chordToneDegrees,
+    ).toEqual(degrees);
+    expect(
+      sessionReducer(session({ key: 'C', quality: 'major', chordToneDegrees: degrees }), {
+        type: 'setQuality',
+        quality: 'minor',
+      }).chordToneDegrees,
+    ).toEqual(degrees);
   });
 });

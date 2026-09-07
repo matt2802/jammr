@@ -122,89 +122,105 @@ describe('<PentatonicBoard>', () => {
     expect(dot?.getAttribute('fill')).not.toBe(chordColor(0));
   });
 
-  describe('per-chord chord-tone highlights', () => {
+  describe('global chord-tone degree highlights', () => {
     const cMajor = { key: 'C', quality: 'major' } as const;
-    const inScale = (chord: Chord) =>
-      chordToneNeckPositions('C', 'major', chord).filter((p) => p.inScale);
-    const offScale = (chord: Chord) =>
-      chordToneNeckPositions('C', 'major', chord).filter((p) => !p.inScale);
+    /** Positions of `role` across every progression chord, split by whether they're in scale. */
+    const inDeg = (role: 'root' | 'third' | 'fifth') =>
+      I_V_vi_IV.map((chord) =>
+        chordToneNeckPositions('C', 'major', chord).filter((p) => p.role === role && p.inScale),
+      );
+    const offDeg = (role: 'root' | 'third' | 'fifth') =>
+      I_V_vi_IV.map((chord) =>
+        chordToneNeckPositions('C', 'major', chord).filter((p) => p.role === role && !p.inScale),
+      );
+    const fillsOf = (nodes: Element[]) =>
+      new Set(
+        nodes.flatMap((m) => [...m.querySelectorAll('circle, path')].map((n) => n.getAttribute('fill'))),
+      );
 
-    it('lights one chord tone set in that chord slot colour', () => {
+    it('lights every chord tone at the toggled degree, in each chords colour', () => {
       const { container } = renderWithSession(<PentatonicBoard />, {
         ...cMajor,
         progression: I_V_vi_IV,
-        activeChordToneChords: [2], // vi = Am
+        chordToneDegrees: ['third'],
       });
-      const markers = [...container.querySelectorAll(CHORD_TONE)];
-      expect(markers).toHaveLength(cells(inScale(I_V_vi_IV[2])));
-      // single-chord cells are a plain filled circle in the slot colour
-      const fills = markers.flatMap((m) =>
-        [...m.querySelectorAll('circle, path')].map((n) => n.getAttribute('fill')),
+      // thirds: I→E (in), V→B (off scale), vi→C (in), IV→A (in)
+      expect(container.querySelectorAll(CHORD_TONE)).toHaveLength(cells(...inDeg('third')));
+      expect(container.querySelectorAll(CHORD_TONE_OUTLINE)).toHaveLength(cells(...offDeg('third')));
+
+      expect(fillsOf([...container.querySelectorAll(CHORD_TONE)])).toEqual(
+        new Set([chordColor(0), chordColor(2), chordColor(3)]),
       );
-      expect(fills.every((f) => f === chordColor(2))).toBe(true);
+      const ringStrokes = new Set(
+        [...container.querySelectorAll(CHORD_TONE_OUTLINE)].flatMap((m) =>
+          [...m.querySelectorAll('circle')].map((c) => c.getAttribute('stroke')),
+        ),
+      );
+      expect(ringStrokes).toEqual(new Set([chordColor(1)]));
     });
 
-    it('composes two highlight sets, splitting shared cells into a pie', () => {
+    it('composes several degrees, splitting a shared cell into a pie', () => {
       const { container } = renderWithSession(<PentatonicBoard />, {
         ...cMajor,
         progression: I_V_vi_IV,
-        activeChordToneChords: [0, 2], // I = C, vi = Am — share C and E
+        chordToneDegrees: ['root', 'fifth'],
       });
+      // C is I's root and IV's fifth; G is V's root and I's fifth — both shared cells.
       const markers = [...container.querySelectorAll(CHORD_TONE)];
-      expect(markers).toHaveLength(cells(inScale(I_V_vi_IV[0]), inScale(I_V_vi_IV[2])));
+      expect(markers).toHaveLength(cells(...inDeg('root'), ...inDeg('fifth')));
 
       const split = markers.filter((m) => m.querySelectorAll('path').length === 2);
       expect(split.length).toBeGreaterThan(0);
-
-      const fills = new Set(
-        markers.flatMap((m) =>
-          [...m.querySelectorAll('circle, path')].map((n) => n.getAttribute('fill')),
-        ),
-      );
-      expect(fills.has(chordColor(0))).toBe(true);
-      expect(fills.has(chordColor(2))).toBe(true);
+      expect(fillsOf(markers).has(chordColor(0))).toBe(true);
+      expect(fillsOf(markers).has(chordColor(3))).toBe(true);
     });
 
-    it('still plots a chord tone outside the scale, as a hollow outline', () => {
-      const { container } = renderWithSession(<PentatonicBoard />, {
+    it('leaves the faint wash and box filters alone', () => {
+      const base = renderWithSession(<PentatonicBoard />, {
         ...cMajor,
         progression: I_V_vi_IV,
-        activeChordToneChords: [3], // IV = F — its root F is not pentatonic
+        chordToneDegrees: ['third'],
       });
-      expect(container.querySelectorAll(CHORD_TONE_OUTLINE)).toHaveLength(
-        cells(offScale(I_V_vi_IV[3])),
-      );
-      expect(container.querySelectorAll(CHORD_TONE)).toHaveLength(
-        cells(inScale(I_V_vi_IV[3])),
-      );
-      // the faint wash is still exactly the whole scale
-      expect(faintDots(container)).toBe(pentatonicBoard('C', 'major').length);
-    });
+      expect(faintDots(base.container)).toBe(pentatonicBoard('C', 'major').length);
 
-    it('is independent of which box filters are active', () => {
       const withFilter = renderWithSession(<PentatonicBoard />, {
         ...cMajor,
         progression: I_V_vi_IV,
-        activeChordToneChords: [2],
+        chordToneDegrees: ['third'],
         pentatonicFilters: ['box1'],
       });
-      const withoutFilter = renderWithSession(<PentatonicBoard />, {
-        ...cMajor,
-        progression: I_V_vi_IV,
-        activeChordToneChords: [2],
-      });
       expect(withFilter.container.querySelectorAll(CHORD_TONE).length).toBe(
-        withoutFilter.container.querySelectorAll(CHORD_TONE).length,
+        base.container.querySelectorAll(CHORD_TONE).length,
       );
     });
 
-    it('shows nothing extra when no chord is toggled', () => {
+    it('shows nothing when no degree is toggled or there is no progression', () => {
+      const none = renderWithSession(<PentatonicBoard />, { ...cMajor, progression: I_V_vi_IV });
+      expect(none.container.querySelectorAll(CHORD_TONE)).toHaveLength(0);
+      expect(none.container.querySelectorAll(CHORD_TONE_OUTLINE)).toHaveLength(0);
+
+      const noProg = renderWithSession(<PentatonicBoard />, {
+        ...cMajor,
+        chordToneDegrees: ['root'],
+      });
+      expect(noProg.container.querySelectorAll(CHORD_TONE)).toHaveLength(0);
+    });
+
+    it('offers Roots / 3rds / 5ths toggles that track and flip the session', () => {
       const { container } = renderWithSession(<PentatonicBoard />, {
         ...cMajor,
         progression: I_V_vi_IV,
+        chordToneDegrees: ['third'],
       });
-      expect(container.querySelectorAll(CHORD_TONE)).toHaveLength(0);
-      expect(container.querySelectorAll(CHORD_TONE_OUTLINE)).toHaveLength(0);
+      const btn = (role: string) =>
+        container.querySelector(`[data-testid="degree-${role}"]`) as HTMLElement;
+      expect(btn('root').getAttribute('aria-pressed')).toBe('false');
+      expect(btn('third').getAttribute('aria-pressed')).toBe('true');
+
+      fireEvent.click(btn('root'));
+      expect(btn('root').getAttribute('aria-pressed')).toBe('true');
+      fireEvent.click(btn('third'));
+      expect(btn('third').getAttribute('aria-pressed')).toBe('false');
     });
   });
 

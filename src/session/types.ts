@@ -1,6 +1,6 @@
 /** The single `Session` object that drives the Jam Sheet (spec §4.3). */
 
-import type { DiatonicTriad, KeyQuality } from '../theory';
+import type { ChordToneRole, DiatonicTriad, KeyQuality } from '../theory';
 
 /** One chord in a progression: a spelled root, a triad quality, and a scale-degree number. */
 export type Chord = DiatonicTriad;
@@ -24,8 +24,12 @@ export interface Session {
   labelStyle: LabelStyle;
   /** Which subsets the pentatonic board emphasises — independent multi-toggles. */
   pentatonicFilters: PentatonicFilter[];
-  /** Progression slots whose chord tones are lit on the pentatonic board, in the chord's colour. */
-  activeChordToneChords: number[];
+  /**
+   * Which chord-tone degrees are lit on the pentatonic board. When a degree is on, every
+   * progression chord's note at that degree is drawn in the chord's colour — independent
+   * multi-toggles, not tied to any one slot.
+   */
+  chordToneDegrees: ChordToneRole[];
 }
 
 export type SessionAction =
@@ -38,4 +42,4 @@ export type SessionAction =
   | { type: 'stepPosition'; delta: 1 | -1 }
   | { type: 'nudgeChord'; slot: number; delta: 1 | -1 }
   | { type: 'togglePentatonicFilter'; filter: PentatonicFilter }
-  | { type: 'toggleChordToneHighlight'; slot: number };
+  | { type: 'toggleChordToneDegree'; degree: ChordToneRole };

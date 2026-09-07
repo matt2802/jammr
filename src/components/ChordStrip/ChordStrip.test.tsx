@@ -152,42 +152,4 @@ describe('<ChordStrip>', () => {
     );
     expect(labels(container)).toEqual(['V', 'I', 'vi', 'IV']);
   });
-
-  it('offers a chord-tone highlight toggle per slot, off by default', () => {
-    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
-    const toggles = items(container).map((el) =>
-      el.querySelector('[data-testid="highlight-chord-tones"]'),
-    );
-    expect(toggles.every((t) => t?.getAttribute('aria-pressed') === 'false')).toBe(true);
-  });
-
-  it('reflects which slots are highlighted on the board', () => {
-    const { container } = renderWithSession(<ChordStrip />, {
-      progression: I_V_vi_IV,
-      activeChordToneChords: [2],
-    });
-    const pressed = items(container).map(
-      (el) =>
-        el.querySelector('[data-testid="highlight-chord-tones"]')?.getAttribute('aria-pressed'),
-    );
-    expect(pressed).toEqual(['false', 'false', 'true', 'false']);
-  });
-
-  it('toggles one slot on and back off without touching the others', () => {
-    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
-    const toggle = items(container)[1].querySelector(
-      '[data-testid="highlight-chord-tones"]',
-    ) as HTMLElement;
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect(
-      items(container)[0]
-        .querySelector('[data-testid="highlight-chord-tones"]')
-        ?.getAttribute('aria-pressed'),
-    ).toBe('false');
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
-  });
 });

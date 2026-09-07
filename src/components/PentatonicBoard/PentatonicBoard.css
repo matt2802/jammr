@@ -11,6 +11,21 @@
   gap: 0.4rem;
 }
 
+.pentatonic-board__degrees {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pentatonic-board__degrees-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .pentatonic-board__board {
   border: 1px solid var(--border);
   border-radius: 8px;

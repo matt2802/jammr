@@ -8,7 +8,7 @@ import {
   landmarkBox,
   pentatonicBoard,
 } from '../../theory';
-import type { BoardTone, KeyQuality } from '../../theory';
+import type { BoardTone, ChordToneRole, KeyQuality } from '../../theory';
 import { useSession } from '../../session';
 import type { Chord, PentatonicFilter } from '../../session';
 import { chordColor } from '../../display';
@@ -29,6 +29,13 @@ const FILTERS: {
 /** Neutral scale-dot colour — a grey backdrop the per-chord highlight colours read against. */
 const SCALE_COLOR = '#64748b';
 
+/** The three chord-tone degree toggles: which role each lights, and its button label. */
+const DEGREES: { role: ChordToneRole; text: string }[] = [
+  { role: 'root', text: 'Roots' },
+  { role: 'third', text: '3rds' },
+  { role: 'fifth', text: '5ths' },
+];
+
 /** Emphasised tone: a plain dot, root style for the tonic. No degree labels on the board. */
 function toDot({ string, fret, isRoot }: BoardTone): FretPosition {
   return { string, fret, variant: isRoot ? 'root' : 'dot' };
@@ -45,32 +52,34 @@ function dedupe(tones: BoardTone[]): BoardTone[] {
 }
 
 /**
- * The chord-tone highlight overlays for the toggled progression slots: one wedge/ring per
- * chord on each shared cell, in that chord's colour. Tones inside the scale become a filled
- * pie (`wedges`); tones outside it become faint hollow rings (`rings`). Two layers total,
- * however many chords are lit.
+ * The chord-tone highlight overlays: for every progression chord, its note at each toggled
+ * degree, drawn in that chord's colour wherever it sits on the neck. A cell that is a tone
+ * of several chords becomes an equal pie (`wedges`) in each colour; a tone outside the
+ * pentatonic becomes faint hollow rings (`rings`). Two layers total, regardless of how many
+ * chords or degrees are lit.
  */
 function chordToneOverlays(
   key: string,
   quality: KeyQuality,
   progression: Chord[],
-  activeSlots: number[],
+  degrees: ChordToneRole[],
 ): OverlayLayer[] {
+  if (degrees.length === 0) return [];
+  const wanted = new Set(degrees);
   const inScale = new Map<string, { string: number; fret: number; colors: string[] }>();
   const offScale = new Map<string, { string: number; fret: number; colors: string[] }>();
 
-  for (const slot of [...activeSlots].sort((a, b) => a - b)) {
-    const chord = progression[slot];
-    if (!chord) continue;
+  progression.forEach((chord, slot) => {
     const color = chordColor(slot);
     for (const p of chordToneNeckPositions(key, quality, chord)) {
+      if (!wanted.has(p.role)) continue;
       const bucket = p.inScale ? inScale : offScale;
       const k = cellKey(p);
       const entry = bucket.get(k) ?? { string: p.string, fret: p.fret, colors: [] };
       entry.colors.push(color);
       bucket.set(k, entry);
     }
-  }
+  });
 
   const layers: OverlayLayer[] = [];
   if (offScale.size > 0) {
@@ -102,7 +111,7 @@ function chordToneOverlays(
  */
 export function PentatonicBoard() {
   const { session, dispatch } = useSession();
-  const { key, quality, pentatonicFilters: filters, progression, activeChordToneChords } = session;
+  const { key, quality, pentatonicFilters: filters, progression, chordToneDegrees } = session;
   const has = (f: PentatonicFilter) => filters.includes(f);
 
   // The full scale is always the faint layer; each selected subset rides on top.
@@ -110,7 +119,7 @@ export function PentatonicBoard() {
   const emphasised = dedupe(
     FILTERS.filter((f) => has(f.value)).flatMap((f) => f.tones(key, quality)),
   );
-  const highlights = chordToneOverlays(key, quality, progression, activeChordToneChords);
+  const highlights = chordToneOverlays(key, quality, progression, chordToneDegrees);
 
   return (
     <section className="pentatonic-board" data-testid="pentatonic-board" aria-label="Pentatonic board">
@@ -126,6 +135,25 @@ export function PentatonicBoard() {
             data-testid={`filter-${value}`}
             aria-pressed={has(value)}
             onClick={() => dispatch({ type: 'togglePentatonicFilter', filter: value })}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="pentatonic-board__degrees"
+        role="group"
+        aria-label="Highlight chord tones"
+      >
+        <span className="pentatonic-board__degrees-label">Chord tones</span>
+        {DEGREES.map(({ role, text }) => (
+          <button
+            key={role}
+            type="button"
+            data-testid={`degree-${role}`}
+            aria-pressed={chordToneDegrees.includes(role)}
+            onClick={() => dispatch({ type: 'toggleChordToneDegree', degree: role })}
           >
             {text}
           </button>
