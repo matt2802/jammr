@@ -115,6 +115,44 @@ describe('sessionReducer — key and quality', () => {
   });
 });
 
+describe('sessionReducer — loading a parsed progression', () => {
+  it('sets key, quality, and progression together', () => {
+    const next = sessionReducer(session({ key: 'G', quality: 'major', progression: [G] }), {
+      type: 'loadProgression',
+      key: 'C',
+      quality: 'major',
+      progression: [Am, C, G],
+    });
+    expect(next.key).toBe('C');
+    expect(next.quality).toBe('major');
+    expect(next.progression).toEqual([Am, C, G]);
+  });
+
+  it('resets per-chord overrides and the CAGED position for the new key', () => {
+    const next = sessionReducer(
+      session({
+        key: 'G',
+        quality: 'major',
+        progression: [G],
+        perChordShapeOverrides: { 0: 2 },
+        cagedPositionIndex: 3,
+      }),
+      { type: 'loadProgression', key: 'D', quality: 'major', progression: [C] },
+    );
+    expect(next.perChordShapeOverrides).toEqual({});
+    expect(next.cagedPositionIndex).toBe(1); // D major's first barre position, skipping open D
+  });
+
+  it('leaves pentatonic filters and chord-tone degrees untouched', () => {
+    const next = sessionReducer(
+      session({ pentatonicFilters: ['box1'], chordToneDegrees: ['third'] }),
+      { type: 'loadProgression', key: 'C', quality: 'major', progression: [C] },
+    );
+    expect(next.pentatonicFilters).toEqual(['box1']);
+    expect(next.chordToneDegrees).toEqual(['third']);
+  });
+});
+
 describe('sessionReducer — label style', () => {
   it('sets the label style', () => {
     const next = sessionReducer(session(), { type: 'setLabelStyle', labelStyle: 'name' });

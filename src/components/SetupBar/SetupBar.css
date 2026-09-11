@@ -38,3 +38,21 @@
   border-radius: 0 var(--radius) var(--radius) 0;
   margin-left: -1px;
 }
+
+.setup-bar__progression {
+  flex-basis: 100%;
+}
+
+.setup-bar__progression-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.setup-bar__message {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+}
+
+.setup-bar__message--error {
+  color: var(--danger, #c0392b);
+}

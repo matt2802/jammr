@@ -37,6 +37,7 @@ export type SessionAction =
   | { type: 'setQuality'; quality: KeyQuality }
   | { type: 'setLabelStyle'; labelStyle: LabelStyle }
   | { type: 'appendChord'; chord: Chord }
+  | { type: 'loadProgression'; key: string; quality: KeyQuality; progression: Chord[] }
   | { type: 'removeChord'; slot: number }
   | { type: 'moveChord'; slot: number; delta: 1 | -1 }
   | { type: 'stepPosition'; delta: 1 | -1 }

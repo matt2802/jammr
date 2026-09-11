@@ -89,6 +89,12 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
     case 'appendChord':
       return { ...state, progression: [...state.progression, action.chord] };
 
+    case 'loadProgression':
+      return {
+        ...restart(state, { key: action.key, quality: action.quality }),
+        progression: action.progression,
+      };
+
     case 'removeChord': {
       if (!state.progression[action.slot]) return state;
       return {

@@ -15,6 +15,12 @@ export { MAJOR_KEYS, MINOR_KEYS, majorScale, relativeMajor, relativeMinor, tonic
 
 export { diatonicTriads } from './diatonic';
 
+export { parseChord, parseProgression } from './parseChord';
+export type { ChordQuality, ParsedChord } from './parseChord';
+
+export { inferKey, resolveProgression } from './inferKey';
+export type { KeyCandidate } from './inferKey';
+
 export { pentatonicNotes } from './pentatonic';
 
 export { chordToneNeckPositions, chordTonePitchClasses } from './chordTones';
