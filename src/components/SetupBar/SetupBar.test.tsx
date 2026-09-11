@@ -146,6 +146,25 @@ describe('<SetupBar> — entry point', () => {
     expect(probeText(container)).toBe('C major ');
   });
 
+  it('shows a "not right" note with the tied relative minor for a fully diatonic progression', () => {
+    const { container } = renderWithSession(
+      <>
+        <SetupBar />
+        <Probe />
+      </>,
+    );
+    fireEvent.click(container.querySelector('[data-testid="entry-progression"]') as HTMLElement);
+    typeProgression(container, 'Am F C G');
+    expect(probeText(container)).toBe('C major A F C G');
+
+    const note = container.querySelector('[data-testid="progression-note"]');
+    expect(note).not.toBeNull();
+    expect(note?.textContent).toMatch(/A minor/);
+
+    fireEvent.click(container.querySelector('[data-testid="progression-alt-0"]') as HTMLElement);
+    expect(probeText(container)).toBe('A minor A F C G');
+  });
+
   it('shows a "not right" note with alternatives when no key fits perfectly, and picking one updates the key', () => {
     const { container } = renderWithSession(
       <>

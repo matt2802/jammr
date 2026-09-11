@@ -33,6 +33,10 @@ describe('parseChord', () => {
     });
   }
 
+  it('folds a bare "M" suffix into minor, same as lowercase "m" — case tolerance beats the rare bare-M-for-major convention', () => {
+    expect(parseChord('AM')).toEqual({ root: 'A', quality: 'minor' });
+  });
+
   const diminished: [string, string][] = [
     ['Bdim', 'B'],
     ['bdim', 'B'],

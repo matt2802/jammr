@@ -69,7 +69,11 @@ export function SetupBar() {
     const { best, alternatives: rest } = inferKey(majorMinorChords);
     setError(null);
     setChords(majorMinorChords);
-    setAlternatives(best.score < 1 ? rest.slice(0, 3) : null);
+    // A tied top score (always true for a fully diatonic progression, since a major key and
+    // its relative minor share the same diatonic triads) is exactly the case the user is
+    // most likely to want to correct, so it surfaces the note too — not just an imperfect fit.
+    const isAmbiguous = best.score < 1 || rest[0]?.score === best.score;
+    setAlternatives(isAmbiguous ? rest.slice(0, 3) : null);
     loadCandidate(best, majorMinorChords);
   }
 
@@ -94,7 +98,7 @@ export function SetupBar() {
 
       {entryMode === 'progression' && (
         <form className="setup-bar__field setup-bar__progression" onSubmit={handleSubmit}>
-          <span>Progression</span>
+          <span id="progression-label">Progression</span>
           <div className="setup-bar__progression-row">
             <input
               data-testid="progression-input"
@@ -102,6 +106,7 @@ export function SetupBar() {
               placeholder="Am F C G"
               value={text}
               onChange={(e) => setText(e.target.value)}
+              aria-labelledby="progression-label"
             />
             <button type="submit" data-testid="progression-submit">
               Use it
@@ -114,8 +119,7 @@ export function SetupBar() {
           )}
           {alternatives && (
             <p className="setup-bar__message" data-testid="progression-note">
-              Not right? {' '}
-              {alternatives.map((candidate, i) => (
+              Not right? {alternatives.map((candidate, i) => (
                 <button
                   key={`${candidate.tonic}-${candidate.quality}`}
                   type="button"
