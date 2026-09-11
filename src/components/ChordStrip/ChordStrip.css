@@ -77,10 +77,20 @@
   border-radius: 5px;
 }
 
+.chord-strip__name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chord-strip__label--out-of-key {
+  cursor: help;
+}
+
 .chord-strip__shape {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
+  margin-left: auto;
 }
 
 .chord-strip__board {

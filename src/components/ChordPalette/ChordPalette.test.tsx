@@ -21,19 +21,17 @@ describe('<ChordPalette>', () => {
   });
 
   it('labels chords by name — C major, no diminished vii', () => {
-    const { container } = renderWithSession(<ChordPalette />, { labelStyle: 'name' });
-    const labels = [...container.querySelectorAll('[data-testid^="palette-chord-"]')].map(
-      (b) => b.textContent,
-    );
-    expect(labels).toEqual(['C', 'Dm', 'Em', 'F', 'G', 'Am']);
+    const { container } = renderWithSession(<ChordPalette />);
+    const names = [...container.querySelectorAll('.chord-palette__name')].map((b) => b.textContent);
+    expect(names).toEqual(['C', 'Dm', 'Em', 'F', 'G', 'Am']);
   });
 
   it('labels chords by numeral — C major, cased by quality', () => {
-    const { container } = renderWithSession(<ChordPalette />, { labelStyle: 'number' });
-    const labels = [...container.querySelectorAll('[data-testid^="palette-chord-"]')].map(
+    const { container } = renderWithSession(<ChordPalette />);
+    const numerals = [...container.querySelectorAll('.chord-palette__numeral')].map(
       (b) => b.textContent,
     );
-    expect(labels).toEqual(['I', 'ii', 'iii', 'IV', 'V', 'vi']);
+    expect(numerals).toEqual(['I', 'ii', 'iii', 'IV', 'V', 'vi']);
   });
 
   it('appends the tapped chord to the progression', () => {
@@ -52,11 +50,8 @@ describe('<ChordPalette>', () => {
     const { container } = renderWithSession(<ChordPalette />, {
       key: 'A',
       quality: 'minor',
-      labelStyle: 'name',
     });
-    const labels = [...container.querySelectorAll('[data-testid^="palette-chord-"]')].map(
-      (b) => b.textContent,
-    );
-    expect(labels).toEqual(['Am', 'C', 'Dm', 'Em', 'F', 'G']);
+    const names = [...container.querySelectorAll('.chord-palette__name')].map((b) => b.textContent);
+    expect(names).toEqual(['Am', 'C', 'Dm', 'Em', 'F', 'G']);
   });
 });

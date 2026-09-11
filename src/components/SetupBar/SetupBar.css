@@ -26,21 +26,19 @@
   display: flex;
 }
 
-.setup-bar__segmented button {
+/* Extra `.setup-bar` ancestor selector outweighs the shared `.jam-sheet button` radius rule,
+   which has the same specificity as a bare `.setup-bar__segmented button` and loads later. */
+.setup-bar .setup-bar__segmented button {
   border-radius: 0;
 }
 
-.setup-bar__segmented button:first-child {
+.setup-bar .setup-bar__segmented button:first-child {
   border-radius: var(--radius) 0 0 var(--radius);
 }
 
-.setup-bar__segmented button:last-child {
+.setup-bar .setup-bar__segmented button:last-child {
   border-radius: 0 var(--radius) var(--radius) 0;
   margin-left: -1px;
-}
-
-.setup-bar__progression {
-  flex-basis: 100%;
 }
 
 .setup-bar__progression-row {

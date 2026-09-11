@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { MAJOR_KEYS, MINOR_KEYS, inferKey, parseProgression, resolveProgression } from '../../theory';
-import type { KeyCandidate } from '../../theory';
+import type { KeyCandidate, UnplacedTriad } from '../../theory';
 import { useSession } from '../../session';
 import type { KeyQuality } from '../../theory';
-import type { LabelStyle } from '../../session';
+import { chordName } from '../../display';
 import './SetupBar.css';
 
 const QUALITIES: { value: KeyQuality; text: string }[] = [
@@ -12,23 +12,24 @@ const QUALITIES: { value: KeyQuality; text: string }[] = [
   { value: 'minor', text: 'Minor' },
 ];
 
-const LABEL_STYLES: { value: LabelStyle; text: string }[] = [
-  { value: 'number', text: 'Numerals' },
-  { value: 'name', text: 'Names' },
-];
-
-type EntryMode = 'key' | 'progression';
+type EntryMode = 'key' | 'chords';
 
 const ENTRY_MODES: { value: EntryMode; text: string }[] = [
-  { value: 'key', text: 'Start from key' },
-  { value: 'progression', text: 'Start from progression' },
+  { value: 'key', text: 'Key' },
+  { value: 'chords', text: 'Chords' },
 ];
 
+/** A candidate key's compact label, e.g. `C`, `Am`. */
+function candidateLabel(candidate: KeyCandidate): string {
+  return chordName({ root: candidate.tonic, quality: candidate.quality, number: 1 });
+}
+
 /**
- * The setup bar: key + quality selectors, the numeral ⇄ name label toggle, and the
- * progression entry point (spec §2, §3.1) — typing a progression parses it, infers the
- * key, and loads both into the session in one go. The diatonic palette stays the fallback
- * for "start from key" mode.
+ * The setup bar: the entry point (spec §2, §3.1), and — in "Key" mode — the key +
+ * quality selectors. In "Chords" mode, typing a progression parses it, infers the key,
+ * and loads both into the session in one go; the ranked candidate keys are shown as chips
+ * so the guess can be corrected without ever needing the (hidden) key/quality selects. The
+ * diatonic palette stays the fallback for "Key" mode.
  */
 export function SetupBar() {
   const { session, dispatch } = useSession();
@@ -37,12 +38,10 @@ export function SetupBar() {
   const [entryMode, setEntryMode] = useState<EntryMode>('key');
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [alternatives, setAlternatives] = useState<KeyCandidate[] | null>(null);
-  const [chords, setChords] = useState<{ root: string; quality: 'major' | 'minor' }[] | null>(
-    null,
-  );
+  const [candidates, setCandidates] = useState<KeyCandidate[] | null>(null);
+  const [chords, setChords] = useState<UnplacedTriad[] | null>(null);
 
-  function loadCandidate(candidate: KeyCandidate, forChords = chords) {
+  function loadCandidate(candidate: KeyCandidate, forChords: UnplacedTriad[] | null) {
     if (!forChords) return;
     dispatch({
       type: 'loadProgression',
@@ -57,24 +56,30 @@ export function SetupBar() {
     const result = parseProgression(text);
     if ('errors' in result) {
       setError(result.errors.join(', '));
-      setAlternatives(null);
+      setCandidates(null);
       return;
     }
     if (result.chords.some((chord) => chord.quality === 'diminished')) {
       setError("Diminished chords aren't supported yet — try triads like Am, F, C, G");
-      setAlternatives(null);
+      setCandidates(null);
       return;
     }
-    const majorMinorChords = result.chords as { root: string; quality: 'major' | 'minor' }[];
-    const { best, alternatives: rest } = inferKey(majorMinorChords);
+    const majorMinorChords = result.chords as UnplacedTriad[];
+    const { best, alternatives } = inferKey(majorMinorChords);
     setError(null);
     setChords(majorMinorChords);
-    // A tied top score (always true for a fully diatonic progression, since a major key and
-    // its relative minor share the same diatonic triads) is exactly the case the user is
-    // most likely to want to correct, so it surfaces the note too — not just an imperfect fit.
-    const isAmbiguous = best.score < 1 || rest[0]?.score === best.score;
-    setAlternatives(isAmbiguous ? rest.slice(0, 3) : null);
+    // Key/quality selects are hidden in chords mode, so this chip row is the only way to
+    // correct the guess — show it every time, not just when the fit looks ambiguous.
+    setCandidates([best, ...alternatives.slice(0, 3)]);
     loadCandidate(best, majorMinorChords);
+  }
+
+  function handleClear() {
+    dispatch({ type: 'clearProgression' });
+    setText('');
+    setError(null);
+    setCandidates(null);
+    setChords(null);
   }
 
   return (
@@ -88,7 +93,15 @@ export function SetupBar() {
               type="button"
               data-testid={`entry-${value}`}
               aria-pressed={entryMode === value}
-              onClick={() => setEntryMode(value)}
+              onClick={() => {
+                setEntryMode(value);
+                // Key-mode edits (setKey/setQuality) restart the session's progression, so any
+                // chords-mode result — and its candidate chips — would otherwise go stale.
+                if (value === 'key') {
+                  setChords(null);
+                  setCandidates(null);
+                }
+              }}
             >
               {label}
             </button>
@@ -96,7 +109,7 @@ export function SetupBar() {
         </div>
       </div>
 
-      {entryMode === 'progression' && (
+      {entryMode === 'chords' && (
         <form className="setup-bar__field setup-bar__progression" onSubmit={handleSubmit}>
           <span id="progression-label">Progression</span>
           <div className="setup-bar__progression-row">
@@ -117,71 +130,74 @@ export function SetupBar() {
               {error}
             </p>
           )}
-          {alternatives && (
-            <p className="setup-bar__message" data-testid="progression-note">
-              Not right? {alternatives.map((candidate, i) => (
-                <button
-                  key={`${candidate.tonic}-${candidate.quality}`}
-                  type="button"
-                  data-testid={`progression-alt-${i}`}
-                  onClick={() => loadCandidate(candidate)}
-                >
-                  {candidate.tonic} {candidate.quality}
-                </button>
-              ))}
-            </p>
-          )}
         </form>
       )}
 
-      <label className="setup-bar__field">
-        <span>Key</span>
-        <select
-          data-testid="key-select"
-          value={session.key}
-          onChange={(e) => dispatch({ type: 'setKey', key: e.target.value })}
-        >
-          {keys.map((key) => (
-            <option key={key} value={key}>
-              {key}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div className="setup-bar__field">
-        <span>Quality</span>
-        <div className="setup-bar__segmented" role="group" aria-label="Quality">
-          {QUALITIES.map(({ value, text }) => (
-            <button
-              key={value}
-              type="button"
-              data-testid={`quality-${value}`}
-              aria-pressed={session.quality === value}
-              onClick={() => dispatch({ type: 'setQuality', quality: value })}
-            >
-              {text}
-            </button>
-          ))}
+      {entryMode === 'chords' && candidates && (
+        <div className="setup-bar__field">
+          <span>Detected key</span>
+          <div className="setup-bar__segmented" role="group" aria-label="Detected key">
+            {candidates.map((candidate, i) => (
+              <button
+                key={`${candidate.tonic}-${candidate.quality}`}
+                type="button"
+                data-testid={`key-candidate-${i}`}
+                aria-pressed={
+                  session.key === candidate.tonic && session.quality === candidate.quality
+                }
+                onClick={() => loadCandidate(candidate, chords)}
+              >
+                {candidateLabel(candidate)}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="setup-bar__field">
-        <span>Labels</span>
-        <div className="setup-bar__segmented" role="group" aria-label="Chord labels">
-          {LABEL_STYLES.map(({ value, text }) => (
-            <button
-              key={value}
-              type="button"
-              data-testid={`label-${value}`}
-              aria-pressed={session.labelStyle === value}
-              onClick={() => dispatch({ type: 'setLabelStyle', labelStyle: value })}
-            >
-              {text}
-            </button>
-          ))}
+      {entryMode === 'key' && (
+        <label className="setup-bar__field">
+          <span>Key</span>
+          <select
+            data-testid="key-select"
+            value={session.key}
+            onChange={(e) => dispatch({ type: 'setKey', key: e.target.value })}
+          >
+            {keys.map((key) => (
+              <option key={key} value={key}>
+                {key}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {entryMode === 'key' && (
+        <div className="setup-bar__field">
+          <span>Quality</span>
+          <div className="setup-bar__segmented" role="group" aria-label="Quality">
+            {QUALITIES.map(({ value, text }) => (
+              <button
+                key={value}
+                type="button"
+                data-testid={`quality-${value}`}
+                aria-pressed={session.quality === value}
+                onClick={() => dispatch({ type: 'setQuality', quality: value })}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      <button
+        type="button"
+        data-testid="clear-progression"
+        disabled={session.progression.length === 0}
+        onClick={handleClear}
+      >
+        Clear
+      </button>
     </div>
   );
 }

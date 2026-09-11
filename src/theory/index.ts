@@ -47,4 +47,4 @@ export {
 } from './caged';
 export type { CagedShape, DrawnGrip, Grip, GripChoice, GripTone } from './caged';
 
-export type { DiatonicTriad, KeyQuality, Pentatonic, TriadQuality } from './types';
+export type { DiatonicTriad, KeyQuality, Pentatonic, TriadQuality, UnplacedTriad } from './types';

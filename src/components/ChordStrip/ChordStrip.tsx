@@ -3,7 +3,7 @@ import type { FretPosition } from '../Fretboard';
 import { gripsForProgression, pitchClass, positionCount, solveStrip } from '../../theory';
 import type { GripTone } from '../../theory';
 import { useSession } from '../../session';
-import { chordColor, chordLabel } from '../../display';
+import { chordColor, chordName, chordNumeral } from '../../display';
 import './ChordStrip.css';
 
 /** Draw a grip tone: its chord-tone number is the dot label, and roots get the root style. */
@@ -18,8 +18,7 @@ function toDot({ string, fret, degree }: GripTone): FretPosition {
  */
 export function ChordStrip() {
   const { session, dispatch } = useSession();
-  const { progression, key, quality, cagedPositionIndex, perChordShapeOverrides, labelStyle } =
-    session;
+  const { progression, key, quality, cagedPositionIndex, perChordShapeOverrides } = session;
 
   if (progression.length === 0) {
     return (
@@ -83,11 +82,26 @@ export function ChordStrip() {
             >
               <div className="chord-strip__head">
                 <span
-                  className="chord-strip__label"
+                  className={
+                    chord.outOfKey
+                      ? 'chord-strip__label chord-strip__label--out-of-key'
+                      : 'chord-strip__label'
+                  }
                   data-testid="chord-label"
                   style={{ backgroundColor: color }}
+                  {...(chord.outOfKey && {
+                    title: "This chord doesn't fit in a diatonic key",
+                    tabIndex: 0,
+                  })}
                 >
-                  {chordLabel(chord, labelStyle)}
+                  {chord.outOfKey ? (
+                    <span data-testid="out-of-key-marker">⚠</span>
+                  ) : (
+                    chordNumeral(chord)
+                  )}
+                </span>
+                <span className="chord-strip__name" data-testid="chord-name">
+                  {chordName(chord)}
                 </span>
                 <span className="chord-strip__shape">{grip.shape}-shape</span>
               </div>

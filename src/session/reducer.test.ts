@@ -153,10 +153,30 @@ describe('sessionReducer — loading a parsed progression', () => {
   });
 });
 
-describe('sessionReducer — label style', () => {
-  it('sets the label style', () => {
-    const next = sessionReducer(session(), { type: 'setLabelStyle', labelStyle: 'name' });
-    expect(next.labelStyle).toBe('name');
+describe('sessionReducer — clearing the progression', () => {
+  it('empties the progression but holds the current key and quality', () => {
+    const next = sessionReducer(
+      session({ key: 'D', quality: 'minor', progression: [C, G, Am] }),
+      { type: 'clearProgression' },
+    );
+    expect(next.progression).toEqual([]);
+    expect(next.key).toBe('D');
+    expect(next.quality).toBe('minor');
+  });
+
+  it('resets per-chord overrides and the CAGED position', () => {
+    const next = sessionReducer(
+      session({
+        key: 'D',
+        quality: 'major',
+        progression: [C, G],
+        perChordShapeOverrides: { 0: 2 },
+        cagedPositionIndex: 3,
+      }),
+      { type: 'clearProgression' },
+    );
+    expect(next.perChordShapeOverrides).toEqual({});
+    expect(next.cagedPositionIndex).toBe(1); // D major's first barre position, skipping open D
   });
 });
 

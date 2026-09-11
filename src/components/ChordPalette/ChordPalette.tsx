@@ -1,6 +1,6 @@
 import { diatonicTriads } from '../../theory';
 import { useSession } from '../../session';
-import { chordLabel } from '../../display';
+import { chordName, chordNumeral } from '../../display';
 import './ChordPalette.css';
 
 /**
@@ -22,7 +22,8 @@ export function ChordPalette() {
           data-testid={`palette-chord-${chord.number}`}
           onClick={() => dispatch({ type: 'appendChord', chord })}
         >
-          {chordLabel(chord, session.labelStyle)}
+          <span className="chord-palette__numeral">{chordNumeral(chord)}</span>
+          <span className="chord-palette__name">{chordName(chord)}</span>
         </button>
       ))}
     </div>

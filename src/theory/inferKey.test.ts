@@ -85,15 +85,15 @@ describe('resolveProgression', () => {
     ]);
   });
 
-  it('uses the matching scale degree even when the parsed quality is not the diatonic one', () => {
+  it('uses the matching scale degree even when the parsed quality is not the diatonic one, flagged out of key', () => {
     expect(
       resolveProgression([{ root: 'D', quality: 'major' }], { tonic: 'C', quality: 'major' }),
-    ).toEqual([{ root: 'D', quality: 'major', number: 2 }]);
+    ).toEqual([{ root: 'D', quality: 'major', number: 2, outOfKey: true }]);
   });
 
-  it('falls back to degree 1 for a chord whose root is outside the key entirely, without crashing', () => {
+  it('falls back to degree 1 for a chord whose root is outside the key entirely, flagged out of key, without crashing', () => {
     expect(
       resolveProgression([{ root: 'F#', quality: 'major' }], { tonic: 'C', quality: 'major' }),
-    ).toEqual([{ root: 'F#', quality: 'major', number: 1 }]);
+    ).toEqual([{ root: 'F#', quality: 'major', number: 1, outOfKey: true }]);
   });
 });

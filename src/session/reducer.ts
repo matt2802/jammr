@@ -19,7 +19,6 @@ export const initialSession: Session = {
   progression: [],
   cagedPositionIndex: defaultPosition(pitchClass('C'), 'major'),
   perChordShapeOverrides: {},
-  labelStyle: 'number',
   pentatonicFilters: [],
   chordToneDegrees: [],
 };
@@ -83,9 +82,6 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       });
     }
 
-    case 'setLabelStyle':
-      return { ...state, labelStyle: action.labelStyle };
-
     case 'appendChord':
       return { ...state, progression: [...state.progression, action.chord] };
 
@@ -94,6 +90,9 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
         ...restart(state, { key: action.key, quality: action.quality }),
         progression: action.progression,
       };
+
+    case 'clearProgression':
+      return restart(state, {});
 
     case 'removeChord': {
       if (!state.progression[action.slot]) return state;
