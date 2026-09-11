@@ -2,12 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { inferKey, resolveProgression } from './inferKey';
 
 describe('inferKey', () => {
-  it('infers C major for Am F C G, with A minor as the top alternative', () => {
+  it('infers A minor for Am F C G — the tied relative pair resolves to whichever the first chord names, with C major as the top alternative', () => {
     const { best, alternatives } = inferKey([
       { root: 'A', quality: 'minor' },
       { root: 'F', quality: 'major' },
       { root: 'C', quality: 'major' },
       { root: 'G', quality: 'major' },
+    ]);
+    expect(best).toEqual({ tonic: 'A', quality: 'minor', score: 1 });
+    expect(alternatives[0]).toEqual({ tonic: 'C', quality: 'major', score: 1 });
+  });
+
+  it('infers C major for the same six chords reordered to start on C', () => {
+    const { best, alternatives } = inferKey([
+      { root: 'C', quality: 'major' },
+      { root: 'F', quality: 'major' },
+      { root: 'G', quality: 'major' },
+      { root: 'A', quality: 'minor' },
     ]);
     expect(best).toEqual({ tonic: 'C', quality: 'major', score: 1 });
     expect(alternatives[0]).toEqual({ tonic: 'A', quality: 'minor', score: 1 });
@@ -21,6 +32,17 @@ describe('inferKey', () => {
       { root: 'C', quality: 'major' },
     ]);
     expect(best).toEqual({ tonic: 'G', quality: 'major', score: 1 });
+  });
+
+  it('falls back to the major-first rule when the first chord is not either tied tonic', () => {
+    // F, the IV of C major / VI of A minor, breaks no tie itself — major still wins.
+    const { best } = inferKey([
+      { root: 'F', quality: 'major' },
+      { root: 'C', quality: 'major' },
+      { root: 'G', quality: 'major' },
+      { root: 'A', quality: 'minor' },
+    ]);
+    expect(best).toEqual({ tonic: 'C', quality: 'major', score: 1 });
   });
 
   it('scores every one of the 24 candidate keys', () => {

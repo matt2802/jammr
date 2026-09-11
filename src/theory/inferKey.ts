@@ -4,8 +4,11 @@
  *
  * A fully diatonic progression always ties a major key with its relative minor — they
  * share the same six diatonic triads (see `diatonicTriads`) — so ties are broken
- * deterministically (major before minor, then alphabetically by tonic) rather than
- * treated as an error. That is what resolves `Am F C G` to C major over the tied A minor.
+ * deterministically rather than treated as an error. The first chord typed is usually the
+ * tonic, so a tied candidate whose own tonic/quality matches it wins first; failing that,
+ * major before minor, then alphabetically by tonic. That is what resolves `Am F C G` to A
+ * minor (it opens on the tonic minor chord) but the same six chords reordered to start on
+ * `C` to C major.
  */
 
 import { diatonicTriads } from './diatonic';
@@ -36,9 +39,29 @@ function scoreCandidate(
   return matched / chordIds.size;
 }
 
-/** Sort candidates by score descending, then major before minor, then alphabetically. */
-function compareCandidates(a: KeyCandidate, b: KeyCandidate): number {
+/** True if a candidate key's own tonic/quality is exactly the given chord. */
+function isTonicOf(
+  candidate: { tonic: string; quality: KeyQuality },
+  chord: { root: string; quality: 'major' | 'minor' } | undefined,
+): boolean {
+  return !!chord && pitchClass(candidate.tonic) === pitchClass(chord.root) && candidate.quality === chord.quality;
+}
+
+/**
+ * Sort candidates by score descending; among ties, the candidate the first chord itself
+ * names as tonic wins (the opening chord is usually the tonic — this is what tells a
+ * major key apart from its tied relative minor); failing that, major before minor, then
+ * alphabetically by tonic.
+ */
+function compareCandidates(
+  a: KeyCandidate,
+  b: KeyCandidate,
+  firstChord: { root: string; quality: 'major' | 'minor' } | undefined,
+): number {
   if (a.score !== b.score) return b.score - a.score;
+  const aIsTonic = isTonicOf(a, firstChord);
+  const bIsTonic = isTonicOf(b, firstChord);
+  if (aIsTonic !== bIsTonic) return aIsTonic ? -1 : 1;
   if (a.quality !== b.quality) return a.quality === 'major' ? -1 : 1;
   return a.tonic.localeCompare(b.tonic);
 }
@@ -60,7 +83,7 @@ export function inferKey(chords: { root: string; quality: 'major' | 'minor' }[])
       quality: 'minor' as const,
       score: scoreCandidate(tonic, 'minor', chordIds),
     })),
-  ].sort(compareCandidates);
+  ].sort((a, b) => compareCandidates(a, b, chords[0]));
 
   const [best, ...alternatives] = candidates;
   return { best, alternatives };

@@ -12,10 +12,10 @@ test.describe('Jam Sheet — start from a progression', () => {
     await page.goto('/');
   });
 
-  test('Am F C G infers C major and populates the strip', async ({ page }) => {
+  test('Am F C G infers A minor (its opening chord) and populates the strip', async ({ page }) => {
     await useProgression(page, 'Am F C G');
-    await expect(page.getByTestId('key-select')).toHaveValue('C');
-    await expect(page.getByTestId('quality-major')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('key-select')).toHaveValue('A');
+    await expect(page.getByTestId('quality-minor')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
   });
 
