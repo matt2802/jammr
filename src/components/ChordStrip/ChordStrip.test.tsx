@@ -26,6 +26,12 @@ function labels(container: HTMLElement): (string | null)[] {
   );
 }
 
+function names(container: HTMLElement): (string | null)[] {
+  return items(container).map(
+    (el) => el.querySelector('[data-testid="chord-name"]')?.textContent ?? null,
+  );
+}
+
 describe('<ChordStrip>', () => {
   it('shows an empty state and no controls with no progression', () => {
     const { container } = renderWithSession(<ChordStrip />);
@@ -40,14 +46,34 @@ describe('<ChordStrip>', () => {
     expect(container.querySelectorAll('[data-testid="fretboard"]')).toHaveLength(4);
   });
 
-  it('labels each board by slot, in the numeral or name style', () => {
-    const numbered = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
-    expect(labels(numbered.container)).toEqual(['I', 'V', 'vi', 'IV']);
-    const named = renderWithSession(<ChordStrip />, {
-      progression: I_V_vi_IV,
-      labelStyle: 'name',
-    });
-    expect(labels(named.container)).toEqual(['C', 'G', 'Am', 'F']);
+  it('labels each board by slot with both its numeral and its name', () => {
+    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
+    expect(labels(container)).toEqual(['I', 'V', 'vi', 'IV']);
+    expect(names(container)).toEqual(['C', 'G', 'Am', 'F']);
+  });
+
+  it('shows no out-of-key marker for a diatonic progression', () => {
+    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
+    expect(container.querySelector('[data-testid="out-of-key-marker"]')).toBeNull();
+  });
+
+  it('replaces the numeral with a hoverable warning marker for a chord that does not fit the key', () => {
+    const outOfKeyProgression: Chord[] = [
+      { root: 'C', quality: 'major', number: 1 },
+      { root: 'F#', quality: 'major', number: 1, outOfKey: true },
+    ];
+    const { container } = renderWithSession(<ChordStrip />, { progression: outOfKeyProgression });
+    const chordLabels = items(container).map(
+      (el) => el.querySelector('[data-testid="chord-label"]') as HTMLElement,
+    );
+    // The in-key chord still gets its plain numeral, with no marker or title.
+    expect(chordLabels[0].querySelector('[data-testid="out-of-key-marker"]')).toBeNull();
+    expect(chordLabels[0].textContent).toBe('I');
+    expect(chordLabels[0].getAttribute('title')).toBeNull();
+    // The out-of-key chord's numeral is replaced entirely, so it can't be mistaken for real.
+    expect(chordLabels[1].querySelector('[data-testid="out-of-key-marker"]')).not.toBeNull();
+    expect(chordLabels[1].textContent).toBe('⚠');
+    expect(chordLabels[1].getAttribute('title')).toMatch(/doesn't fit/i);
   });
 
   it('draws each grip in its slot colour', () => {

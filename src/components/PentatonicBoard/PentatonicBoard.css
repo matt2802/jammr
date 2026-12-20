@@ -9,7 +9,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
+  gap: 0.5rem 1rem;
 }
 
 .pentatonic-board__filters,
@@ -17,12 +17,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .pentatonic-board__degrees {
-  padding-left: 1.25rem;
+  padding-left: 1rem;
   border-left: 1px solid var(--border);
+}
+
+/* Extra `.pentatonic-board` ancestor selector outweighs the shared `.jam-sheet button`
+   padding rule, which has the same specificity as a bare descendant selector and loads
+   later (see the same fix in SetupBar.css). */
+.pentatonic-board .pentatonic-board__filters button,
+.pentatonic-board .pentatonic-board__degrees button {
+  padding: 0 0.55rem;
 }
 
 .pentatonic-board__control-label {

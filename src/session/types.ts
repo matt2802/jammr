@@ -5,9 +5,6 @@ import type { ChordToneRole, DiatonicTriad, KeyQuality } from '../theory';
 /** One chord in a progression: a spelled root, a triad quality, and a scale-degree number. */
 export type Chord = DiatonicTriad;
 
-/** Whether chord labels read as Roman numerals or note names. */
-export type LabelStyle = 'number' | 'name';
-
 /** A multi-toggle subset shown on the pentatonic board (spec §3.3). */
 export type PentatonicFilter = 'box1' | 'box4' | 'box1Diagonal' | 'box4Diagonal';
 
@@ -21,7 +18,6 @@ export interface Session {
   cagedPositionIndex: number;
   /** Slot → integer nudge applied on top of the global position for that one chord. */
   perChordShapeOverrides: Record<number, number>;
-  labelStyle: LabelStyle;
   /** Which subsets the pentatonic board emphasises — independent multi-toggles. */
   pentatonicFilters: PentatonicFilter[];
   /**
@@ -35,8 +31,9 @@ export interface Session {
 export type SessionAction =
   | { type: 'setKey'; key: string }
   | { type: 'setQuality'; quality: KeyQuality }
-  | { type: 'setLabelStyle'; labelStyle: LabelStyle }
   | { type: 'appendChord'; chord: Chord }
+  | { type: 'loadProgression'; key: string; quality: KeyQuality; progression: Chord[] }
+  | { type: 'clearProgression' }
   | { type: 'removeChord'; slot: number }
   | { type: 'moveChord'; slot: number; delta: 1 | -1 }
   | { type: 'stepPosition'; delta: 1 | -1 }

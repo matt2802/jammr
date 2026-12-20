@@ -22,8 +22,8 @@ const FILTERS: {
 }[] = [
   { value: 'box1', text: 'Box 1', tones: (k, q) => landmarkBox(k, q, 1) },
   { value: 'box4', text: 'Box 4', tones: (k, q) => landmarkBox(k, q, 4) },
-  { value: 'box1Diagonal', text: 'Box 1 diagonal', tones: (k, q) => diagonalExtension(k, q, 1) },
-  { value: 'box4Diagonal', text: 'Box 4 diagonal', tones: (k, q) => diagonalExtension(k, q, 4) },
+  { value: 'box1Diagonal', text: 'Box 1 dia', tones: (k, q) => diagonalExtension(k, q, 1) },
+  { value: 'box4Diagonal', text: 'Box 4 dia', tones: (k, q) => diagonalExtension(k, q, 4) },
 ];
 
 /** Neutral scale-dot colour — a grey backdrop the per-chord highlight colours read against. */
@@ -148,7 +148,7 @@ export function PentatonicBoard() {
           role="group"
           aria-label="Highlight chord tones"
         >
-          <span className="pentatonic-board__control-label">Chord tones</span>
+          <span className="pentatonic-board__control-label">Tones</span>
           {DEGREES.map(({ role, text }) => (
             <button
               key={role}

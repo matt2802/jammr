@@ -5,4 +5,4 @@
  */
 
 export { CHORD_COLORS, chordColor } from './chordColors';
-export { chordLabel } from './chordLabel';
+export { chordNumeral, chordName } from './chordLabel';

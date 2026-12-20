@@ -19,3 +19,13 @@
   min-width: 3.25rem;
   font-weight: 600;
 }
+
+.chord-palette__numeral {
+  font-size: 0.9rem;
+}
+
+.chord-palette__name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
