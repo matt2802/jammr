@@ -12,13 +12,13 @@ function toDot({ string, fret, degree }: GripTone): FretPosition {
 }
 
 /**
- * Layers 1 + 2: the horizontal row of labelled mini fretboards, one full CAGED grip per
+ * The chord strip: the horizontal row of labelled mini fretboards, one full CAGED grip per
  * chord. A global step slides the whole set along the neck; a per-chord nudge bumps one
  * grip on its own.
  */
 export function ChordStrip() {
   const { session, dispatch } = useSession();
-  const { progression, key, quality, cagedPositionIndex, perChordShapeOverrides } = session;
+  const { progression, key, cagedPositionIndex, perChordShapeOverrides } = session;
 
   if (progression.length === 0) {
     return (
@@ -33,11 +33,10 @@ export function ChordStrip() {
   const choices = gripsForProgression(
     progression,
     keyPc,
-    quality,
     cagedPositionIndex,
     perChordShapeOverrides,
   );
-  const ladderTop = positionCount(keyPc, quality) - 1;
+  const ladderTop = positionCount(keyPc) - 1;
   // Lay the strip out: mandatory tones always shown, one shared window where possible.
   const drawn = solveStrip(choices.map((c) => c.grip));
 
@@ -82,23 +81,11 @@ export function ChordStrip() {
             >
               <div className="chord-strip__head">
                 <span
-                  className={
-                    chord.outOfKey
-                      ? 'chord-strip__label chord-strip__label--out-of-key'
-                      : 'chord-strip__label'
-                  }
+                  className="chord-strip__label"
                   data-testid="chord-label"
                   style={{ backgroundColor: color }}
-                  {...(chord.outOfKey && {
-                    title: "This chord doesn't fit in a diatonic key",
-                    tabIndex: 0,
-                  })}
                 >
-                  {chord.outOfKey ? (
-                    <span data-testid="out-of-key-marker">⚠</span>
-                  ) : (
-                    chordNumeral(chord)
-                  )}
+                  {chordNumeral(chord)}
                 </span>
                 <span className="chord-strip__name" data-testid="chord-name">
                   {chordName(chord)}

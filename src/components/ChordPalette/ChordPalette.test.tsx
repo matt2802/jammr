@@ -46,12 +46,9 @@ describe('<ChordPalette>', () => {
     expect(progression(container)).toBe('G A');
   });
 
-  it('reflects the key — A minor diatonic chords, no diminished ii', () => {
-    const { container } = renderWithSession(<ChordPalette />, {
-      key: 'A',
-      quality: 'minor',
-    });
+  it('reflects the key — A major diatonic chords', () => {
+    const { container } = renderWithSession(<ChordPalette />, { key: 'A' });
     const names = [...container.querySelectorAll('.chord-palette__name')].map((b) => b.textContent);
-    expect(names).toEqual(['Am', 'C', 'Dm', 'Em', 'F', 'G']);
+    expect(names).toEqual(['A', 'Bm', 'C#m', 'D', 'E', 'F#m']);
   });
 });

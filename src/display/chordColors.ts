@@ -1,7 +1,6 @@
 /**
  * The fixed chord palette, assigned by progression slot (1st chord = colour A, 2nd = B,
- * …). Each chord's colour is reused later for its pentatonic highlight on the big board,
- * so this lives at the app root rather than inside `<ChordStrip>`.
+ * …).
  *
  * All eight are dark enough for the white chord-tone digits drawn on the grip dots.
  */

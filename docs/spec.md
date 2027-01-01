@@ -1,217 +1,125 @@
-# jammr — v1 specification
+# jammr specification
 
-## 1. Context
+jammr is a practice aid for the looper pedal method in
+[Dustin Hofsess's newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4):
+loop a progression, add a second part using CAGED shapes elsewhere on the neck, then solo
+over it with the landmark pentatonic shapes.
 
-jammr helps a guitarist jam with themselves over a looper pedal by turning a key or a
-chord progression into a single visual reference sheet. It is built on three layers,
-stacked the way you'd build up a loop:
+This is the living spec: it describes the app being built, not only what exists today. For
+the current state see the [README](../README.md); for the reasoning and history see the
+[approved design](superpowers/specs/2027-01-01-simplify-jammr-design.md).
 
-1. **Layer 1 — chords** from the key and the number system.
-2. **Layer 2 — colour** from practical CAGED shapes: grips and partial grips that sit
-   near each other on the neck, used to add movement over the loop.
-3. **Layer 3 — solo** over landmark pentatonic shapes (shape 1 and shape 4) plus the
-   diagonal run that connects them, so the player can improvise across the whole neck.
+## Goals
 
-The approach follows the "3 Essential Skills" popularised by Dustin Hofsess — the Number
-System, the CAGED System, and the Landmark Pentatonic System. His specific diagrams,
-fingerings and course PDFs are proprietary; jammr implements the **general** ideas in its
-own words and diagrams.
+- From the home page, one tap gives a sensible progression with playable chord shapes.
+- The three concepts are visible on one uncluttered jam page.
+- A short reference on each concept is one tap away, and one tap returns to the
+  jam exactly as it was.
 
-### Target user
+## Non-goals
 
-A capable learner who already knows their open chords, barre chords and pentatonic boxes
-but struggles to combine them into music. jammr gives tools and hints to *work the
-connections out* — not an information dump. Hints deliberately skip fundamentals (how to
-play a G chord, what the pentatonic shapes are) and focus on joining up: which CAGED
-position is practical here, how the diagonal links the boxes, which tones to target over
-each chord.
+Audio, tempo, rhythm notation, accounts, saved sessions, typed chord entry, key detection,
+seventh or diminished chords, other tunings, left-handed necks, phone-first layout.
 
-### Explicitly out of scope for v1
+## The design
 
-- Any audio. The player uses their own guitar and their own physical looper.
-- Accounts, backend, sync. Everything is client-side.
-- Non-standard tuning, capo, left-handed neck.
-- Non-diatonic harmony, seventh chords, modes.
-- Bars, tempo, rhythm — a progression is an ordered list of chords, nothing more.
+### Home page
 
-## 2. Fixed decisions
+A one-line description, a short how-to, two buttons (**Let's jam** and **Custom jam**), and
+links to the Learn topics.
 
-| Area | Decision |
-| --- | --- |
-| Audio | None. Visual / theory companion only. |
-| Persistence | `localStorage` only. Named session library. Fully client-side static site. |
-| Primary device | Tablet / desktop (landscape). Responsive, but not phone-first. |
-| Tuning / neck | Standard EADGBE, right-handed, ~15-fret neck. |
-| Theory scope | Major keys + relative minor, diatonic triads only. Roman numerals. |
-| Progression model | Ordered chord list. No bars, tempo, or rhythm. |
-| Modes | **Reference** (everything shown) and **Learning** (grips revealed per chord + "why" hints). Global toggle. |
-| Stack | React + Vite + TypeScript. No music-theory library. Static deploy. |
+The how-to, in about this much text:
 
-### Entry points
+1. Get a progression and record it on your looper.
+2. Move the chord shapes along the neck and layer a second part.
+3. Solo over the top using the shaded areas.
 
-Two ways in; both resolve to `{ key, quality, progression }`:
+### Jam page
 
-- **Start from key** — pick a tonic and major/minor, then tap diatonic chords to build a
-  progression.
-- **Start from a progression** — either type chord names (`Am F C G`) or use the same
-  diatonic-chord palette; the app infers the key and offers a correction if the guess is
-  wrong.
+```
+jammr      [ Let's jam ]  [ Custom jam ]      Key [ G / Em ]
 
-(Starting "from a scale" collapses into "start from key" — the scale is always the key's
-pentatonic.)
+Chords                              [Edit chords]   neck ▲▼   (i)
+ I  G       vi  Em     IV  C      V  D
+[shape]    [shape]    [shape]    [shape]
 
-## 3. The Jam Sheet
-
-A single screen. Four regions, top to bottom.
-
-### 3.1 Setup bar
-
-Key + quality selector · entry-point control · numeral ⇄ name label toggle · mode toggle
-(Reference / Learning) · session menu (new / save / load / duplicate / delete).
-
-### 3.2 Chord strip — Layers 1 + 2
-
-A horizontal row, one item per chord in the progression. Each item is a **labelled mini
-fretboard**:
-
-- **Label** — number + name (per the global toggle), tinted with the chord's colour.
-- **Colour** — auto-assigned from a fixed palette by slot (1st chord = colour A, 2nd = B,
-  …). The same colour is reused for that chord's pentatonic highlight.
-- **Mini fretboard** — a ~5-fret window showing **one full CAGED grip** for the chord. The
-  full grip is drawn, not a reduced fragment; the player decides what to actually play
-  from it. Dots are **numbered** and all drawn in the chord's single colour; the root is
-  styled distinctly (e.g. square / ringed).
-- **Global ▲ / ▼ control** — shifts every chord's grip to the next CAGED position up or
-  down the neck *together*, keeping the set coherent (few neck jumps — the "practical
-  shapes" idea expressed as a control).
-- **Per-chord ▲ / ▼ nudge** — bump a single chord's grip independently when the global
-  choice isn't ideal for it.
-- **Practical ranking** — E / A / D in decreasing strength (the D-shape, lowest root on
-  the 4th string, is the weakest). Ties in the auto grip choice go to the stronger shape.
-
-### 3.3 Pentatonic board — Layer 3
-
-One large full-neck fretboard below the strip:
-
-- The key's major / minor pentatonic, roots emphasised.
-- **Landmark shapes** — pentatonic shape 1 and shape 4, plus the diagonal connector run
-  between them.
-- **Filters** — box 1 · box 4 · diagonal connector · all-5-boxes (faint) · roots-only.
-- **Per-chord "highlight chord tones" toggle** — one per chord, in the chord's colour.
-  Lights that chord's root / 3rd / 5th within the scale on the big board. Several can be
-  active at once, so the player can see shared / landing tones across the whole
-  progression, colour-coded.
-
-### 3.4 Hints panel — Learning mode
-
-Concise "why" notes per layer, collapsible. Focused on joining-up, not fundamentals.
-
-### 3.5 Reference vs Learning
-
-- **Reference** — everything shown immediately; hints panel collapsed.
-- **Learning** — each mini fretboard starts showing only the chord's root(s); the player
-  reveals / places the practical grip per chord; the hints panel is populated.
-
-## 4. Architecture
-
-React + Vite + TypeScript. Static build (deploy to Netlify / Vercel / GitHub Pages).
-
-### 4.1 `theory/` — pure TypeScript, unit-tested
-
-The fiddly logic lives here and is covered by Vitest.
-
-| File | Responsibility |
-| --- | --- |
-| `notes.ts` | Pitch classes, note-spelling helpers. |
-| `keys.ts` | Correct enharmonic spelling per key (F wants B♭, not A♯); relative minor. Selectable-key lists are 12 tonics, one per pitch class, chromatic from C. |
-| `diatonic.ts` | Key → the 7 diatonic triads with qualities + scale-degree numbers. |
-| `pentatonic.ts` | Key + quality → pentatonic pitch set and interval degrees. |
-| `parseChord.ts` | Chord-name string → `{ root, quality }` (triads: maj / min / dim; extendable to 7ths later). |
-| `inferKey.ts` | Chord list → ranked candidate keys scored by diatonic fit. |
-| `caged.ts` | CAGED shape geometry: for a root + shape (C/A/G/E/D), the string/fret positions in standard tuning; practical ranking; helpers to pick a coherent shape set for a progression at a neck position and step it up / down. |
-| `fretboard.ts` | Map pitch / degree sets onto string-fret coordinates; landmark-box and diagonal-run computation. |
-
-### 4.2 Components
-
-- **`<Fretboard>`** — SVG primitive. Configurable fret range, string labels, dot rendering
-  (numbered, coloured, root style), stacked overlay layers. **Reused** for the mini grips
-  and the big pentatonic board.
-- **`<ChordStrip>`** — the horizontal row + global and per-chord shape controls.
-- **`<PentatonicBoard>`** — a big `<Fretboard>` + filters + per-chord chord-tone toggles.
-- **`<SetupBar>`**, **`<HintsPanel>`**, **`<SessionMenu>`**.
-
-`display/` holds the presentation helpers shared between components — how a chord is
-shown, as opposed to what it *is* (`theory/`). They live outside any one component
-because more than one needs them.
-
-| File | Responsibility |
-| --- | --- |
-| `chordColors.ts` | The fixed eight-colour palette, assigned by progression slot. A chord's slot colour is reused for its chord-tone highlight on the pentatonic board, so the two layers agree. |
-| `chordLabel.ts` | Chord → its written label in the current style: note name (`C`, `Am`) or Roman numeral cased by quality (`I`, `vi`). |
-
-### 4.3 State
-
-A single `Session` object:
-
-```ts
-interface Session {
-  key: string;              // tonic, spelled for the key
-  quality: 'major' | 'minor';
-  progression: Chord[];     // ordered; { root, quality, number }
-  cagedPositionIndex: number;                 // global neck position for the strip
-  perChordShapeOverrides: Record<number, number>; // slot → shape offset
-  mode: 'reference' | 'learning';
-  labelStyle: 'number' | 'name';
-  pentatonicFilters: PentatonicFilter[];
-  activeChordToneChords: number[];            // progression slots highlighted on the board
-}
+Solo          [Shape 1] [Shape 4] [Diagonals]                  (i)
+[ full neck: two shaded areas, root notes, two diagonal arrows ]
 ```
 
-React context + `useReducer` (keeps dependencies near zero). Persist the active session
-and a `sessions` index to `localStorage`.
+**Let's jam** picks a random progression and key, and never repeats the combination
+currently on screen. Keys are C, G, D, A and E, each paired with its relative minor.
+Progressions are four bars, one chord per bar:
 
-### 4.4 Testing
+| Feel | Numbers |
+| --- | --- |
+| Major | I–V–vi–IV |
+| Major | I–vi–IV–V |
+| Major | I–IV–V–IV |
+| Major | I–IV–I–V |
+| Major | I–vi–ii–V |
+| Minor | vi–IV–I–V |
+| Minor | vi–V–IV–V |
+| Minor | vi–ii–iii–vi |
 
-- **Vitest** for `theory/`: key spelling across all 15 keys, diatonic sets, pentatonic
-  degrees, key inference, CAGED geometry and stepping.
-- **React Testing Library** for interactions: build a progression, move shapes globally
-  and per-chord, toggle chord-tone highlights, save / load / duplicate / delete a session,
-  flip the numeral ⇄ name toggle, switch modes.
+**Custom jam** starts with no chords, keeps the current key (C / Am if there is none), and
+opens the chord picker. The picker shows the key's six major and minor chords by number and
+name; tapping one adds it. **Edit chords** opens the same picker for any jam. Reorder and
+remove controls appear only while the picker is open.
 
-## 5. Delivery plan
+**Key** is one list of 12 major and relative minor pairs. Numbers always count from the
+major key, so in C / Am the Am chord is vi. Changing key keeps the progression's numbers and
+transposes the chords. It also resets the shapes to the new key's
+default neck position and clears any single-chord nudges.
 
-Ten build phases, each a self-contained GitHub issue. Rough dependency order:
+**Chord diagrams** show CAGED shapes in chord colours, with layout solving, a whole-set neck
+control and single-chord nudges. Each card shows both number and name.
 
-| Phase | Deliverable | Depends on |
+**Solo neck** shows:
+
+- A lightly shaded area for pentatonic shape 1 and another for shape 4, both labelled.
+- Root notes inside those areas only: solid for the major root, ringed for the relative
+  minor root, with a small legend.
+- One slim arrow per shape for its diagonal extension, running from the low strings to the
+  high strings through its own shaded area and cut off at the ends of the neck.
+
+Three toggle buttons, **Shape 1**, **Shape 4** and **Diagonals**, bring up the scale notes in
+that area or along both diagonal runs. They work in any combination and are all off to begin
+with, so the neck starts uncluttered. Notes are plain, unlabelled dots, and roots keep their
+solid and ringed styles. The choice stays on when the jam or key changes. There is no
+chord-tone highlighting.
+
+### Learn wiki
+
+One simple page per topic, with a list of all topics on each. Info links on the jam page go
+straight to the matching topic. When there is a jam, every Learn page has a clear **Back to
+jam** link, and the jam returns unchanged: same chords, key and shape positions.
+
+| Topic | Covers | Opened from |
 | --- | --- | --- |
-| 1 | Scaffold: Vite + React + TS, lint, Vitest; `<Fretboard>` SVG primitive with fixtures | — |
-| 2 | Theory core: `notes`, `keys` / spelling, `diatonic`, `pentatonic` + tests | 1 |
-| 3 | Chords: setup bar + "start from key" flow → `<ChordStrip>` grips via `caged.ts` + practical ranking → global & per-chord shape controls | 1, 2 |
-| 4 | Pentatonic board: scale render, landmark boxes, diagonal, filters | 1, 2 |
-| 5 | Chord-tone highlights: per-chord colour toggles overlaid on the big board | 3, 4 |
-| 6 | Start from a progression: chord-name parser + key inference + palette fallback | 2, 3 |
-| 7 | Session library: `localStorage` save / load / duplicate / delete / name | 3, 4 |
-| 8 | Modes: per-chord grip reveal in Learning mode; write hints-panel content | 3, 4 |
-| 9 | Polish: numeral ⇄ name toggle, responsive tablet/desktop layout, onboarding / empty states, keyboard nudge | 3–8 |
-| 10 | Content pass: concise original explainer + hint copy for all three layers | 8 |
+| The number system | Which chords are in a key, why numbers transpose, relative minors | Key |
+| CAGED shapes | Finding the same chord elsewhere, choosing nearby shapes, what the numbered dots mean | Chords |
+| Pentatonic shapes | Shapes 1 and 4 note by note, finding them from the E and A string roots, using the diagonals | Solo |
+| The looper method | The three layers, and ideas for the second part: arpeggios, sustained chords, syncopation, double-stops | Home |
 
-## 6. Open questions
+Each topic is roughly 100–200 words plus at most two diagrams or tables. Examples use the
+current key, or C / Am if there is no jam yet. The text and diagrams are original, credit Dustin Hofsess's approach and link
+to the article. They do not teach basics such as how to play a G chord.
 
-- **Mini-grip dot numbering** — this spec assumes chord-tone numbers (1 / 3 / 5,
-  repeating), which reinforces the number-system pedagogy. If "number the dots" meant
-  fretting-hand finger numbers (1–4), that's a small change isolated to `<Fretboard>`.
+### State
 
-## 7. Verification (v1 acceptance)
+The current jam lasts while the app is open, including moving between home, the jam page
+and Learn. Browser Back works between all of them. Reloading the jam page loads a fresh random jam.
+Nothing is stored.
 
-- `npm run test` green (theory + component tests).
-- `npm run build` produces a static bundle; `npm run preview` serves it.
-- Manual end-to-end at desktop and tablet widths:
-  - Start from **C major** → strip shows I–V–vi–IV with coherent grips; global ▲/▼ moves
-    them along the neck together; per-chord nudge moves one.
-  - Start from progression **`Am F C G`** → infers C major / A minor; palette fallback
-    also builds the same progression.
-  - Pentatonic board shows C / Am pentatonic; box 1 / box 4 / diagonal filters work;
-    toggling each chord's chord-tone highlight lights its tones in its colour, stackable.
-  - Switch to **Learning mode** → grips hidden until revealed per chord; hints appear.
-  - Save a session, reload the page, load it back intact; duplicate and delete.
-  - Number ⇄ name toggle flips every label.
+## Done when
+
+- One tap from home shows four chords with shapes near each other on the neck.
+- Changing key keeps the same numbers and transposes every chord.
+- In all 12 keys, both areas are fully on the neck and each arrow passes through its own area.
+- Every info link opens the right topic, and Back to jam restores the jam unchanged.
+- At 1024 px wide, all four chord diagrams are visible and readable without
+  sideways scrolling.
+- Each solo neck button shows only its own scale notes, and turning all three off returns to
+  shaded areas, roots and arrows.
+- Unit tests, end-to-end tests, lint and build pass.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAJOR_KEYS, MINOR_KEYS, majorScale, relativeMajor, relativeMinor } from './keys';
+import { MAJOR_KEYS, majorScale, relativeMinor } from './keys';
 
 describe('MAJOR_KEYS', () => {
   it('lists 12 major keys in chromatic order from C, one per pitch class', () => {
@@ -85,61 +85,4 @@ describe('relativeMinor', () => {
       expect(relativeMinor(major)).toBe(minor);
     });
   }
-});
-
-describe('relativeMajor', () => {
-  const pairs: Record<string, string> = {
-    A: 'C',
-    E: 'G',
-    B: 'D',
-    'F#': 'A',
-    'C#': 'E',
-    'G#': 'B',
-    'D#': 'F#',
-    'A#': 'C#',
-    D: 'F',
-    G: 'Bb',
-    C: 'Eb',
-    F: 'Ab',
-    Bb: 'Db',
-    Eb: 'Gb',
-    Ab: 'Cb',
-  };
-
-  for (const [minor, major] of Object.entries(pairs)) {
-    it(`is ${major} major for ${minor} minor`, () => {
-      expect(relativeMajor(minor)).toBe(major);
-    });
-  }
-
-  it('is the inverse of relativeMinor across every major key', () => {
-    for (const key of MAJOR_KEYS) {
-      expect(relativeMajor(relativeMinor(key))).toBe(key);
-    }
-  });
-});
-
-describe('MINOR_KEYS', () => {
-  it('lists 12 minor keys in chromatic order from C, one per pitch class', () => {
-    expect(MINOR_KEYS).toEqual([
-      'C',
-      'C#',
-      'D',
-      'D#',
-      'E',
-      'F',
-      'F#',
-      'G',
-      'G#',
-      'A',
-      'Bb',
-      'B',
-    ]);
-  });
-
-  it('keeps one spelling per pitch class, dropping enharmonic equivalents', () => {
-    for (const dropped of ['Db', 'Eb', 'Gb', 'Ab', 'A#', 'Cb']) {
-      expect(MINOR_KEYS).not.toContain(dropped);
-    }
-  });
 });

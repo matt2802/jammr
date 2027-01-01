@@ -4,13 +4,13 @@ import { chordName, chordNumeral } from '../../display';
 import './ChordPalette.css';
 
 /**
- * The "start from key" palette: the seven diatonic chords of the current key. Tapping one
+ * The "start from key" palette: the six diatonic chords of the current key. Tapping one
  * appends it to the progression.
  */
 export function ChordPalette() {
   const { session, dispatch } = useSession();
-  // Six chords per key: `diatonicTriads` already leaves out the diminished vii°/ii°.
-  const chords = diatonicTriads(session.key, session.quality);
+  // Six chords per key: `diatonicTriads` already leaves out the diminished vii°.
+  const chords = diatonicTriads(session.key);
 
   return (
     <div className="chord-palette" data-testid="chord-palette">

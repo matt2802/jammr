@@ -38,23 +38,11 @@ describe('<App> — start from key', () => {
     expect(afterNudge.filter((f, i) => f !== beforeNudge[i])).toHaveLength(1);
   });
 
-  it('shows the full-neck pentatonic board with its box filters', () => {
+  it('shows the full-neck pentatonic board', () => {
     const { container } = render(<App />);
     const board = container.querySelector('[data-testid="pentatonic-board"]')!;
     expect(board.querySelector('[data-testid="fretboard"]')?.getAttribute('aria-label')).toBe(
       'Fretboard, frets 0 to 15',
     );
-    // Opens on the faint full-scale wash — no box lifted out yet.
-    expect(
-      board.querySelector('[data-testid="filter-box1Diagonal"]')?.getAttribute('aria-pressed'),
-    ).toBe('false');
-    expect(
-      board.querySelector('[data-testid="filter-box4Diagonal"]')?.getAttribute('aria-pressed'),
-    ).toBe('false');
-
-    fireEvent.click(board.querySelector('[data-testid="filter-box1Diagonal"]')!);
-    expect(
-      board.querySelector('[data-testid="filter-box1Diagonal"]')?.getAttribute('aria-pressed'),
-    ).toBe('true');
   });
 });
