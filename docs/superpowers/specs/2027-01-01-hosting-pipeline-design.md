@@ -36,9 +36,9 @@ copy, so changes can be tried in a browser before they go live.
 `#/` links, so no 404 fallback is needed.
 
 **Workflow.** One `ci.yml` replaces `checks.yml` and `playwright.yml`, keeping their steps. A
-second, `remove-preview.yml`, holds the `remove-preview` job and runs on `pull_request_target`,
-because GitHub runs no `pull_request` workflows for a PR with merge conflicts; it never checks out
-or runs PR code.
+second, `remove-preview.yml`, holds the `remove-preview` job. GitHub runs no `pull_request`
+workflows for a PR with merge conflicts, so a copy of a PR closed that way is deleted by hand.
+`pull_request_target` would cover it, but GitHub blocks that event on public repos by default.
 
 | Job              | Runs on                                   | Does                                                              |
 | ---------------- | ----------------------------------------- | ----------------------------------------------------------------- |
@@ -46,7 +46,7 @@ or runs PR code.
 | `e2e`            | PR open/update, push to `main`            | Playwright                                                        |
 | `deploy-live`    | Push to `main`, after both pass           | Publishes `dist` to the root of `gh-pages`, keeping `pr-preview/` |
 | `deploy-preview` | Same-repo PR open/update, after both pass | Publishes `dist` to the PR's folder and comments the link         |
-| `remove-preview` | Same-repo PR closed, even with conflicts  | Deletes the PR's folder                                           |
+| `remove-preview` | Same-repo PR closed without conflicts     | Deletes the PR's folder                                           |
 
 **Concurrent deploys.** Deploys never force-push `gh-pages`; they retry on top of the latest
 version. Runs for the same PR share a concurrency group, so a newer push or a close cancels

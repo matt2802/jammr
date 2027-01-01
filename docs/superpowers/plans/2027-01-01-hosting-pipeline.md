@@ -31,7 +31,7 @@
 
 ## Changed during review
 
-`remove-preview` lives in its own workflow, `.github/workflows/remove-preview.yml`, on `pull_request_target`. GitHub runs no `pull_request` workflows for a PR with merge conflicts, so the version in Task 2 would have left those PRs' copies online. It only takes effect once it is on `main`.
+`remove-preview` lives in its own workflow, `.github/workflows/remove-preview.yml`, on `pull_request: closed`. It first shipped on `pull_request_target`, to cover PRs closed with merge conflicts, but GitHub blocks that event on public repos by default and the workflow never started. Copies of PRs closed with conflicts are deleted by hand.
 
 ## Files
 
