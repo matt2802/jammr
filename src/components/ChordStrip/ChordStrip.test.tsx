@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { ChordStrip } from './ChordStrip';
+import { LABELS } from '../../content/pages';
 import { chordColor } from '../../display';
 import { triadsForNumbers } from '../../theory';
 import { renderWithSession } from '../../test/renderWithSession';
@@ -63,8 +64,8 @@ describe('<ChordStrip>', () => {
   });
 
   it.each([
-    [true, 'Add chords with the picker above.'],
-    [false, 'Press Edit chords to add some.'],
+    [true, LABELS['no-chords-editing']],
+    [false, LABELS['no-chords']],
   ])('when empty, with editing %s, says how to add chords', (editing, hint) => {
     const { container } = renderWithSession(<ChordStrip />, { editing });
     expect(container.querySelector('[data-testid="chord-strip-empty"]')?.textContent).toBe(hint);

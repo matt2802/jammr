@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { SoloNeck } from './SoloNeck';
+import { LABELS } from '../../content/pages';
 import { noteX, stringY } from '../Fretboard/geometry';
 import { BOARD_FRETS, MAJOR_KEYS, cellKey, diagonalExtension, landmarkBox } from '../../theory';
 import type { SoloHighlight } from '../../session';
@@ -62,9 +63,9 @@ describe('<SoloNeck>', () => {
     }
   });
 
-  it('has a Solo heading and a legend naming both roots', () => {
+  it('has its heading and a legend naming both roots', () => {
     const { getByRole, getByTestId } = render();
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent('Solo');
+    expect(getByRole('heading', { level: 2 })).toHaveProperty('textContent', LABELS.solo);
     expect(getByTestId('solo-legend')).toHaveTextContent('C');
     expect(getByTestId('solo-legend')).toHaveTextContent('Am');
   });

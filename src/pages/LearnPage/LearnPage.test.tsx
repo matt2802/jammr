@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, within } from '@testing-library/react';
 import { LearnPage } from './LearnPage';
 import { TOPICS } from '../../content/topics';
+import { LABELS } from '../../content/pages';
 import { Markdown } from '../../learn/Markdown';
 import { renderWithSession } from '../../test/renderWithSession';
 import type { Session } from '../../session';
@@ -41,4 +42,9 @@ describe.each(TOPICS)('<LearnPage> $slug', ({ slug, title, body }) => {
 it.each(['', 'nope'])('shows the first entry for the address %j', (topic) => {
   const { getByRole } = renderTopic(topic);
   expect(getByRole('heading', { level: 1 }).textContent).toBe(TOPICS[0].title);
+});
+
+it('credits the approach the entries are based on', () => {
+  const { getByRole } = renderTopic(TOPICS[0].slug);
+  expect(getByRole('main').textContent).toContain(LABELS.credit);
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { TOPICS, parseTopics } from './topics';
+import { HOME, LABELS, checkInfoLabels, pickFields } from './pages';
+import { fill } from '../learn/fill';
 import { Markdown } from '../learn/Markdown';
 import { MAJOR_KEYS } from '../theory';
 
@@ -49,6 +51,47 @@ function expectGoodContent(body: string) {
   }
 }
 
-it.each(TOPICS.map((t) => [t.slug, t.body]))('content/learn/%s.md has no mistakes', (_, body) => {
+it.each([
+  ['content/home.md', HOME.body],
+  ...TOPICS.map((t) => [`content/learn/${t.slug}.md`, t.body]),
+])('%s has no mistakes', (_, body) => {
   expectGoodContent(body);
+});
+
+describe('pickFields', () => {
+  it('gives the named fields', () => {
+    expect(pickFields('x.md', { key: 'Key' }, ['key'])).toEqual({ key: 'Key' });
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ['missing', {}],
+    ['empty', { key: '' }],
+  ])('refuses a %s field, naming the file and the field', (_, fields) => {
+    expect(() => pickFields('x.md', fields, ['key'])).toThrow(/x\.md.*key/);
+  });
+
+  it('refuses a misspelt name, quoting it', () => {
+    expect(() => pickFields('x.md', { key: 'Key', kye: 'Key' }, ['key'])).toThrow(/x\.md.*"kye"/);
+  });
+});
+
+describe('the "i" links in content/labels.md', () => {
+  it('each name an entry', () => {
+    const slugs = TOPICS.map((t) => t.slug);
+    for (const name of ['key-info', 'chords-info', 'solo-info'] as const) {
+      expect(slugs).toContain(LABELS[name]);
+    }
+  });
+
+  it('are refused when they name none, saying which label', () => {
+    expect(() => checkInfoLabels({ 'key-info': 'nope' }, ['a'])).toThrow(
+      /content\/labels\.md.*"key-info".*content\/learn\/nope\.md/,
+    );
+  });
+});
+
+it('every label can be filled in every key', () => {
+  for (const key of MAJOR_KEYS) {
+    for (const label of Object.values(LABELS)) expect(fill(label, key)).not.toContain('{{');
+  }
 });

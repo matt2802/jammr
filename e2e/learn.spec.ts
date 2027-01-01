@@ -46,13 +46,13 @@ test('info links open their topics and the jam comes back unchanged', async ({ p
     await expect(h1).toHaveText((await menuLink.textContent())!);
     expect(new URL(page.url()).hash).toBe(href);
     await page.getByTestId('back-to-jam').click();
-    await expect(h1).toHaveText('Jam in A / F#m');
+    await expect(page.getByTestId('jam-page')).toBeVisible();
     expect(await jamState(page)).toEqual(before);
 
     await links.nth(i).click();
     await expect(h1).toHaveText((await menuLink.textContent())!);
     await page.goBack();
-    await expect(h1).toHaveText('Jam in A / F#m');
+    await expect(page.getByTestId('jam-page')).toBeVisible();
     expect(await jamState(page)).toEqual(before);
   }
 });

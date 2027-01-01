@@ -1,4 +1,5 @@
 import { SiteHeader } from '../../components/SiteHeader';
+import { LABELS } from '../../content/pages';
 import { TOPICS } from '../../content/topics';
 import { Markdown } from '../../learn/Markdown';
 import { TopicLinks } from '../../learn/TopicLinks';
@@ -15,7 +16,7 @@ export function LearnPage({ topic }: { topic: string }) {
       <SiteHeader>
         {session.started && (
           <a className="learn-page__back" data-testid="back-to-jam" href="#/jam">
-            Back to jam
+            {LABELS['back-to-jam']}
           </a>
         )}
       </SiteHeader>
@@ -25,9 +26,7 @@ export function LearnPage({ topic }: { topic: string }) {
         <div className="learn-page__content" data-testid="topic-text">
           <Markdown text={body} tonic={session.key} />
         </div>
-        <p className="learn-page__credit">
-          Based on Dustin Hofsess’s approach, in jammr’s own words.
-        </p>
+        <p className="learn-page__credit">{LABELS.credit}</p>
       </main>
     </div>
   );

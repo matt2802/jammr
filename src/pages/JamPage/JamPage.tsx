@@ -7,7 +7,8 @@ import { ChordPalette } from '../../components/ChordPalette';
 import { ChordStrip } from '../../components/ChordStrip';
 import { SoloNeck } from '../../components/SoloNeck';
 import { randomJam, useSession } from '../../session';
-import { keyLabel } from '../../display';
+import { LABELS } from '../../content/pages';
+import { fill } from '../../learn/fill';
 import './JamPage.css';
 
 /** The jam: its key, a CAGED grip for each chord, and the solo neck underneath. */
@@ -27,7 +28,7 @@ export function JamPage() {
         {started && (
           <div className="jam-page__key">
             <KeyPicker />
-            <InfoLink topic="number-system" />
+            <InfoLink topic={LABELS['key-info']} />
           </div>
         )}
       </SiteHeader>
@@ -35,7 +36,7 @@ export function JamPage() {
       {started && (
         <main className="jam-page__content">
           <h1 className="jam-page__title" tabIndex={-1}>
-            Jam in {keyLabel(key)}
+            {fill(LABELS['jam-title'], key)}
           </h1>
           <ChordStrip
             actions={
@@ -45,7 +46,7 @@ export function JamPage() {
                 aria-pressed={editing}
                 onClick={() => dispatch({ type: 'setEditing', editing: !editing })}
               >
-                Edit chords
+                {LABELS['edit-chords']}
               </button>
             }
           >

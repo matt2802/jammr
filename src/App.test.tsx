@@ -4,11 +4,17 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import App from './App';
 import { PROGRESSIONS } from './content/progressions';
 import { TOPICS } from './content/topics';
+import { HOME, LABELS } from './content/pages';
+import { fill } from './learn/fill';
+import { Markdown } from './learn/Markdown';
 
 const items = () => screen.queryAllByTestId('chord-strip-item');
 const baseFrets = () => items().map((el) => Number(el.getAttribute('data-base-fret')));
 const click = (testId: string) => fireEvent.click(screen.getByTestId(testId));
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+/** The jam page's heading for the key now picked. */
+const jamTitle = () =>
+  fill(LABELS['jam-title'], (screen.getByTestId('key-select') as HTMLSelectElement).value);
 
 /** Change the address the way a link or the Back button would, and wait for the page. */
 async function visit(hash: string, testId: string) {
@@ -40,17 +46,22 @@ describe('<App> — home', () => {
   it('introduces jammr without a jam to go back to', () => {
     render(<App />);
     expect(screen.getByTestId('home-page')).toBeInTheDocument();
-    expect(heading()).toBe('jammr');
-    expect(screen.getByText('A practice map for jamming with a looper pedal.')).toBeVisible();
-    expect(screen.getByText('Get a progression and record it on your looper.')).toBeVisible();
+    expect(heading()).toBe(HOME.title);
+    const main = screen.getByRole('main');
+    expect(main.textContent).toContain(HOME.tagline);
+    expect(main.querySelector('h2')!.textContent).toBe(HOME['learn-heading']);
+    const { container } = render(<Markdown text={HOME.body} tonic="C" />);
+    expect(main.innerHTML).toContain(container.innerHTML);
     expect(screen.queryByTestId('back-to-jam')).toBeNull();
   });
 
   it('offers both jam buttons in the page body, leaving the header to the home link', () => {
     render(<App />);
     const main = within(screen.getByRole('main'));
-    expect(main.getByRole('button', { name: "Let's jam" })).toBeVisible();
-    expect(main.getByRole('button', { name: 'Custom jam' })).toBeVisible();
+    for (const button of ['lets-jam', 'custom-jam'] as const) {
+      expect(main.getByTestId(button)).toBeVisible();
+      expect(main.getByTestId(button).textContent).toBe(LABELS[button]);
+    }
     const header = within(screen.getByRole('banner'));
     expect(header.getByRole('link', { name: 'jammr' })).toBeVisible();
     expect(header.queryAllByRole('button')).toHaveLength(0);
@@ -92,7 +103,7 @@ describe('<App> — moving between pages', () => {
     render(<App />);
     for (const [hash, title] of [
       ...TOPICS.map((t) => [`#/learn/${t.slug}`, t.title]),
-      ['#/', 'jammr'],
+      ['#/', HOME.title],
     ]) {
       vi.mocked(window.scrollTo).mockClear();
       act(() => {
@@ -107,7 +118,7 @@ describe('<App> — moving between pages', () => {
   it('focuses the jam heading even when the jam has to be made first', async () => {
     render(<App />);
     await visit('#/jam', 'jam-page');
-    expect(heading()).toMatch(/^Jam in/);
+    expect(heading()).toBe(jamTitle());
     await waitFor(() => expect(h1()).toHaveFocus());
   });
 
@@ -128,7 +139,7 @@ describe('<App> — jams', () => {
     await screen.findByTestId('jam-page');
     expectReadyMadeJam();
     expect(screen.queryByTestId('chord-palette')).toBeNull();
-    expect(heading()).toMatch(/^Jam in [A-G] \/ [A-G]#?m$/);
+    expect(heading()).toBe(jamTitle());
   });
 
   it('swaps the jam in place on the jam page', async () => {
@@ -158,14 +169,16 @@ describe('<App> — jams', () => {
 
   it('never paints an unstarted jam on the way to a random one', () => {
     window.history.replaceState(null, '', '/#/jam');
-    const commits: string[] = [];
+    // Whether each commit showed a jam.
+    const commits: boolean[] = [];
+    const record = () => commits.push(screen.queryByTestId('edit-chords') !== null);
     render(
-      <Profiler id="app" onRender={() => commits.push(document.body.textContent ?? '')}>
+      <Profiler id="app" onRender={record}>
         <App />
       </Profiler>,
     );
-    expect(commits[0]).not.toMatch(/Jam in|Add chords|Edit chords/);
-    expect(commits.at(-1)).toMatch(/Jam in/);
+    expect(commits[0]).toBe(false);
+    expect(commits.at(-1)).toBe(true);
   });
 
   it('keeps the jam buttons in the jam page header', async () => {
@@ -199,7 +212,7 @@ describe('<App> — jams', () => {
     await startCustomJam();
     expect(items()).toHaveLength(0);
     expect(screen.getByTestId('chord-palette')).toBeVisible();
-    expect(screen.getByText('Add chords with the picker above.')).toBeVisible();
+    expect(screen.getByText(LABELS['no-chords-editing'])).toBeVisible();
 
     await visit('#/', 'home-page');
     await visit('#/jam', 'jam-page');
@@ -218,7 +231,7 @@ describe('<App> — jams', () => {
       expect(count('nudge-down')).toBe(items().length);
     };
 
-    const edit = screen.getByRole('button', { name: 'Edit chords' });
+    const edit = screen.getByTestId('edit-chords');
     expectEditControls(0);
     expect(edit).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(edit);
@@ -261,8 +274,8 @@ describe('<App> — jams', () => {
     await startCustomJam();
     for (const place of [
       screen.getByRole('banner'),
-      screen.getByRole('region', { name: 'Chords' }),
-      screen.getByRole('region', { name: 'Solo' }),
+      screen.getByRole('region', { name: LABELS.chords }),
+      screen.getByRole('region', { name: LABELS.solo }),
     ]) {
       const link = within(place).getByRole('link', { name: /^Learn about/ });
       expect(link.closest('label')).toBeNull();
@@ -273,9 +286,9 @@ describe('<App> — jams', () => {
     render(<App />);
     await startCustomJam();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(heading()).toBe('Jam in C / Am');
-    expect(screen.getByRole('region', { name: 'Chords' })).toBeInTheDocument();
-    const solo = screen.getByRole('region', { name: 'Solo' });
+    expect(heading()).toBe(fill(LABELS['jam-title'], 'C'));
+    expect(screen.getByRole('region', { name: LABELS.chords })).toBeInTheDocument();
+    const solo = screen.getByRole('region', { name: LABELS.solo });
     expect(within(solo).getByTestId('fretboard')).toHaveAttribute(
       'aria-label',
       'Solo neck in C / Am: shape 1 at frets 5 to 8, shape 4 at frets 12 to 15',

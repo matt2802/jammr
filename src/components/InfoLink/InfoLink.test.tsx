@@ -9,7 +9,3 @@ it('links to an entry by its title', () => {
   expect(screen.getByRole('link')).toHaveAttribute('href', `#/learn/${slug}`);
   expect(screen.getByRole('link')).toHaveAttribute('aria-label', `Learn about ${title}`);
 });
-
-it('names the entry it cannot find', () => {
-  expect(() => render(<InfoLink topic="nope" />)).toThrow(/content\/learn\/nope\.md/);
-});

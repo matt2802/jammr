@@ -1,3 +1,4 @@
+import { LABELS } from '../../content/pages';
 import { diatonicTriads } from '../../theory';
 import { useSession } from '../../session';
 import { chordName, chordNumeral } from '../../display';
@@ -14,7 +15,7 @@ export function ChordPalette() {
 
   return (
     <div className="chord-palette" data-testid="chord-palette">
-      <p className="chord-palette__hint">Add chord</p>
+      <p className="chord-palette__hint">{LABELS['add-chord']}</p>
       {chords.map((chord) => (
         <button
           key={chord.number}
