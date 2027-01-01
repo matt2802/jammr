@@ -35,7 +35,10 @@ copy, so changes can be tried in a browser before they go live.
 **App.** Set `base: './'` in `vite.config.ts`, so one build works from any folder. Routes are
 `#/` links, so no 404 fallback is needed.
 
-**Workflow.** One `ci.yml` replaces `checks.yml` and `playwright.yml`, keeping their steps.
+**Workflow.** One `ci.yml` replaces `checks.yml` and `playwright.yml`, keeping their steps. A
+second, `remove-preview.yml`, holds the `remove-preview` job and runs on `pull_request_target`,
+because GitHub runs no `pull_request` workflows for a PR with merge conflicts; it never checks out
+or runs PR code.
 
 | Job              | Runs on                                   | Does                                                              |
 | ---------------- | ----------------------------------------- | ----------------------------------------------------------------- |
@@ -43,7 +46,7 @@ copy, so changes can be tried in a browser before they go live.
 | `e2e`            | PR open/update, push to `main`            | Playwright                                                        |
 | `deploy-live`    | Push to `main`, after both pass           | Publishes `dist` to the root of `gh-pages`, keeping `pr-preview/` |
 | `deploy-preview` | Same-repo PR open/update, after both pass | Publishes `dist` to the PR's folder and comments the link         |
-| `remove-preview` | Same-repo PR closed                       | Deletes the PR's folder                                           |
+| `remove-preview` | Same-repo PR closed, even with conflicts  | Deletes the PR's folder                                           |
 
 **Concurrent deploys.** Deploys never force-push `gh-pages`; they retry on top of the latest
 version. Runs for the same PR share a concurrency group, so a newer push or a close cancels

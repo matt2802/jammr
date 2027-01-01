@@ -4,16 +4,15 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, closed]
 permissions:
   contents: read
-# A newer push to a PR, or closing it, cancels that PR's older run. Runs on main are never cancelled midway.
+# A newer push to a PR cancels that PR's older run. remove-preview.yml shares the group, so closing
+# a PR does too. Runs on main are never cancelled midway.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   checks:
-    if: github.event.action != 'closed'
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
@@ -43,7 +42,6 @@ jobs:
           retention-days: 7
 
   e2e:
-    if: github.event.action != 'closed'
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
@@ -88,7 +86,7 @@ jobs:
 
   deploy-preview:
     if: >-
-      github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository
     needs: [checks, e2e]
     runs-on: ubuntu-latest
@@ -107,22 +105,5 @@ jobs:
           action: deploy
           source-dir: dist
           qr-code: false
-          git-config-name: github-actions[bot]
-          git-config-email: 41898282+github-actions[bot]@users.noreply.github.com
-
-  remove-preview:
-    if: >-
-      github.event_name == 'pull_request' && github.event.action == 'closed' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
-        with:
-          action: remove
           git-config-name: github-actions[bot]
           git-config-email: 41898282+github-actions[bot]@users.noreply.github.com
