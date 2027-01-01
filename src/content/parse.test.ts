@@ -26,6 +26,12 @@ describe('parseProgressions', () => {
     ]);
   });
 
+  it.each(['* 1 4', '-1 4', '  - 1 4'])('reads %j like "- 1 4"', (line) => {
+    expect(parseProgressions('p.md', `## Major\n${line}`)).toEqual([
+      { numbers: [1, 4], feel: 'major' },
+    ]);
+  });
+
   it.each(['- 1 7', '- 12 4', '- 1,5,6,4', '- : Song', '- 1 4\n- 1 4'])('refuses %j', (lines) => {
     expect(() => parseProgressions('p.md', `## Major\n${lines}`)).toThrow(/p\.md/);
   });

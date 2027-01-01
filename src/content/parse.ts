@@ -41,7 +41,10 @@ export function parsePage(
   };
 }
 
-/** The lines starting `- ` under `## Major` or `## Minor`. Other lines are notes. */
+/**
+ * The lines starting `-` or `*` under `## Major` or `## Minor`. Other lines are notes. Any bullet
+ * counts, so a slip in typing one is reported rather than dropping the progression.
+ */
 export function parseProgressions(file: string, text: string): Progression[] {
   const progressions: Progression[] = [];
   const lineOf = new Map<string, number>();
@@ -54,14 +57,14 @@ export function parseProgressions(file: string, text: string): Progression[] {
       feel = /^##\s*(major|minor)$/i.exec(line)?.[1].toLowerCase() as typeof feel;
       return;
     }
-    if (!line.startsWith('- ')) return;
+    if (!/^[-*]/.test(line)) return;
 
     const fail = (fix: string): never => {
       throw new Error(`${file} line ${i + 1}: "${line}" ${fix}`);
     };
     if (!feel) fail('needs to be under a line reading "## Major" or "## Minor".');
 
-    const [list, ...rest] = line.slice(2).split(':');
+    const [list, ...rest] = line.slice(1).split(':');
     const words = list.trim().split(/\s+/);
     if (!words.every((word) => /^[1-6]$/.test(word))) {
       fail(
