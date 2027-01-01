@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative asset paths: the same build is served from /jammr/ and from
+  // /jammr/pr-preview/pr-N/, so assets must not be anchored at the domain root.
+  base: './',
   plugins: [react()],
   test: {
     environment: 'jsdom',
