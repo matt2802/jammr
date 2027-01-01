@@ -61,12 +61,12 @@ export function stringExtentX(window: FretWindow): [left: number, right: number]
   ];
 }
 
-/** Inlay markers (fret + dot count) that fall within `window`, in ascending fret order. */
+/** Inlay markers (fret + dot count) whose fret space `window` shows, in ascending order. */
 export function inlayFrets(window: FretWindow): { fret: number; dots: 1 | 2 }[] {
   const [start, end] = window;
   return Object.entries(INLAY_MARKER_FRETS)
     .map(([fret, dots]) => ({ fret: Number(fret), dots }))
-    .filter(({ fret }) => fret >= start && fret <= end)
+    .filter(({ fret }) => fret > start && fret <= end)
     .sort((a, b) => a.fret - b.fret);
 }
 

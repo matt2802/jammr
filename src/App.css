@@ -25,6 +25,11 @@
     sans-serif;
 }
 
+/* Headings take focus only when a page opens, so they need no outline. */
+.jam-sheet h1:focus {
+  outline: none;
+}
+
 /* A section's h2 with its controls beside it. */
 .section-head {
   display: flex;

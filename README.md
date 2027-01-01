@@ -31,9 +31,12 @@ jammr is being cut back to a simpler app. Today it has a home page, one-tap **Le
 - a solo neck with shaded areas for pentatonic shapes 1 and 4, their roots and an arrow along
   each diagonal, plus **Shape 1**, **Shape 4** and **Diagonals** buttons that add the scale notes
 
-**Planned, not built yet:** a short Learn wiki on the number system, CAGED shapes, pentatonic
-shapes and the looper method. See the [spec](docs/spec.md) for what's intended and the
-[plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
+A short **Learn** wiki covers the number system, CAGED shapes, pentatonic shapes and the looper
+method, with examples in the current key. Info links on the jam page open the matching topic, and
+**Back to jam** returns to the jam unchanged.
+
+**Planned, not built yet:** a layout that fits tablets. See the [spec](docs/spec.md) for what's
+intended and the [plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
 
 ## Development
 

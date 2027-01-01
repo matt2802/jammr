@@ -34,6 +34,7 @@ export {
   gripChoices,
   gripsForProgression,
   positionCount,
+  shapesForRoot,
   solveStrip,
   stepPosition,
 } from './caged';

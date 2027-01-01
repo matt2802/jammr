@@ -1,17 +1,11 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Fretboard } from '../Fretboard';
-import type { FretPosition } from '../Fretboard';
+import { InfoLink } from '../InfoLink';
 import { gripsForProgression, pitchClass, positionCount, solveStrip } from '../../theory';
-import type { GripTone } from '../../theory';
 import { useSession } from '../../session';
-import { chordColor, chordName, chordNumeral } from '../../display';
+import { chordColor, chordName, chordNumeral, gripDot } from '../../display';
 import './ChordStrip.css';
-
-/** Draw a grip tone: its chord-tone number is the dot label, and roots get the root style. */
-function toDot({ string, fret, degree }: GripTone): FretPosition {
-  return { string, fret, label: degree, variant: degree === '1' ? 'root' : 'dot' };
-}
 
 interface Props {
   /** Extra controls for the heading row. */
@@ -99,7 +93,7 @@ export function ChordStrip({ actions, children }: Props) {
               </div>
 
               <div className="chord-strip__board">
-                <Fretboard fretWindow={frame} color={color} positions={positions.map(toDot)} />
+                <Fretboard fretWindow={frame} color={color} positions={positions.map(gripDot)} />
               </div>
 
               <div className="chord-strip__controls">
@@ -171,6 +165,7 @@ export function ChordStrip({ actions, children }: Props) {
     <section aria-labelledby={headingId}>
       <div className="section-head">
         <h2 id={headingId}>Chords</h2>
+        <InfoLink topic="caged-shapes" />
         {actions}
         {!empty && neckControls}
       </div>

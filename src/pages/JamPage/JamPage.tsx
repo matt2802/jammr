@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { SiteHeader } from '../../components/SiteHeader';
 import { JamButtons } from '../../components/JamButtons';
+import { InfoLink } from '../../components/InfoLink';
 import { KeyPicker } from '../../components/KeyPicker';
 import { ChordPalette } from '../../components/ChordPalette';
 import { ChordStrip } from '../../components/ChordStrip';
@@ -26,13 +27,16 @@ export function JamPage() {
         {started && (
           <div className="jam-page__key">
             <KeyPicker />
+            <InfoLink topic="number-system" />
           </div>
         )}
       </SiteHeader>
       {/* Nothing of the jam is painted until there is one to show. */}
       {started && (
         <main>
-          <h1 className="jam-page__title">Jam in {keyLabel(key)}</h1>
+          <h1 className="jam-page__title" tabIndex={-1}>
+            Jam in {keyLabel(key)}
+          </h1>
           <ChordStrip
             actions={
               <button

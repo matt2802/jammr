@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { CSSProperties } from 'react';
 import { Fretboard } from '../Fretboard';
 import type { FretPosition } from '../Fretboard';
+import { InfoLink } from '../InfoLink';
 import {
   BOARD_FRETS,
   boxWindow,
@@ -14,11 +15,10 @@ import {
 import type { BoardTone } from '../../theory';
 import { useSession } from '../../session';
 import type { SoloHighlight } from '../../session';
-import { keyLabel } from '../../display';
+import { SOLO_ROOT_COLOR, keyLabel } from '../../display';
 import './SoloNeck.css';
 
-/** Neutral colours, deliberately none of the chord colours: roots dark, scale notes lighter. */
-const ROOT_COLOR = '#1e293b';
+/** Scale notes: neutral like the roots, but lighter. */
 const NOTE_COLOR = '#718096';
 
 const SHAPES = [1, 4] as const;
@@ -38,7 +38,7 @@ function highlightTones(key: string, highlight: SoloHighlight): BoardTone[] {
 /** A solid major root, a ringed minor root, or a plain unlabelled scale note. */
 function toDot({ string, fret, root }: BoardTone): FretPosition {
   if (root === null) return { string, fret, color: NOTE_COLOR };
-  return { string, fret, color: ROOT_COLOR, variant: root === 'major' ? 'root' : 'ring' };
+  return { string, fret, color: SOLO_ROOT_COLOR, variant: root === 'major' ? 'root' : 'ring' };
 }
 
 /**
@@ -63,6 +63,7 @@ export function SoloNeck() {
     <section data-testid="pentatonic-board" aria-labelledby={headingId}>
       <div className="section-head">
         <h2 id={headingId}>Solo</h2>
+        <InfoLink topic="pentatonic-shapes" />
         <div className="solo-neck__toggles" role="group" aria-label="Show scale notes">
           {HIGHLIGHTS.map(({ highlight, label }) => (
             <button
@@ -77,7 +78,7 @@ export function SoloNeck() {
           ))}
         </div>
       </div>
-      <div className="solo-neck__board" style={{ '--solo-root': ROOT_COLOR } as CSSProperties}>
+      <div className="solo-neck__board" style={{ '--solo-root': SOLO_ROOT_COLOR } as CSSProperties}>
         <Fretboard
           fretWindow={[0, BOARD_FRETS]}
           label={`Solo neck in ${keyLabel(key)}: ${areas.join(', ')}`}

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Profiler, StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
@@ -35,7 +35,7 @@ describe('<App> — home', () => {
     expect(screen.getByTestId('home-page')).toBeInTheDocument();
     expect(heading()).toBe('jammr');
     expect(screen.getByText('A practice map for jamming with a looper pedal.')).toBeVisible();
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByText('Get a progression and record it on your looper.')).toBeVisible();
     expect(screen.queryByTestId('back-to-jam')).toBeNull();
   });
 
@@ -56,10 +56,65 @@ describe('<App> — home', () => {
     expect(screen.getByTestId('back-to-jam')).toHaveAttribute('href', '#/jam');
   });
 
-  it('is what a learn address shows for now', () => {
-    window.history.replaceState(null, '', '/#/learn/caged-shapes');
+  it('links every Learn topic', () => {
     render(<App />);
-    expect(screen.getByTestId('home-page')).toBeInTheDocument();
+    const topics = within(screen.getByRole('navigation', { name: 'Learn topics' }));
+    expect(topics.getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'The number system',
+      'CAGED shapes',
+      'Pentatonic shapes',
+      'The looper method',
+    ]);
+  });
+});
+
+describe('<App> — moving between pages', () => {
+  const h1 = () => screen.getByRole('heading', { level: 1 });
+
+  it('leaves focus and scrolling alone on first load', () => {
+    vi.mocked(window.scrollTo).mockClear();
+    window.history.replaceState(null, '', '/#/learn/caged-shapes');
+    render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+    expect(heading()).toBe('CAGED shapes');
+    expect(h1()).not.toHaveFocus();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('scrolls to the top and focuses the heading of each page it goes to', async () => {
+    render(<App />);
+    for (const [hash, title] of [
+      ['#/learn/looper-method', 'The looper method'],
+      ['#/learn/pentatonic-shapes', 'Pentatonic shapes'],
+      ['#/', 'jammr'],
+    ]) {
+      vi.mocked(window.scrollTo).mockClear();
+      act(() => {
+        window.location.hash = hash;
+      });
+      await waitFor(() => expect(heading()).toBe(title));
+      await waitFor(() => expect(h1()).toHaveFocus());
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    }
+  });
+
+  it('focuses the jam heading even when the jam has to be made first', async () => {
+    render(<App />);
+    await visit('#/jam', 'jam-page');
+    expect(heading()).toMatch(/^Jam in/);
+    await waitFor(() => expect(h1()).toHaveFocus());
+  });
+
+  it('keeps focus on the button when Let\u2019s jam swaps the jam in place', async () => {
+    render(<App />);
+    click('lets-jam');
+    await screen.findByTestId('jam-page');
+    screen.getByTestId('lets-jam').focus();
+    click('lets-jam');
+    expect(screen.getByTestId('lets-jam')).toHaveFocus();
   });
 });
 
@@ -196,6 +251,19 @@ describe('<App> — jams', () => {
     const afterNudge = baseFrets();
     expect(afterNudge[2]).not.toBe(beforeNudge[2]);
     expect(afterNudge.filter((f, i) => f !== beforeNudge[i])).toHaveLength(1);
+  });
+
+  it('puts an info link beside Key, Chords and Solo, outside the Key label', async () => {
+    render(<App />);
+    await startCustomJam();
+    const link = (title: string) => screen.getByRole('link', { name: `Learn about ${title}` });
+    expect(link('The number system')).toHaveAttribute('href', '#/learn/number-system');
+    expect(link('The number system').closest('label')).toBeNull();
+    expect(screen.getByRole('banner')).toContainElement(link('The number system'));
+    const chords = within(screen.getByRole('region', { name: 'Chords' }));
+    expect(chords.getByRole('link')).toBe(link('CAGED shapes'));
+    const solo = within(screen.getByRole('region', { name: 'Solo' }));
+    expect(solo.getByRole('link')).toBe(link('Pentatonic shapes'));
   });
 
   it('heads the chord and solo sections, with the solo neck', async () => {
