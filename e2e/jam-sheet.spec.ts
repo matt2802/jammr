@@ -74,8 +74,9 @@ test.describe('custom jam in C', () => {
   });
 
   test('the palette carries no diminished chord', async ({ page }) => {
-    await expect(page.locator('[data-testid^="palette-chord-"]')).toHaveCount(6);
-    await expect(page.getByText('°')).toHaveCount(0);
+    const chords = page.locator('[data-testid^="palette-chord-"]');
+    await expect(chords).toHaveCount(6);
+    await expect(chords.filter({ hasText: '°' })).toHaveCount(0);
   });
 });
 

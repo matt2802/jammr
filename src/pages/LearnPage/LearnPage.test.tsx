@@ -31,7 +31,8 @@ describe.each(TOPICS)('<LearnPage> $slug', ({ slug, title, body }) => {
 
   it('links home, and back to the jam only when there is one', () => {
     const idle = renderTopic(slug);
-    expect(idle.getByRole('link', { name: 'jammr' })).toHaveAttribute('href', '#/');
+    const header = within(idle.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'jammr' })).toHaveAttribute('href', '#/');
     expect(idle.queryByTestId('back-to-jam')).toBeNull();
     idle.unmount();
     const jamming = renderTopic(slug, { started: true });

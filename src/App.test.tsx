@@ -231,7 +231,7 @@ describe('<App> — jams', () => {
     await startCustomJam();
     expect(items()).toHaveLength(0);
     expect(screen.getByTestId('chord-palette')).toBeVisible();
-    expect(screen.getByText(LABELS['no-chords-editing'])).toBeVisible();
+    expect(screen.getByTestId('chord-strip-empty').textContent).toBe(LABELS['no-chords-editing']);
 
     await visit('#/', 'home-page');
     await visit('#/jam', 'jam-page');
@@ -291,11 +291,9 @@ describe('<App> — jams', () => {
   it('puts an info link beside Key, Chords and Solo, outside the Key label', async () => {
     render(<App />);
     await startCustomJam();
-    for (const place of [
-      screen.getByRole('banner'),
-      screen.getByRole('region', { name: LABELS.chords }),
-      screen.getByRole('region', { name: LABELS.solo }),
-    ]) {
+    const sections = screen.getAllByRole('region');
+    expect(sections).toHaveLength(2);
+    for (const place of [screen.getByRole('banner'), ...sections]) {
       const link = within(place).getByRole('link', { name: /^Learn about/ });
       expect(link.closest('label')).toBeNull();
     }
@@ -306,8 +304,9 @@ describe('<App> — jams', () => {
     await startCustomJam();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(heading()).toBe(fill(LABELS['jam-title'], 'C'));
-    expect(screen.getByRole('region', { name: LABELS.chords })).toBeInTheDocument();
-    const solo = screen.getByRole('region', { name: LABELS.solo });
+    const [chords, solo] = screen.getAllByRole('region');
+    expect(chords).toHaveAccessibleName(LABELS.chords);
+    expect(solo).toHaveAccessibleName(LABELS.solo);
     expect(within(solo).getByTestId('fretboard')).toHaveAttribute(
       'aria-label',
       'Solo neck in C / Am: shape 1 at frets 5 to 8, shape 4 at frets 12 to 15',

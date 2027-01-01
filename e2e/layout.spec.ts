@@ -135,7 +135,7 @@ test('a wide screen gets a centred page, with the header lined up over it', asyn
   const first = (await cards.first().boundingBox())!;
   const last = (await cards.last().boundingBox())!;
   const header = page.getByRole('banner');
-  const brand = (await header.getByRole('link', { name: 'jammr' }).boundingBox())!;
+  const brand = (await header.getByRole('link', { name: 'jammr', exact: true }).boundingBox())!;
   const info = (await header.locator('.info-link span').boundingBox())!;
   expect(Math.abs(brand.x - first.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(info.x + info.width - (last.x + last.width))).toBeLessThanOrEqual(3);
