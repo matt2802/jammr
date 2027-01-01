@@ -133,6 +133,24 @@ describe('<App> — moving between pages', () => {
   });
 });
 
+describe('<App> — page titles', () => {
+  it('names each page in the tab, following the jam\u2019s key', async () => {
+    render(<App />);
+    expect(document.title).toBe('jammr');
+
+    await visit(`#/learn/${TOPICS[0].slug}`, 'learn-page');
+    expect(document.title).toBe(`${TOPICS[0].title} · jammr`);
+
+    await visit('#/', 'home-page');
+    expect(document.title).toBe('jammr');
+
+    await startCustomJam();
+    expect(document.title).toBe(`${jamTitle()} · jammr`);
+    fireEvent.change(screen.getByTestId('key-select'), { target: { value: 'E' } });
+    expect(document.title).toBe(`${fill(LABELS['jam-title'], 'E')} · jammr`);
+  });
+});
+
 describe('<App> — jams', () => {
   it('goes from home to a ready-made jam with the picker closed', async () => {
     render(<App />);

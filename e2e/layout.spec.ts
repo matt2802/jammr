@@ -142,6 +142,26 @@ test('a wide screen gets a centred page, with the header lined up over it', asyn
   expect((await header.boundingBox())!.width).toBe(1600);
 });
 
+test('on a phone, every card button fits its card and can be touched', async ({ page }) => {
+  await openJam(page, FOUR, 390, 844);
+  await page.getByTestId('edit-chords').click();
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const cards = await page.getByTestId('chord-strip-item').all();
+  expect(cards).toHaveLength(4);
+  for (const card of cards) {
+    const frame = (await card.boundingBox())!;
+    const buttons = await card.locator('button').all();
+    expect(buttons).toHaveLength(5);
+    for (const button of buttons) {
+      const box = (await button.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(32);
+      expect(box.x).toBeGreaterThanOrEqual(frame.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    }
+  }
+});
+
 test('chord card controls are big enough to touch', async ({ page }) => {
   await openJam(page, FOUR, 1024);
   await page.getByTestId('edit-chords').click();
@@ -159,6 +179,7 @@ test('every control has a name and shows where the keyboard is', async ({ page }
   await page.getByTestId('edit-chords').click();
   const controls = page.locator('a[href], button:enabled, select');
   const count = await controls.count();
+  expect(count).toBeGreaterThan(0);
   // Start from the first control, arriving by keyboard so the focus style applies.
   await controls.first().focus();
   await page.keyboard.press('Tab');
@@ -175,6 +196,7 @@ test('every control has a name and shows where the keyboard is', async ({ page }
 test('a jam can be started by keyboard alone', async ({ page }) => {
   await page.goto('/');
   const letsJam = page.getByTestId('lets-jam');
+  await expect(letsJam).toBeVisible();
   // The home page's own text may put any number of links ahead of the button.
   const stops = await page.locator('a[href], button').count();
   for (

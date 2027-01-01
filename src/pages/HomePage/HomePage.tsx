@@ -4,11 +4,13 @@ import { HOME, LABELS } from '../../content/pages';
 import { Markdown } from '../../learn/Markdown';
 import { TopicLinks } from '../../learn/TopicLinks';
 import { useSession } from '../../session';
+import { usePageTitle } from '../usePageTitle';
 import './HomePage.css';
 
 /** What jammr is, how to use it, the way back to a jam in progress, and the Learn topics. */
 export function HomePage() {
   const { session } = useSession();
+  usePageTitle();
 
   return (
     <div data-testid="home-page">

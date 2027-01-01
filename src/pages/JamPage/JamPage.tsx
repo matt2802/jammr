@@ -9,12 +9,15 @@ import { SoloNeck } from '../../components/SoloNeck';
 import { randomJam, useSession } from '../../session';
 import { LABELS } from '../../content/pages';
 import { fill } from '../../learn/fill';
+import { usePageTitle } from '../usePageTitle';
 import './JamPage.css';
 
 /** The jam: its key, a CAGED grip for each chord, and the solo neck underneath. */
 export function JamPage() {
   const { session, dispatch } = useSession();
   const { key, started, editing } = session;
+  const title = fill(LABELS['jam-title'], key);
+  usePageTitle(started ? title : undefined);
 
   // Arriving straight at the jam address, such as by reloading, gets a ready-made jam.
   useEffect(() => {
@@ -36,7 +39,7 @@ export function JamPage() {
       {started && (
         <main className="jam-page__content">
           <h1 className="jam-page__title" tabIndex={-1}>
-            {fill(LABELS['jam-title'], key)}
+            {title}
           </h1>
           <ChordStrip
             actions={

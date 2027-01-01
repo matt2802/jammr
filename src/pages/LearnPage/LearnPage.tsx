@@ -4,12 +4,14 @@ import { TOPICS } from '../../content/topics';
 import { Markdown } from '../../learn/Markdown';
 import { TopicLinks } from '../../learn/TopicLinks';
 import { useSession } from '../../session';
+import { usePageTitle } from '../usePageTitle';
 import './LearnPage.css';
 
 /** One Learn topic, with its examples in the current key. Unknown topics show the first. */
 export function LearnPage({ topic }: { topic: string }) {
   const { session } = useSession();
   const { slug, title, body } = TOPICS.find((t) => t.slug === topic) ?? TOPICS[0];
+  usePageTitle(title);
 
   return (
     <div data-testid="learn-page">
