@@ -1,6 +1,7 @@
 .solo-neck__toggles {
   display: flex;
   gap: 0.4rem;
+  flex-wrap: wrap;
 }
 
 .solo-neck__board {
