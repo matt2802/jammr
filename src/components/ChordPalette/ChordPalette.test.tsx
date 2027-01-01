@@ -46,4 +46,9 @@ describe('<ChordPalette>', () => {
     expect(progression(container)).toBe('G A');
   });
 
+  it('reflects the key — A major diatonic chords', () => {
+    const { container } = renderWithSession(<ChordPalette />, { key: 'A' });
+    const names = [...container.querySelectorAll('.chord-palette__name')].map((b) => b.textContent);
+    expect(names).toEqual(['A', 'Bm', 'C#m', 'D', 'E', 'F#m']);
+  });
 });
