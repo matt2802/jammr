@@ -29,8 +29,16 @@ export function parsePage(
     if (colon === -1) {
       throw new Error(`${file}: "${line}" between the "---" lines needs to read "name: value".`);
     }
-    const value = line.slice(colon + 1).trim();
-    fields[line.slice(0, colon).trim()] = value.replace(/^(["'])(.*)\1$/, '$2');
+    const name = line.slice(0, colon).trim();
+    if (Object.hasOwn(fields, name)) {
+      throw new Error(`${file}: "${name}" is there twice between the "---" lines. Delete one.`);
+    }
+    // A browser shows a run of spaces as one, so it is read as one.
+    const value = line
+      .slice(colon + 1)
+      .trim()
+      .replace(/\s+/g, ' ');
+    fields[name] = value.replace(/^(["'])(.*)\1$/, '$2');
   }
   return {
     fields,
@@ -39,6 +47,26 @@ export function parsePage(
       .join('\n')
       .trim(),
   };
+}
+
+/** The named fields of a page, refusing any that is missing or that jammr doesn't use. */
+export function pickFields<K extends string>(
+  file: string,
+  fields: Record<string, string>,
+  names: readonly K[],
+): Record<K, string> {
+  const unknown = Object.keys(fields).find((name) => !(names as readonly string[]).includes(name));
+  if (unknown !== undefined) {
+    throw new Error(
+      `${file}: "${unknown}" isn't a name jammr uses. Check its spelling. The names are ${names.join(', ')}.`,
+    );
+  }
+  for (const name of names) {
+    if (!fields[name]) {
+      throw new Error(`${file}: add a line starting "${name}:" between the "---" lines, with its value after the colon.`);
+    }
+  }
+  return fields as Record<K, string>;
 }
 
 /**

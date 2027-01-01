@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePage, parseProgressions } from './parse';
+import { parsePage, parseProgressions, pickFields } from './parse';
 
 describe('parsePage', () => {
   it('reads the fields and body, with Windows line endings and quotes', () => {
@@ -10,6 +10,33 @@ describe('parsePage', () => {
 
   it.each(['Hi', '---\ntitle: One\nHi', '---\ntitle One\n---\nHi'])('refuses %j', (text) => {
     expect(() => parsePage('a.md', text)).toThrow(/a\.md.*---/);
+  });
+
+  it('reads a run of spaces as one, as a browser shows it', () => {
+    expect(parsePage('a.md', '---\ntitle: One  two\n---').fields).toEqual({ title: 'One two' });
+  });
+
+  it('refuses a field entered twice, naming it', () => {
+    expect(() => parsePage('a.md', '---\ntitle: One\ntitle: Two\n---')).toThrow(
+      /a\.md: "title" is there twice/,
+    );
+  });
+});
+
+describe('pickFields', () => {
+  it('gives the named fields', () => {
+    expect(pickFields('x.md', { key: 'Key' }, ['key'])).toEqual({ key: 'Key' });
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ['missing', {}],
+    ['empty', { key: '' }],
+  ])('refuses a %s field, naming the file and the field', (_, fields) => {
+    expect(() => pickFields('x.md', fields, ['key'])).toThrow(/x\.md.*key/);
+  });
+
+  it('refuses a misspelt name, quoting it', () => {
+    expect(() => pickFields('x.md', { key: 'Key', kye: 'Key' }, ['key'])).toThrow(/x\.md.*"kye"/);
   });
 });
 

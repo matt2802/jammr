@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { TOPICS, parseTopics } from './topics';
-import { HOME, LABELS, checkInfoLabels, pickFields } from './pages';
+import { HOME, LABELS, checkInfoLabels } from './pages';
 import { fill } from '../learn/fill';
 import { Markdown } from '../learn/Markdown';
 import { MAJOR_KEYS } from '../theory';
@@ -25,6 +25,8 @@ describe('parseTopics', () => {
     ['a missing order', 'a.md', page('Ay', ''), /order/],
     ['an order that is not a number', 'a.md', page('Ay', 'first'), /order/],
     ['a file name that makes a poor address', 'My Entry.md', page('Ay', 1), /rename/i],
+    ['an entry in a folder', 'more/a.md', page('Ay', 1), /move the file up into content\/learn/],
+    ['a field it has no use for', 'a.md', page('Ay', '1\ncolour: red'), /"colour"/],
   ])('refuses %s, naming the file', (_, name, text, fix) => {
     const parse = () => parseTopics({ [`../../content/learn/${name}`]: text });
     expect(parse).toThrow(`content/learn/${name}: `);
@@ -36,13 +38,26 @@ describe('parseTopics', () => {
   });
 });
 
+/** `](`, or `] (` before an address. Brackets then a remark, like "[C] (the I chord)", are fine. */
+const LINK_AS_TYPED = /(\[?[^[\]\n]*\](\(|\s+\(([^)]*\.md|\s*#\/))[^)]*\)?)/;
+
+/** Throws if a slip was found, quoting its first group and saying how to fix it. */
+function refuse(slip: RegExpExecArray | null, fix: string) {
+  if (slip) throw new Error(`"${slip[1]}" ${fix}`);
+}
+
 /** Renders content in every key. Anything wrong in it throws here, or fails one of the checks. */
 function expectGoodContent(body: string) {
   for (const key of MAJOR_KEYS) {
     const { container, unmount } = render(<Markdown text={body} tonic={key} />);
     expect(container.textContent, 'a placeholder was not filled').not.toContain('{{');
-    expect(container.textContent, 'a link is not written [words](file-name.md)').not.toContain(
-      '](',
+    refuse(
+      LINK_AS_TYPED.exec(container.textContent),
+      'needs to be written [words](file-name.md), with no space between "]" and "(".',
+    );
+    refuse(
+      /(?:^|<p>|<li>)\s*(##[^<\n]*)/m.exec(container.innerHTML),
+      'needs a space after the "##" to be a heading.',
     );
     for (const link of container.querySelectorAll('a')) {
       expect(link.getAttribute('href')).toMatch(/^#\//);
@@ -51,28 +66,29 @@ function expectGoodContent(body: string) {
   }
 }
 
+describe('the check on content', () => {
+  it.each([
+    ['##Where', '##Where'],
+    ['- ##Where', '##Where'],
+    ['{{diagram key-chords}}\n##Where', '##Where'],
+    ['[x](two words.md)', '[x](two words.md)'],
+    ['x](file.md)', 'x](file.md)'],
+    ['See [x] (file.md).', '[x] (file.md)'],
+    ['[x] (#/jam)', '[x] (#/jam)'],
+  ])('refuses %j, quoting the slip', (body, slip) => {
+    expect(() => expectGoodContent(body)).toThrow(`"${slip}" needs`);
+  });
+
+  it.each(['#jam tonight', 'F## is G', 'Play [C] (the I chord).'])('allows %j', (body) => {
+    expectGoodContent(body);
+  });
+});
+
 it.each([
   ['content/home.md', HOME.body],
   ...TOPICS.map((t) => [`content/learn/${t.slug}.md`, t.body]),
 ])('%s has no mistakes', (_, body) => {
   expectGoodContent(body);
-});
-
-describe('pickFields', () => {
-  it('gives the named fields', () => {
-    expect(pickFields('x.md', { key: 'Key' }, ['key'])).toEqual({ key: 'Key' });
-  });
-
-  it.each<[string, Record<string, string>]>([
-    ['missing', {}],
-    ['empty', { key: '' }],
-  ])('refuses a %s field, naming the file and the field', (_, fields) => {
-    expect(() => pickFields('x.md', fields, ['key'])).toThrow(/x\.md.*key/);
-  });
-
-  it('refuses a misspelt name, quoting it', () => {
-    expect(() => pickFields('x.md', { key: 'Key', kye: 'Key' }, ['key'])).toThrow(/x\.md.*"kye"/);
-  });
 });
 
 describe('the "i" links in content/labels.md', () => {
