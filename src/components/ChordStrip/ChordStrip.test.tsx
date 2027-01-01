@@ -40,6 +40,14 @@ describe('<ChordStrip>', () => {
     expect(container.querySelector('[data-testid="global-up"]')).toBeNull();
   });
 
+  it.each([
+    [true, 'Add chords with the picker above.'],
+    [false, 'Press Edit chords to add some.'],
+  ])('when empty, with editing %s, says how to add chords', (editing, hint) => {
+    const { container } = renderWithSession(<ChordStrip />, { editing });
+    expect(container.querySelector('[data-testid="chord-strip-empty"]')?.textContent).toBe(hint);
+  });
+
   it('renders one mini fretboard per chord', () => {
     const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
     expect(items(container)).toHaveLength(4);

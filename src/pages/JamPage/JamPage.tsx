@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { SiteHeader } from '../../components/SiteHeader';
+import { JamButtons } from '../../components/JamButtons';
 import { KeyPicker } from '../../components/KeyPicker';
 import { ChordPalette } from '../../components/ChordPalette';
 import { ChordStrip } from '../../components/ChordStrip';
@@ -21,26 +22,34 @@ export function JamPage() {
   return (
     <div data-testid="jam-page">
       <SiteHeader>
-        <KeyPicker />
+        <JamButtons />
+        {started && (
+          <div className="jam-page__key">
+            <KeyPicker />
+          </div>
+        )}
       </SiteHeader>
-      <main>
-        <h1 className="jam-page__title">Jam in {keyLabel(key)}</h1>
-        <ChordStrip
-          actions={
-            <button
-              type="button"
-              data-testid="edit-chords"
-              aria-pressed={editing}
-              onClick={() => dispatch({ type: 'setEditing', editing: !editing })}
-            >
-              Edit chords
-            </button>
-          }
-        >
-          {editing && <ChordPalette />}
-        </ChordStrip>
-        <PentatonicBoard />
-      </main>
+      {/* Nothing of the jam is painted until there is one to show. */}
+      {started && (
+        <main>
+          <h1 className="jam-page__title">Jam in {keyLabel(key)}</h1>
+          <ChordStrip
+            actions={
+              <button
+                type="button"
+                data-testid="edit-chords"
+                aria-pressed={editing}
+                onClick={() => dispatch({ type: 'setEditing', editing: !editing })}
+              >
+                Edit chords
+              </button>
+            }
+          >
+            {editing && <ChordPalette />}
+          </ChordStrip>
+          <PentatonicBoard />
+        </main>
+      )}
     </div>
   );
 }

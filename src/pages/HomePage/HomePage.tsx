@@ -1,4 +1,5 @@
 import { SiteHeader } from '../../components/SiteHeader';
+import { JamButtons } from '../../components/JamButtons';
 import { useSession } from '../../session';
 import './HomePage.css';
 
@@ -17,6 +18,9 @@ export function HomePage() {
           <li>Move the chord shapes along the neck and layer a second part.</li>
           <li>Solo over the top using the shaded areas.</li>
         </ol>
+        <div className="home-page__actions">
+          <JamButtons />
+        </div>
         {session.started && (
           <p>
             <a data-testid="back-to-jam" href="#/jam">

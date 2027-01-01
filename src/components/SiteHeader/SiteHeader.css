@@ -3,6 +3,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  /* The same height with or without buttons. */
+  min-height: var(--control-h);
   padding: 0.75rem 1.25rem;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -15,8 +17,4 @@
   letter-spacing: 0.02em;
   color: inherit;
   text-decoration: none;
-}
-
-.site-header__extra {
-  margin-left: auto;
 }

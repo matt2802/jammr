@@ -177,7 +177,7 @@ export function ChordStrip({ actions, children }: Props) {
       {children}
       {empty ? (
         <p className="chord-strip__empty" data-testid="chord-strip-empty">
-          Add chords with the picker above.
+          {editing ? 'Add chords with the picker above.' : 'Press Edit chords to add some.'}
         </p>
       ) : (
         strip

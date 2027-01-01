@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { StrictMode } from 'react';
+import { Profiler, StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 
@@ -37,6 +37,16 @@ describe('<App> — home', () => {
     expect(screen.getByText('A practice map for jamming with a looper pedal.')).toBeVisible();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.queryByTestId('back-to-jam')).toBeNull();
+  });
+
+  it('offers both jam buttons in the page body, leaving the header to the home link', () => {
+    render(<App />);
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('button', { name: "Let's jam" })).toBeVisible();
+    expect(main.getByRole('button', { name: 'Custom jam' })).toBeVisible();
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'jammr' })).toBeVisible();
+    expect(header.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('links back to a started jam', async () => {
@@ -86,6 +96,44 @@ describe('<App> — jams', () => {
       </StrictMode>,
     );
     expect(items()).toHaveLength(4);
+  });
+
+  it('never paints an unstarted jam on the way to a random one', () => {
+    window.history.replaceState(null, '', '/#/jam');
+    const commits: string[] = [];
+    render(
+      <Profiler id="app" onRender={() => commits.push(document.body.textContent ?? '')}>
+        <App />
+      </Profiler>,
+    );
+    expect(commits[0]).not.toMatch(/Jam in|Add chords|Edit chords/);
+    expect(commits.at(-1)).toMatch(/Jam in/);
+  });
+
+  it('keeps the jam buttons in the jam page header', async () => {
+    render(<App />);
+    await startCustomJam();
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByTestId('lets-jam')).toBeVisible();
+    expect(header.getByTestId('custom-jam')).toBeVisible();
+  });
+
+  it('closes an open picker on Let\u2019s jam', async () => {
+    render(<App />);
+    await startCustomJam();
+    expect(screen.getByTestId('chord-palette')).toBeVisible();
+    click('lets-jam');
+    expect(screen.queryByTestId('chord-palette')).toBeNull();
+    expect(items()).toHaveLength(4);
+  });
+
+  it('empties the chords and opens the picker on Custom jam', async () => {
+    render(<App />);
+    click('lets-jam');
+    await screen.findByTestId('jam-page');
+    click('custom-jam');
+    expect(items()).toHaveLength(0);
+    expect(screen.getByTestId('chord-palette')).toBeVisible();
   });
 
   it('keeps an empty custom jam empty after visiting home', async () => {
