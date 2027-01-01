@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { CSSProperties } from 'react';
 import { Fretboard } from '../Fretboard';
 import type { FretPosition } from '../Fretboard';
 import {
@@ -18,7 +19,7 @@ import './SoloNeck.css';
 
 /** Neutral colours, deliberately none of the chord colours: roots dark, scale notes lighter. */
 const ROOT_COLOR = '#1e293b';
-const NOTE_COLOR = '#94a3b8';
+const NOTE_COLOR = '#718096';
 
 const SHAPES = [1, 4] as const;
 
@@ -76,7 +77,7 @@ export function SoloNeck() {
           ))}
         </div>
       </div>
-      <div className="solo-neck__board">
+      <div className="solo-neck__board" style={{ '--solo-root': ROOT_COLOR } as CSSProperties}>
         <Fretboard
           fretWindow={[0, BOARD_FRETS]}
           label={`Solo neck in ${keyLabel(key)}: ${areas.join(', ')}`}

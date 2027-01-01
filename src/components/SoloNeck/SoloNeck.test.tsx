@@ -28,8 +28,8 @@ function counts(container: HTMLElement) {
 }
 
 /** The string/fret cell of every circle on the neck, repeats included. */
-function drawnCells(container: HTMLElement): string[] {
-  return [...container.querySelectorAll(DOTS)].map((circle) => {
+function drawnCells(container: HTMLElement, selector = DOTS): string[] {
+  return [...container.querySelectorAll(selector)].map((circle) => {
     const cx = Number(circle.getAttribute('cx'));
     const cy = Number(circle.getAttribute('cy'));
     const string = [1, 2, 3, 4, 5, 6].find((s) => stringY(s) === cy)!;
@@ -48,6 +48,18 @@ describe('<SoloNeck>', () => {
     expect(count(container, 'fret-zone')).toBe(2);
     expect(count(container, 'fret-arrow')).toBe(2);
     expect(counts(container)).toEqual(DEFAULT);
+  });
+
+  it('draws major roots solid and minor roots ringed', () => {
+    const { container } = render();
+    const areas = [...landmarkBox('C', 1), ...landmarkBox('C', 4)];
+    for (const [root, testId] of [
+      ['major', 'position-root'],
+      ['minor', 'position-ring'],
+    ]) {
+      const expected = areas.filter((t) => t.root === root).map(cellKey);
+      expect(drawnCells(container, `[data-testid="${testId}"]`).sort()).toEqual(expected.sort());
+    }
   });
 
   it('has a Solo heading and a legend naming both roots', () => {

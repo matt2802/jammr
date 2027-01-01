@@ -40,10 +40,10 @@
   box-sizing: border-box;
   width: 0.8rem;
   height: 0.8rem;
-  border: 2px solid #1e293b;
+  border: 2px solid var(--solo-root);
   border-radius: 50%;
 }
 
 .solo-neck__key.is-major {
-  background: #1e293b;
+  background: var(--solo-root);
 }

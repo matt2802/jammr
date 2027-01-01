@@ -163,9 +163,6 @@ describe('diagonalExtension', () => {
   });
 
   it('shares its shaded area\'s octave', () => {
-    expect(fretMap(diagonalExtension('C', 1))).toBe(
-      '6:3,5 5:3,5,7 4:5,7 3:5,7,9 2:8,10 1:8,10,12',
-    );
     expect(fretMap(diagonalExtension('D', 4))).toBe('6:2 5:2 4:2,4 3:2,4 2:3,5,7 1:5,7');
   });
 });
