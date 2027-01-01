@@ -22,7 +22,7 @@ export const DOT_REACH = ROOT_RADIUS + ROOT_STROKE / 2;
 const MARGIN_LEFT = 52;
 const MARGIN_RIGHT = 20;
 const MARGIN_TOP = 20;
-const MARGIN_BOTTOM = 24;
+const MARGIN_BOTTOM = 30;
 const FRET_SPACING = 60;
 const STRING_SPACING = 30;
 const STRING_COUNT = 6;
@@ -30,6 +30,8 @@ const OPEN_NOTE_OFFSET = 20;
 const STRING_END_PAD = 10;
 /** Space between a string letter and an open-string dot. */
 const STRING_LABEL_GAP = 3;
+/** Width to allow for a string letter. */
+const STRING_LABEL_WIDTH = 11;
 
 /** Frets that carry an inlay marker, and how many dots (1 = single, 2 = double at the octave). */
 const INLAY_MARKER_FRETS: Record<number, 1 | 2> = {
@@ -76,6 +78,11 @@ export function stringExtentX(window: FretWindow): [left: number, right: number]
 /** Right edge of the string letters: clear of an open-string dot. */
 export function stringLabelX(window: FretWindow): number {
   return stringExtentX(window)[0] - DOT_REACH - STRING_LABEL_GAP;
+}
+
+/** Left edge of the fret number: under the string letters, well clear of the first fret's dots. */
+export function fretNumberX(window: FretWindow): number {
+  return stringLabelX(window) - STRING_LABEL_WIDTH;
 }
 
 /** Inlay markers (fret + dot count) whose fret space `window` shows, in ascending order. */

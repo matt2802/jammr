@@ -66,21 +66,27 @@ describe('<Fretboard>', () => {
     expect(container.querySelector('[data-testid="fret-number"]')).toBeNull();
   });
 
-  it('keeps the fret-number label clear of a note dot on the low-E string at the first fret', () => {
-    // Root-position E-shape barre: root dot on string 6, first shown fret.
+  it('writes a large fret number, clear of a note dot on the low E string at the first fret', () => {
+    // Root-position E-shape barre high up the neck: a two-digit label, and a root beside it.
     const { container } = render(
       <Fretboard
-        fretWindow={[7, 11]}
-        positions={[{ string: 6, fret: 8, variant: 'root', label: '1' }]}
+        fretWindow={[12, 17]}
+        positions={[{ string: 6, fret: 13, variant: 'root', label: '1' }]}
       />,
     );
-    const label = container.querySelector('[data-testid="fret-number"]');
-    const dot = container.querySelector('[data-testid="position-root"]');
-    const dotCx = Number(dot?.getAttribute('cx'));
-    const dotR = Number(dot?.getAttribute('r'));
-    // Left-aligned in the margin, entirely left of the dot's horizontal extent.
-    expect(label?.getAttribute('text-anchor')).toBe('start');
-    expect(Number(label?.getAttribute('x'))).toBeLessThan(dotCx - dotR);
+    const label = container.querySelector('[data-testid="fret-number"]')!;
+    const dot = container.querySelector('[data-testid="position-root"]')!;
+    const size = Number(label.getAttribute('font-size'));
+    expect(size).toBeGreaterThanOrEqual(18);
+    // Left-aligned in the margin; bold characters average under 0.65 of the font size.
+    expect(label.getAttribute('text-anchor')).toBe('start');
+    const right = Number(label.getAttribute('x')) + label.textContent!.length * size * 0.65;
+    expect(right).toBeLessThan(Number(dot.getAttribute('cx')) - 15);
+    // Digits stand about 0.75 of the font size above the baseline: clear of the low E letter
+    // (15 units, centred on its string), with room left under the baseline.
+    const baseline = Number(label.getAttribute('y'));
+    expect(baseline - size * 0.75).toBeGreaterThan(stringY(6) + 10);
+    expect(baseline).toBeLessThanOrEqual(viewBox([12, 17]).height - 3);
   });
 
   it('renders overlay layer positions on top of the base positions', () => {

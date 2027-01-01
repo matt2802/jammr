@@ -70,6 +70,8 @@ export function ChordStrip({ actions, children }: Props) {
           const { grip, candidates, index } = choices[slot];
           const color = chordColor(slot);
           const { window: frame, positions } = drawn[slot];
+          // Tells one card's buttons from another's, even when both hold the same chord.
+          const card = `chord ${slot + 1}, ${chordName(chord)}`;
           return (
             <li
               key={slot}
@@ -101,7 +103,7 @@ export function ChordStrip({ actions, children }: Props) {
                   <button
                     type="button"
                     data-testid="move-left"
-                    aria-label="Move chord earlier"
+                    aria-label={`Move ${card}, earlier`}
                     title="Move chord earlier"
                     disabled={slot === 0}
                     onClick={() => dispatch({ type: 'moveChord', slot, delta: -1 })}
@@ -112,7 +114,7 @@ export function ChordStrip({ actions, children }: Props) {
                 <button
                   type="button"
                   data-testid="nudge-down"
-                  aria-label="This grip down the neck"
+                  aria-label={`Grip down the neck for ${card}`}
                   title="This grip down the neck"
                   disabled={index <= 0}
                   onClick={() => dispatch({ type: 'nudgeChord', slot, delta: -1 })}
@@ -122,7 +124,7 @@ export function ChordStrip({ actions, children }: Props) {
                 <button
                   type="button"
                   data-testid="nudge-up"
-                  aria-label="This grip up the neck"
+                  aria-label={`Grip up the neck for ${card}`}
                   title="This grip up the neck"
                   disabled={index >= candidates.length - 1}
                   onClick={() => dispatch({ type: 'nudgeChord', slot, delta: 1 })}
@@ -133,7 +135,7 @@ export function ChordStrip({ actions, children }: Props) {
                   <button
                     type="button"
                     data-testid="move-right"
-                    aria-label="Move chord later"
+                    aria-label={`Move ${card}, later`}
                     title="Move chord later"
                     disabled={slot === progression.length - 1}
                     onClick={() => dispatch({ type: 'moveChord', slot, delta: 1 })}
@@ -146,7 +148,7 @@ export function ChordStrip({ actions, children }: Props) {
                     type="button"
                     className="is-remove"
                     data-testid="remove-chord"
-                    aria-label="Remove chord"
+                    aria-label={`Remove ${card}`}
                     title="Remove chord"
                     onClick={() => dispatch({ type: 'removeChord', slot })}
                   >

@@ -3,6 +3,7 @@ import {
   DOT_RADIUS,
   DOT_REACH,
   fretLineX,
+  fretNumberX,
   inlayFrets,
   noteX,
   RING_RADIUS,
@@ -160,10 +161,10 @@ export function Fretboard({
       {start !== 0 && (
         <text
           data-testid="fret-number"
-          x={leftEdge}
-          y={stringY(6) + 20}
+          x={fretNumberX(fretWindow)}
+          y={stringY(6) + 27}
           textAnchor="start"
-          fontSize={15}
+          fontSize={19}
           fontWeight={700}
           fill="#444"
         >

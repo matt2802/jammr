@@ -35,7 +35,7 @@ A short **Learn** wiki covers the number system, CAGED shapes, pentatonic shapes
 method, with examples in the current key. Info links on the jam page open the matching topic, and
 **Back to jam** returns to the jam unchanged.
 
-The jam page is laid out for tablets and laptops: four chords to a line, or two below 900 px wide.
+The jam page is laid out for tablets and laptops: four chords to a line, or two below 980 px wide.
 See the [spec](docs/spec.md) for the full description.
 
 ## Development

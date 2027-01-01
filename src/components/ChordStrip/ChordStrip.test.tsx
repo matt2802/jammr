@@ -166,4 +166,28 @@ describe('<ChordStrip>', () => {
     fireEvent.click(items(container)[0].querySelector('[data-testid="move-right"]') as HTMLElement);
     expect(labels(container)).toEqual(['V', 'I', 'vi', 'IV']);
   });
+
+  it('names each card’s buttons by chord and position, so repeats stay distinct', () => {
+    const progression: Chord[] = [I_V_vi_IV[2], I_V_vi_IV[2]];
+    const { container } = renderWithSession(<ChordStrip />, { progression, editing: true });
+    const names = (testId: string) =>
+      [...container.querySelectorAll(`[data-testid="${testId}"]`)].map((b) =>
+        b.getAttribute('aria-label'),
+      );
+    expect(names('remove-chord')).toEqual(['Remove chord 1, Am', 'Remove chord 2, Am']);
+    expect(names('move-left')).toEqual(['Move chord 1, Am, earlier', 'Move chord 2, Am, earlier']);
+    expect(names('move-right')).toEqual(['Move chord 1, Am, later', 'Move chord 2, Am, later']);
+    expect(names('nudge-down')).toEqual([
+      'Grip down the neck for chord 1, Am',
+      'Grip down the neck for chord 2, Am',
+    ]);
+    expect(names('nudge-up')).toEqual([
+      'Grip up the neck for chord 1, Am',
+      'Grip up the neck for chord 2, Am',
+    ]);
+    expect(container.querySelector('[data-testid="remove-chord"]')).toHaveProperty(
+      'title',
+      'Remove chord',
+    );
+  });
 });

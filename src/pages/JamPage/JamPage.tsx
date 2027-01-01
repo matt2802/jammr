@@ -21,7 +21,7 @@ export function JamPage() {
   }, [started, dispatch]);
 
   return (
-    <div data-testid="jam-page">
+    <div className="jam-page" data-testid="jam-page">
       <SiteHeader>
         <JamButtons />
         {started && (
@@ -33,7 +33,7 @@ export function JamPage() {
       </SiteHeader>
       {/* Nothing of the jam is painted until there is one to show. */}
       {started && (
-        <main>
+        <main className="jam-page__content">
           <h1 className="jam-page__title" tabIndex={-1}>
             Jam in {keyLabel(key)}
           </h1>
