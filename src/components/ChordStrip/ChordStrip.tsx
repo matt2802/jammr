@@ -82,23 +82,11 @@ export function ChordStrip() {
             >
               <div className="chord-strip__head">
                 <span
-                  className={
-                    chord.outOfKey
-                      ? 'chord-strip__label chord-strip__label--out-of-key'
-                      : 'chord-strip__label'
-                  }
+                  className="chord-strip__label"
                   data-testid="chord-label"
                   style={{ backgroundColor: color }}
-                  {...(chord.outOfKey && {
-                    title: "This chord doesn't fit in a diatonic key",
-                    tabIndex: 0,
-                  })}
                 >
-                  {chord.outOfKey ? (
-                    <span data-testid="out-of-key-marker">⚠</span>
-                  ) : (
-                    chordNumeral(chord)
-                  )}
+                  {chordNumeral(chord)}
                 </span>
                 <span className="chord-strip__name" data-testid="chord-name">
                   {chordName(chord)}

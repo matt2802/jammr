@@ -19,8 +19,6 @@ export const initialSession: Session = {
   progression: [],
   cagedPositionIndex: defaultPosition(pitchClass('C'), 'major'),
   perChordShapeOverrides: {},
-  pentatonicFilters: [],
-  chordToneDegrees: [],
 };
 
 /** Drop the removed slot and slide every higher slot key down by one. */
@@ -85,12 +83,6 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
     case 'appendChord':
       return { ...state, progression: [...state.progression, action.chord] };
 
-    case 'loadProgression':
-      return {
-        ...restart(state, { key: action.key, quality: action.quality }),
-        progression: action.progression,
-      };
-
     case 'clearProgression':
       return restart(state, {});
 
@@ -154,26 +146,6 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       if (nextIndex === autoIndex) delete perChordShapeOverrides[action.slot];
       else perChordShapeOverrides[action.slot] = nextIndex - autoIndex;
       return { ...state, perChordShapeOverrides };
-    }
-
-    case 'togglePentatonicFilter': {
-      const active = state.pentatonicFilters.includes(action.filter);
-      return {
-        ...state,
-        pentatonicFilters: active
-          ? state.pentatonicFilters.filter((f) => f !== action.filter)
-          : [...state.pentatonicFilters, action.filter],
-      };
-    }
-
-    case 'toggleChordToneDegree': {
-      const active = state.chordToneDegrees.includes(action.degree);
-      return {
-        ...state,
-        chordToneDegrees: active
-          ? state.chordToneDegrees.filter((d) => d !== action.degree)
-          : [...state.chordToneDegrees, action.degree],
-      };
     }
 
     default:

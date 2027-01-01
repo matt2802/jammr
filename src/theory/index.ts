@@ -15,16 +15,7 @@ export { MAJOR_KEYS, MINOR_KEYS, majorScale, relativeMajor, relativeMinor, tonic
 
 export { diatonicTriads } from './diatonic';
 
-export { parseChord, parseProgression } from './parseChord';
-export type { ChordQuality, ParsedChord } from './parseChord';
-
-export { inferKey, resolveProgression } from './inferKey';
-export type { KeyCandidate } from './inferKey';
-
 export { pentatonicNotes } from './pentatonic';
-
-export { chordToneNeckPositions, chordTonePitchClasses } from './chordTones';
-export type { ChordTonePosition, ChordToneRole } from './chordTones';
 
 export {
   BOARD_FRETS,
@@ -47,4 +38,4 @@ export {
 } from './caged';
 export type { CagedShape, DrawnGrip, Grip, GripChoice, GripTone } from './caged';
 
-export type { DiatonicTriad, KeyQuality, Pentatonic, TriadQuality, UnplacedTriad } from './types';
+export type { DiatonicTriad, KeyQuality, Pentatonic, TriadQuality } from './types';

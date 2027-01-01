@@ -12,14 +12,13 @@
 
 import { majorScale, relativeMajor } from './keys';
 import { interval } from './notes';
-import type { ChordQuality } from './parseChord';
-import type { DiatonicTriad, KeyQuality } from './types';
+import type { DiatonicTriad, KeyQuality, TriadQuality } from './types';
 
 /** Scale-degree offsets that rotate a relative major's scale onto its relative minor. */
 const NATURAL_MINOR_ROTATION = [5, 6, 0, 1, 2, 3, 4] as const;
 
 /** Classify a triad from the semitone gap root→third and third→fifth. */
-function triadQuality(rootToThird: number, thirdToFifth: number): ChordQuality {
+function triadQuality(rootToThird: number, thirdToFifth: number): TriadQuality | 'diminished' {
   if (rootToThird === 4 && thirdToFifth === 3) return 'major';
   if (rootToThird === 3 && thirdToFifth === 4) return 'minor';
   if (rootToThird === 3 && thirdToFifth === 3) return 'diminished';

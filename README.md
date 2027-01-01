@@ -2,7 +2,7 @@
 
 A visual reference sheet for jamming with yourself over a looper pedal.
 
-jammr turns a key or a chord progression into a single glanceable sheet built on three
+jammr turns a key into a single glanceable sheet built on three
 layers you stack like a loop:
 
 1. **Chords** — from the key and the number system.

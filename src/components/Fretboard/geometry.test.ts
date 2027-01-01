@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  fretLineX,
-  inlayFrets,
-  noteX,
-  stringExtentX,
-  stringY,
-  viewBox,
-  wedgePath,
-} from './geometry';
+import { fretLineX, inlayFrets, noteX, stringExtentX, stringY, viewBox } from './geometry';
 
 describe('stringY', () => {
   it('places string 1 (high E) above string 6 (low E)', () => {
@@ -92,41 +84,6 @@ describe('stringExtentX', () => {
   it('extends past the last fret wire', () => {
     const window: [number, number] = [0, 5];
     expect(stringExtentX(window)[1]).toBeGreaterThan(fretLineX(5, window));
-  });
-});
-
-describe('wedgePath', () => {
-  /** The two rim points of a `wedgePath`: the `L x y` corner and the arc's end `x y`. */
-  function rimPoints(d: string): [[number, number], [number, number]] {
-    const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
-    // M cx cy L x0 y0 A r r 0 flag 1 x1 y1 Z
-    return [
-      [n[2], n[3]],
-      [n[n.length - 2], n[n.length - 1]],
-    ];
-  }
-  const dist = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-
-  it('is a filled sector: move to the centre, line to the rim, arc, close', () => {
-    const d = wedgePath(100, 100, 10, 0, 2);
-    expect(d.startsWith('M 100 100 L ')).toBe(true);
-    expect(d).toContain(' A 10 10 0 ');
-    expect(d.trimEnd().endsWith('Z')).toBe(true);
-  });
-
-  it('puts both rim points on the circle of the given radius', () => {
-    const [p0, p1] = rimPoints(wedgePath(0, 0, 10, 1, 3));
-    expect(dist(p0, [0, 0])).toBeCloseTo(10);
-    expect(dist(p1, [0, 0])).toBeCloseTo(10);
-  });
-
-  it('tiles the circle: each slice ends where the next begins', () => {
-    const count = 4;
-    for (let i = 0; i < count; i++) {
-      const end = rimPoints(wedgePath(0, 0, 10, i, count))[1];
-      const nextStart = rimPoints(wedgePath(0, 0, 10, (i + 1) % count, count))[0];
-      expect(dist(end, nextStart)).toBeCloseTo(0);
-    }
   });
 });
 

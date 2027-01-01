@@ -70,31 +70,6 @@ export function inlayFrets(window: FretWindow): { fret: number; dots: 1 | 2 }[] 
     .sort((a, b) => a.fret - b.fret);
 }
 
-/**
- * SVG path `d` for wedge `index` of `count` equal pie slices — a filled sector of the
- * circle radius `r` centred at (`cx`, `cy`), with slice 0 starting at 12 o'clock and slices
- * running clockwise. Used to show a board cell that is a chord tone for several chords at
- * once, one colour per slice.
- */
-export function wedgePath(
-  cx: number,
-  cy: number,
-  r: number,
-  index: number,
-  count: number,
-): string {
-  const round = (n: number) => Math.round(n * 1000) / 1000;
-  const angle = (i: number) => -Math.PI / 2 + (i / count) * 2 * Math.PI;
-  const a0 = angle(index);
-  const a1 = angle(index + 1);
-  const x0 = round(cx + r * Math.cos(a0));
-  const y0 = round(cy + r * Math.sin(a0));
-  const x1 = round(cx + r * Math.cos(a1));
-  const y1 = round(cy + r * Math.sin(a1));
-  const largeArc = a1 - a0 > Math.PI ? 1 : 0;
-  return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${largeArc} 1 ${x1} ${y1} Z`;
-}
-
 /** Pixel size of the <svg> viewBox for a given fret window (fixed string count). */
 export function viewBox(window: FretWindow): { width: number; height: number } {
   const [start, end] = window;
