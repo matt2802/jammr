@@ -83,7 +83,11 @@ control and single-chord nudges. Each card shows both number and name.
 - One slim arrow per shape for its diagonal extension, running from the low strings to the
   high strings through its own shaded area and cut off at the ends of the neck.
 
-There are no other scale notes, filters or chord-tone colours.
+Three toggle buttons, **Shape 1**, **Shape 4** and **Diagonals**, bring up the scale notes in
+that area or along both diagonal runs. They work in any combination and are all off to begin
+with, so the neck starts uncluttered. Notes are plain, unlabelled dots, and roots keep their
+solid and ringed styles. The choice stays on when the jam or key changes. There is no
+chord-tone highlighting.
 
 ### Learn wiki
 
@@ -116,4 +120,6 @@ Nothing is stored.
 - Every info link opens the right topic, and Back to jam restores the jam unchanged.
 - At 1024 px wide, all four chord diagrams are visible and readable without
   sideways scrolling.
+- Each solo neck button shows only its own scale notes, and turning all three off returns to
+  shaded areas, roots and arrows.
 - Unit tests, end-to-end tests, lint and build pass.

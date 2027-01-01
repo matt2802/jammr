@@ -106,7 +106,11 @@ single-chord nudges. Each card shows both number and name.
 - One slim arrow per shape for its diagonal extension, running from the low strings to the
   high strings through its own shaded area and cut off at the ends of the neck.
 
-There are no other scale notes, filters or chord-tone colours.
+Three toggle buttons, **Shape 1**, **Shape 4** and **Diagonals**, bring up the scale notes in
+that area or along both diagonal runs. They work in any combination and are all off to begin
+with, so the neck starts uncluttered. Notes are plain, unlabelled dots, and roots keep their
+solid and ringed styles. The choice stays on when the jam or key changes. There is no
+chord-tone highlighting.
 
 ### Learn wiki
 
@@ -136,10 +140,10 @@ Nothing is stored.
 - **Keep:** the chord strip, CAGED solving, `<Fretboard>`, chord colours, key spelling,
   diatonic chords, box positions.
 - **Change:** a session holds one major tonic, with no major/minor setting. The pentatonic
-  board becomes the simpler solo neck. Each diagonal must use the same octave as its shaded
-  area; today the two are placed independently and can land in different octaves.
-- **Remove:** chord parsing, key detection, chord-tone highlighting, pentatonic filters, the
-  out-of-key marker, and the fretboard drawing used only by those features.
+  board becomes the simpler solo neck with three highlight buttons. Each diagonal must use the
+  same octave as its shaded area; today the two are placed independently and can land in different octaves.
+- **Remove:** chord parsing, key detection, chord-tone highlighting, the old pentatonic filters,
+  the out-of-key marker, and the fretboard drawing used only by those features.
 - **Add:** home page, Learn pages, progression list, combined key picker, and support
   for shaded areas and arrows in `<Fretboard>`.
 - No new runtime dependencies.
@@ -149,7 +153,7 @@ Nothing is stored.
 | Original phase | Outcome |
 | --- | --- |
 | 1–3: fretboard, theory, chord strip | Kept |
-| 4: pentatonic board | Simplified to shaded areas |
+| 4: pentatonic board | Simplified to shaded areas, with three highlight buttons |
 | 5: chord-tone highlights | Removed |
 | 6: typed progressions and key detection | Removed |
 | 7: saved sessions | Dropped; the method treats loops as temporary |
@@ -176,6 +180,8 @@ rewritten to match once this design is approved.
 - Every info link opens the right topic, and Back to jam restores the jam unchanged.
 - At 1024 px wide, all four chord diagrams are visible and readable without
   sideways scrolling.
+- Each solo neck button shows only its own scale notes, and turning all three off returns to
+  shaded areas, roots and arrows.
 - Unit tests, end-to-end tests, lint and build pass.
 
 ## Left to the builder

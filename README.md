@@ -30,8 +30,9 @@ jammr is being cut back to a simpler app. Today it is a single page with:
 - a static pentatonic board, with shapes 1 and 4 picked out on the full neck
 
 **Planned, not built yet:** a home page, one-tap **Let's jam** and **Custom jam**, the solo
-neck with shaded areas and diagonal arrows, and a short Learn wiki on the number system,
-CAGED shapes, pentatonic shapes and the looper method. See the
+neck with shaded areas, diagonal arrows and **Shape 1**, **Shape 4** and **Diagonals**
+highlight buttons, and a short Learn wiki on the number system, CAGED shapes, pentatonic
+shapes and the looper method. See the
 [spec](docs/spec.md) for what's intended and the
 [plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
 
