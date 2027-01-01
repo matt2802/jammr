@@ -43,7 +43,7 @@ Chords                              [Edit chords]   neck ▲▼   (i)
  I  G       vi  Em     IV  C      V  D
 [shape]    [shape]    [shape]    [shape]
 
-Solo                                                          (i)
+Solo          [Shape 1] [Shape 4] [Diagonals]                  (i)
 [ full neck: two shaded areas, root notes, two diagonal arrows ]
 ```
 
