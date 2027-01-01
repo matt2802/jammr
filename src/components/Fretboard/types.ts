@@ -11,8 +11,21 @@ export interface FretPosition {
   label?: string;
   /** Overrides the layer/default dot colour. */
   color?: string;
-  /** 'root' renders visually distinct from a plain chord-tone dot. */
-  variant?: 'dot' | 'root';
+  /** 'root' and 'ring' (a hollow root) render visually distinct from a plain chord-tone dot. */
+  variant?: 'dot' | 'root' | 'ring';
+}
+
+/** A shaded, labelled stretch of neck covering frets `startFret .. endFret`, both 1 or higher. */
+export interface FretZone {
+  startFret: number;
+  endFret: number;
+  label: string;
+}
+
+/** An arrow from one fretted note to another; both frets 1 or higher. */
+export interface FretArrow {
+  from: { string: number; fret: number };
+  to: { string: number; fret: number };
 }
 
 export interface OverlayLayer {
@@ -32,6 +45,10 @@ export interface FretboardProps {
   color?: string;
   /** Stacked after `positions`, each in its own <g opacity>. */
   overlays?: OverlayLayer[];
+  /** Drawn behind the neck, labelled above it. */
+  zones?: FretZone[];
+  /** Drawn over the strings, under the dots. */
+  arrows?: FretArrow[];
   showStringLabels?: boolean;
   className?: string;
 }
