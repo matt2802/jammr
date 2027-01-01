@@ -29,13 +29,7 @@ edits by following the [editing guide](../content/README.md).
 ### Home page
 
 A one-line description, a short how-to, two buttons (**Let's jam** and **Custom jam**), and
-links to the Learn topics.
-
-The how-to:
-
-1. Get a progression and record it on your looper.
-2. Move the chord shapes along the neck and layer a second part.
-3. Solo over the top using the shaded areas.
+links to the Learn topics. The words are in [`content/home.md`](../content/home.md).
 
 ### Jam page
 

@@ -34,8 +34,8 @@ Everything planned for V1 is built; the wording is being finished. jammr has a h
   plus **Shape 1**, **Shape 4**, **Diagonal 1** and **Diagonal 4** buttons that add the scale notes
 
 A short **Learn** wiki covers the number system, the progressions jammr uses, CAGED shapes,
-pentatonic shapes and the looper method, with examples in the current key. Info links on the jam page open the matching topic, and
-**Back to jam** returns to the jam unchanged.
+pentatonic shapes and the looper method, with examples in the current key. Info links on the jam
+page open the matching topic, and **Back to jam** returns to the jam unchanged.
 
 The jam page is laid out for tablets and laptops: four chords to a line, two below 980 px wide, or
 one below 480 px.
