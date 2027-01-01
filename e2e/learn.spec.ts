@@ -63,6 +63,7 @@ test('changing page starts at the top with the heading focused', async ({ page }
   await page.goto('/#/learn');
   const h1 = page.getByRole('heading', { level: 1 });
   const menu = page.locator('.topic-links a');
+  await expect(h1).toBeVisible();
   const [first, second] = await menu.allTextContents();
   await expect(h1).toHaveText(first);
   await expect(h1).not.toBeFocused();
