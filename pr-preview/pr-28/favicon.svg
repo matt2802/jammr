@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <rect width="16" height="16" rx="3" fill="#2b6cb0"/>
+  <!-- The corner of a neck: nut, two strings, a fret and one dot. -->
+  <path fill="#fff" d="M3 3h13v1H5v8h11v1H5v3H3zM13 4h1v8h-1z"/>
+  <circle cx="9" cy="8" r="2.75" fill="#fff"/>
+</svg>
