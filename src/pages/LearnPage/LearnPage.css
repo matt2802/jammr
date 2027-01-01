@@ -1,0 +1,154 @@
+.learn-page {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+.learn-page a {
+  color: var(--accent);
+}
+
+.learn-page .topic-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.learn-page .topic-links a {
+  display: block;
+  padding: 0.6rem 0;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.learn-page .topic-links a:hover {
+  border-color: var(--border-strong);
+}
+
+.learn-page .topic-links a[aria-current] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.learn-page h1 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+/* One column, so each diagram or table sits with the text it belongs to. */
+.learn-page__content {
+  max-width: 46rem;
+  font-size: 1.05rem;
+}
+
+.learn-page__content > h2 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.learn-page__content > p,
+.learn-page__content > ul {
+  max-width: 40rem;
+  margin: 0;
+}
+
+.learn-page__content > ul {
+  margin-top: 0.25rem;
+  padding-left: 1.25rem;
+}
+
+.learn-page__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.learn-page__figures figure {
+  flex: 1 1 17rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.learn-page__figures svg {
+  display: block;
+}
+
+.learn-page__figures figcaption,
+.learn-page__table caption {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.learn-page__figures figcaption {
+  padding: 0.25rem 0.5rem;
+}
+
+.learn-page__table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+.learn-page__table caption {
+  padding-bottom: 0.5rem;
+  text-align: left;
+}
+
+.learn-page__table th,
+.learn-page__table td {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.learn-page__table--even {
+  table-layout: fixed;
+}
+
+.learn-page__table--even th,
+.learn-page__table--even td {
+  padding-inline: 0.25rem;
+  text-align: center;
+}
+
+.learn-page__table thead {
+  background: var(--surface-sunk);
+  font-size: 0.9rem;
+}
+
+.learn-page__credit {
+  margin: 2rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.learn-page__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 0 0.9rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.learn-page__back:hover {
+  filter: brightness(1.1);
+}

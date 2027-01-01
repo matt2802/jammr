@@ -2,11 +2,11 @@ import { useId } from 'react';
 import type { CSSProperties } from 'react';
 import { Fretboard } from '../Fretboard';
 import type { FretPosition } from '../Fretboard';
+import { InfoLink } from '../InfoLink';
 import {
   BOARD_FRETS,
   boxWindow,
   cellKey,
-  diagonalArrow,
   diagonalExtension,
   landmarkBox,
   relativeMinor,
@@ -14,36 +14,33 @@ import {
 import type { BoardTone } from '../../theory';
 import { useSession } from '../../session';
 import type { SoloHighlight } from '../../session';
-import { keyLabel } from '../../display';
+import { SOLO_ROOT_COLOR, keyLabel } from '../../display';
 import './SoloNeck.css';
 
-/** Neutral colours, deliberately none of the chord colours: roots dark, scale notes lighter. */
-const ROOT_COLOR = '#1e293b';
+/** Scale notes: neutral like the roots, but lighter. */
 const NOTE_COLOR = '#718096';
 
 const SHAPES = [1, 4] as const;
 
-const HIGHLIGHTS: { highlight: SoloHighlight; label: string }[] = [
-  { highlight: 'shape1', label: 'Shape 1' },
-  { highlight: 'shape4', label: 'Shape 4' },
-  { highlight: 'diagonals', label: 'Diagonals' },
-];
+/** The toggles, each with the scale tones it brings up. */
+const HIGHLIGHTS: Record<SoloHighlight, { label: string; tones: (key: string) => BoardTone[] }> = {
+  shape1: { label: 'Shape 1', tones: (key) => landmarkBox(key, 1) },
+  shape4: { label: 'Shape 4', tones: (key) => landmarkBox(key, 4) },
+  diagonal1: { label: 'Diagonal 1', tones: (key) => diagonalExtension(key, 1) },
+  diagonal4: { label: 'Diagonal 4', tones: (key) => diagonalExtension(key, 4) },
+};
 
-/** The scale tones one highlight brings up. */
-function highlightTones(key: string, highlight: SoloHighlight): BoardTone[] {
-  if (highlight === 'diagonals') return SHAPES.flatMap((shape) => diagonalExtension(key, shape));
-  return landmarkBox(key, highlight === 'shape1' ? 1 : 4);
-}
+const HIGHLIGHT_ORDER: readonly SoloHighlight[] = ['shape1', 'shape4', 'diagonal1', 'diagonal4'];
 
 /** A solid major root, a ringed minor root, or a plain unlabelled scale note. */
 function toDot({ string, fret, root }: BoardTone): FretPosition {
   if (root === null) return { string, fret, color: NOTE_COLOR };
-  return { string, fret, color: ROOT_COLOR, variant: root === 'major' ? 'root' : 'ring' };
+  return { string, fret, color: SOLO_ROOT_COLOR, variant: root === 'major' ? 'root' : 'ring' };
 }
 
 /**
- * The Solo section: one full-neck fretboard with shapes 1 and 4 shaded, their roots marked
- * and an arrow along each diagonal. The toggles add the scale notes.
+ * The Solo section: one full-neck fretboard with shapes 1 and 4 shaded and their roots
+ * marked. The toggles add the scale notes of each shape and of the diagonal through it.
  */
 export function SoloNeck() {
   const { session, dispatch } = useSession();
@@ -52,7 +49,7 @@ export function SoloNeck() {
 
   const windows = SHAPES.map((shape) => ({ shape, frets: boxWindow(key, shape) }));
   const areaRoots = SHAPES.flatMap((shape) => landmarkBox(key, shape)).filter((t) => t.root);
-  const tones = [...areaRoots, ...soloHighlights.flatMap((h) => highlightTones(key, h))];
+  const tones = [...areaRoots, ...soloHighlights.flatMap((h) => HIGHLIGHTS[h].tones(key))];
   // One dot per cell: a dot painted over a root would tint it.
   const cells = [...new Map(tones.map((t) => [cellKey(t), t])).values()];
   const areas = windows.map(
@@ -63,8 +60,9 @@ export function SoloNeck() {
     <section data-testid="pentatonic-board" aria-labelledby={headingId}>
       <div className="section-head">
         <h2 id={headingId}>Solo</h2>
+        <InfoLink topic="pentatonic-shapes" />
         <div className="solo-neck__toggles" role="group" aria-label="Show scale notes">
-          {HIGHLIGHTS.map(({ highlight, label }) => (
+          {HIGHLIGHT_ORDER.map((highlight) => (
             <button
               key={highlight}
               type="button"
@@ -72,12 +70,12 @@ export function SoloNeck() {
               aria-pressed={soloHighlights.includes(highlight)}
               onClick={() => dispatch({ type: 'toggleSoloHighlight', highlight })}
             >
-              {label}
+              {HIGHLIGHTS[highlight].label}
             </button>
           ))}
         </div>
       </div>
-      <div className="solo-neck__board" style={{ '--solo-root': ROOT_COLOR } as CSSProperties}>
+      <div className="solo-neck__board" style={{ '--solo-root': SOLO_ROOT_COLOR } as CSSProperties}>
         <Fretboard
           fretWindow={[0, BOARD_FRETS]}
           label={`Solo neck in ${keyLabel(key)}: ${areas.join(', ')}`}
@@ -86,7 +84,6 @@ export function SoloNeck() {
             endFret,
             label: `Shape ${shape}`,
           }))}
-          arrows={SHAPES.map((shape) => diagonalArrow(key, shape))}
           positions={cells.map(toDot)}
         />
         <ul className="solo-neck__legend" data-testid="solo-legend">

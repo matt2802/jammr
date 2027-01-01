@@ -63,6 +63,10 @@ describe('inlayFrets', () => {
     expect(markers).toEqual([{ fret: 12, dots: 2 }]);
   });
 
+  it('leaves out the window start, whose fret space is off the board', () => {
+    expect(inlayFrets([9, 14])).toEqual([{ fret: 12, dots: 2 }]);
+  });
+
   it('returns no markers when the window has none', () => {
     expect(inlayFrets([13, 14])).toEqual([]);
   });

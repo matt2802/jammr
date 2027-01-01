@@ -1,16 +1,15 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Fretboard } from '../Fretboard';
-import type { FretPosition } from '../Fretboard';
+import { describeFrets, Fretboard } from '../Fretboard';
+import { InfoLink } from '../InfoLink';
 import { gripsForProgression, pitchClass, positionCount, solveStrip } from '../../theory';
-import type { GripTone } from '../../theory';
 import { useSession } from '../../session';
-import { chordColor, chordName, chordNumeral } from '../../display';
+import { chordColor, chordName, chordNumeral, gripDot } from '../../display';
 import './ChordStrip.css';
 
-/** Draw a grip tone: its chord-tone number is the dot label, and roots get the root style. */
-function toDot({ string, fret, degree }: GripTone): FretPosition {
-  return { string, fret, label: degree, variant: degree === '1' ? 'root' : 'dot' };
+/** Selects one button on the card in `slot`. */
+function cardButton(slot: number, testId: string): string {
+  return `[data-testid="chord-strip-item"]:nth-child(${slot + 1}) [data-testid="${testId}"]`;
 }
 
 interface Props {
@@ -21,7 +20,7 @@ interface Props {
 }
 
 /**
- * The Chords section: a horizontal row of labelled mini fretboards, one full CAGED grip per
+ * The Chords section: a grid of labelled mini fretboards, one full CAGED grip per
  * chord. A global step slides the whole set along the neck; a per-chord nudge bumps one
  * grip on its own. Reordering and removing are offered while the session is being edited.
  */
@@ -42,6 +41,32 @@ export function ChordStrip({ actions, children }: Props) {
   const ladderTop = positionCount(keyPc) - 1;
   // Lay the strip out: mandatory tones always shown, one shared window where possible.
   const drawn = solveStrip(choices.map((c) => c.grip));
+
+  // Cards are keyed by slot, so after a move or a removal the focused button would act on a
+  // different chord. The click says where focus belongs once the cards have been redrawn.
+  const sectionRef = useRef<HTMLElement>(null);
+  const focusNext = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!focusNext.current) return;
+    sectionRef.current?.querySelector<HTMLElement>(focusNext.current)?.focus();
+    focusNext.current = null;
+  }, [progression]);
+
+  function moveChord(slot: number, delta: 1 | -1) {
+    const to = slot + delta;
+    // At either end the button pressed is disabled, so the way back takes the focus.
+    const atEnd = to === (delta < 0 ? 0 : progression.length - 1);
+    focusNext.current = cardButton(to, delta < 0 !== atEnd ? 'move-left' : 'move-right');
+    dispatch({ type: 'moveChord', slot, delta });
+  }
+
+  function removeChord(slot: number) {
+    const left = progression.length - 1;
+    focusNext.current = left
+      ? cardButton(Math.min(slot, left - 1), 'remove-chord')
+      : '[data-testid="edit-chords"]';
+    dispatch({ type: 'removeChord', slot });
+  }
 
   const neckControls = (
     <div className="chord-strip__global" role="group" aria-label="Move all grips along the neck">
@@ -76,6 +101,8 @@ export function ChordStrip({ actions, children }: Props) {
           const { grip, candidates, index } = choices[slot];
           const color = chordColor(slot);
           const { window: frame, positions } = drawn[slot];
+          // Tells one card's buttons from another's, even when both hold the same chord.
+          const card = `chord ${slot + 1}, ${chordName(chord)}`;
           return (
             <li
               key={slot}
@@ -99,7 +126,12 @@ export function ChordStrip({ actions, children }: Props) {
               </div>
 
               <div className="chord-strip__board">
-                <Fretboard fretWindow={frame} color={color} positions={positions.map(toDot)} />
+                <Fretboard
+                  fretWindow={frame}
+                  color={color}
+                  positions={positions.map(gripDot)}
+                  label={`${chordName(chord)}, ${grip.shape}-shape, ${describeFrets(frame)}`}
+                />
               </div>
 
               <div className="chord-strip__controls">
@@ -107,10 +139,10 @@ export function ChordStrip({ actions, children }: Props) {
                   <button
                     type="button"
                     data-testid="move-left"
-                    aria-label="Move chord earlier"
+                    aria-label={`Move ${card}, earlier`}
                     title="Move chord earlier"
                     disabled={slot === 0}
-                    onClick={() => dispatch({ type: 'moveChord', slot, delta: -1 })}
+                    onClick={() => moveChord(slot, -1)}
                   >
                     ◀
                   </button>
@@ -118,7 +150,7 @@ export function ChordStrip({ actions, children }: Props) {
                 <button
                   type="button"
                   data-testid="nudge-down"
-                  aria-label="This grip down the neck"
+                  aria-label={`Grip down the neck for ${card}`}
                   title="This grip down the neck"
                   disabled={index <= 0}
                   onClick={() => dispatch({ type: 'nudgeChord', slot, delta: -1 })}
@@ -128,7 +160,7 @@ export function ChordStrip({ actions, children }: Props) {
                 <button
                   type="button"
                   data-testid="nudge-up"
-                  aria-label="This grip up the neck"
+                  aria-label={`Grip up the neck for ${card}`}
                   title="This grip up the neck"
                   disabled={index >= candidates.length - 1}
                   onClick={() => dispatch({ type: 'nudgeChord', slot, delta: 1 })}
@@ -139,10 +171,10 @@ export function ChordStrip({ actions, children }: Props) {
                   <button
                     type="button"
                     data-testid="move-right"
-                    aria-label="Move chord later"
+                    aria-label={`Move ${card}, later`}
                     title="Move chord later"
                     disabled={slot === progression.length - 1}
-                    onClick={() => dispatch({ type: 'moveChord', slot, delta: 1 })}
+                    onClick={() => moveChord(slot, 1)}
                   >
                     ▶
                   </button>
@@ -152,9 +184,9 @@ export function ChordStrip({ actions, children }: Props) {
                     type="button"
                     className="is-remove"
                     data-testid="remove-chord"
-                    aria-label="Remove chord"
+                    aria-label={`Remove ${card}`}
                     title="Remove chord"
-                    onClick={() => dispatch({ type: 'removeChord', slot })}
+                    onClick={() => removeChord(slot)}
                   >
                     ✕
                   </button>
@@ -168,9 +200,10 @@ export function ChordStrip({ actions, children }: Props) {
   );
 
   return (
-    <section aria-labelledby={headingId}>
+    <section ref={sectionRef} aria-labelledby={headingId}>
       <div className="section-head">
         <h2 id={headingId}>Chords</h2>
+        <InfoLink topic="caged-shapes" />
         {actions}
         {!empty && neckControls}
       </div>

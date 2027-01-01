@@ -9,15 +9,29 @@
 
 export type FretWindow = [start: number, end: number];
 
-const MARGIN_LEFT = 40;
+/** Radius of a plain chord-tone or scale dot. */
+export const DOT_RADIUS = 13;
+/** A root is ringed in white, which straddles its edge and leaves `DOT_RADIUS` of colour. */
+export const ROOT_RADIUS = 14;
+export const ROOT_STROKE = 2;
+/** A hollow root, whose coloured outline also ends `DOT_RADIUS` from its centre. */
+export const RING_RADIUS = DOT_RADIUS - ROOT_STROKE / 2;
+/** The furthest any dot reaches from its centre, stroke included. */
+export const DOT_REACH = ROOT_RADIUS + ROOT_STROKE / 2;
+
+const MARGIN_LEFT = 52;
 const MARGIN_RIGHT = 20;
 const MARGIN_TOP = 20;
-const MARGIN_BOTTOM = 24;
+const MARGIN_BOTTOM = 30;
 const FRET_SPACING = 60;
 const STRING_SPACING = 30;
 const STRING_COUNT = 6;
 const OPEN_NOTE_OFFSET = 20;
 const STRING_END_PAD = 10;
+/** Space between a string letter and an open-string dot. */
+const STRING_LABEL_GAP = 3;
+/** Width to allow for a string letter. */
+const STRING_LABEL_WIDTH = 11;
 
 /** Frets that carry an inlay marker, and how many dots (1 = single, 2 = double at the octave). */
 const INLAY_MARKER_FRETS: Record<number, 1 | 2> = {
@@ -61,12 +75,27 @@ export function stringExtentX(window: FretWindow): [left: number, right: number]
   ];
 }
 
-/** Inlay markers (fret + dot count) that fall within `window`, in ascending fret order. */
+/** Right edge of the string letters: clear of an open-string dot. */
+export function stringLabelX(window: FretWindow): number {
+  return stringExtentX(window)[0] - DOT_REACH - STRING_LABEL_GAP;
+}
+
+/** Left edge of the fret number: under the string letters, well clear of the first fret's dots. */
+export function fretNumberX(window: FretWindow): number {
+  return stringLabelX(window) - STRING_LABEL_WIDTH;
+}
+
+/** The frets `window` shows, in words. Its first wire is the edge of the board, not a fret. */
+export function describeFrets([start, end]: FretWindow): string {
+  return start === 0 ? `open to fret ${end}` : `frets ${start + 1} to ${end}`;
+}
+
+/** Inlay markers (fret + dot count) whose fret space `window` shows, in ascending order. */
 export function inlayFrets(window: FretWindow): { fret: number; dots: 1 | 2 }[] {
   const [start, end] = window;
   return Object.entries(INLAY_MARKER_FRETS)
     .map(([fret, dots]) => ({ fret: Number(fret), dots }))
-    .filter(({ fret }) => fret >= start && fret <= end)
+    .filter(({ fret }) => fret > start && fret <= end)
     .sort((a, b) => a.fret - b.fret);
 }
 

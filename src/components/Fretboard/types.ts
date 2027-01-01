@@ -9,7 +9,7 @@ export interface FretPosition {
   /** 0 = open, drawn left of the nut. */
   fret: number;
   label?: string;
-  /** Overrides the layer/default dot colour. */
+  /** Overrides the board's default dot colour. */
   color?: string;
   /** 'root' and 'ring' (a hollow root) render visually distinct from a plain chord-tone dot. */
   variant?: 'dot' | 'root' | 'ring';
@@ -22,20 +22,6 @@ export interface FretZone {
   label: string;
 }
 
-/** An arrow from one fretted note to another; both frets 1 or higher. */
-export interface FretArrow {
-  from: { string: number; fret: number };
-  to: { string: number; fret: number };
-}
-
-export interface OverlayLayer {
-  positions: FretPosition[];
-  /** Default dot colour for this layer, used when a position has no `color`. */
-  color?: string;
-  /** Default 1. */
-  opacity?: number;
-}
-
 export interface FretboardProps {
   /** Low → high, default EADGBE. */
   tuning?: Tuning;
@@ -43,13 +29,8 @@ export interface FretboardProps {
   positions?: FretPosition[];
   /** Default dot colour for `positions`, used when a position has no `color` of its own. */
   color?: string;
-  /** Stacked after `positions`, each in its own <g opacity>. */
-  overlays?: OverlayLayer[];
   /** Drawn behind the neck, labelled above it. */
   zones?: FretZone[];
-  /** Drawn over the strings, under the dots. */
-  arrows?: FretArrow[];
-  showStringLabels?: boolean;
   /** Accessible description; by default the fret range. */
   label?: string;
   className?: string;

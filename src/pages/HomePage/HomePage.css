@@ -16,11 +16,27 @@
   color: var(--text-muted);
 }
 
+.home-page h2 {
+  margin: 2rem 0 0;
+  font-size: 1.05rem;
+}
+
+.home-page .topic-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-page .topic-links a {
+  display: inline-block;
+  padding: 0.35rem 0;
+}
+
 .home-page ol {
   padding-left: 1.25rem;
 }
 
-.home-page li {
+.home-page ol li {
   margin-bottom: 0.4rem;
 }
 

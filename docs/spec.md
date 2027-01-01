@@ -1,7 +1,7 @@
 # jammr specification
 
 jammr is a practice aid for the looper pedal method in
-[Dustin Hofsess's newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4):
+Dustin Hofsess's newsletter, volume 4:
 loop a progression, add a second part using CAGED shapes elsewhere on the neck, then solo
 over it with the landmark pentatonic shapes.
 
@@ -43,8 +43,8 @@ Chords                              [Edit chords]   neck ▲▼   (i)
  I  G       vi  Em     IV  C      V  D
 [shape]    [shape]    [shape]    [shape]
 
-Solo          [Shape 1] [Shape 4] [Diagonals]                  (i)
-[ full neck: two shaded areas, root notes, two diagonal arrows ]
+Solo          [Shape 1] [Shape 4] [Diagonal 1] [Diagonal 4]    (i)
+[ full neck: two shaded areas and their root notes ]
 ```
 
 **Let's jam** picks a random progression and key, and never repeats the combination
@@ -60,7 +60,7 @@ Progressions are four bars, one chord per bar:
 | Major | I–vi–ii–V |
 | Minor | vi–IV–I–V |
 | Minor | vi–V–IV–V |
-| Minor | vi–ii–iii–vi |
+| Minor | vi–I–V–IV |
 
 **Custom jam** starts with no chords, keeps the current key (C / Am if there is none), and
 opens the chord picker. The picker shows the key's six major and minor chords by number and
@@ -80,11 +80,10 @@ control and single-chord nudges. Each card shows both number and name.
 - A lightly shaded area for pentatonic shape 1 and another for shape 4, both labelled.
 - Root notes inside those areas only: solid for the major root, ringed for the relative
   minor root, with a small legend.
-- One slim arrow per shape for its diagonal extension, running from the low strings to the
-  high strings through its own shaded area and cut off at the ends of the neck.
 
-Three toggle buttons, **Shape 1**, **Shape 4** and **Diagonals**, bring up the scale notes in
-that area or along both diagonal runs. They work in any combination and are all off to begin
+Four toggle buttons bring up scale notes: **Shape 1** and **Shape 4** for each area, and
+**Diagonal 1** and **Diagonal 4** for the diagonal run through each one, cut off at the ends of
+the neck. They work in any combination and are all off to begin
 with, so the neck starts uncluttered. Notes are plain, unlabelled dots, and roots keep their
 solid and ringed styles. The choice stays on when the jam or key changes. There is no
 chord-tone highlighting.
@@ -98,13 +97,15 @@ jam** link, and the jam returns unchanged: same chords, key and shape positions.
 | Topic | Covers | Opened from |
 | --- | --- | --- |
 | The number system | Which chords are in a key, why numbers transpose, relative minors | Key |
+| Progressions | The eight ready-made progressions in the current key, how they relate, and a well-known song for each | Home |
 | CAGED shapes | Finding the same chord elsewhere, choosing nearby shapes, what the numbered dots mean | Chords |
 | Pentatonic shapes | Shapes 1 and 4 note by note, finding them from the E and A string roots, using the diagonals | Solo |
 | The looper method | The three layers, and ideas for the second part: arpeggios, sustained chords, syncopation, double-stops | Home |
 
-Each topic is roughly 100–200 words plus at most two diagrams or tables. Examples use the
-current key, or C / Am if there is no jam yet. The text and diagrams are original, credit Dustin Hofsess's approach and link
-to the article. They do not teach basics such as how to play a G chord.
+Each topic is roughly 100–200 words plus at most two diagrams or tables, each placed with the
+text it belongs to. Examples use the
+current key, or C / Am if there is no jam yet. The text and diagrams are original, credit Dustin Hofsess's approach
+by name, without linking out. They do not teach basics such as how to play a G chord.
 
 ### State
 
@@ -116,10 +117,10 @@ Nothing is stored.
 
 - One tap from home shows four chords with shapes near each other on the neck.
 - Changing key keeps the same numbers and transposes every chord.
-- In all 12 keys, both areas are fully on the neck and each arrow passes through its own area.
+- In all 12 keys, both areas are fully on the neck and each diagonal runs through its own area.
 - Every info link opens the right topic, and Back to jam restores the jam unchanged.
 - At 1024 px wide, all four chord diagrams are visible and readable without
   sideways scrolling.
-- Each solo neck button shows only its own scale notes, and turning all three off returns to
-  shaded areas, roots and arrows.
+- Each solo neck button shows only its own scale notes, and turning all four off returns to
+  shaded areas and roots.
 - Unit tests, end-to-end tests, lint and build pass.

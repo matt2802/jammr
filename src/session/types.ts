@@ -1,4 +1,4 @@
-/** The single `Session` object that drives the Jam Sheet. */
+/** The single `Session` object that drives jammr. */
 
 import type { DiatonicTriad } from '../theory';
 
@@ -12,7 +12,7 @@ export interface Jam {
 }
 
 /** A set of scale notes that can be brought up on the solo neck. */
-export type SoloHighlight = 'shape1' | 'shape4' | 'diagonals';
+export type SoloHighlight = 'shape1' | 'shape4' | 'diagonal1' | 'diagonal4';
 
 export interface Session {
   /** Major tonic, spelled for the key; the relative minor comes with it. */

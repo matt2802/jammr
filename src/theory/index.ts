@@ -21,7 +21,6 @@ export {
   BOARD_FRETS,
   boxWindow,
   cellKey,
-  diagonalArrow,
   diagonalExtension,
   landmarkBox,
   pentatonicBoard,
@@ -34,6 +33,7 @@ export {
   gripChoices,
   gripsForProgression,
   positionCount,
+  shapesForRoot,
   solveStrip,
   stepPosition,
 } from './caged';

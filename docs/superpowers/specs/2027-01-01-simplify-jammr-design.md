@@ -2,10 +2,18 @@
 
 Status: approved 2027-01-01. This replaces `docs/spec.md`.
 
+Changed after review, on the same day. `docs/spec.md` is up to date; the text below is as approved.
+
+- The solo neck has no diagonal arrows, and a button for each diagonal.
+- Learn has a fifth topic, on the progressions jammr uses, with a well-known song for each.
+- Learn diagrams and tables sit with the text they belong to.
+- vi–I–V–IV replaces vi–ii–iii–vi, which had no well-known song to point to.
+- jammr credits Hofsess's approach by name but no longer links to the newsletter.
+
 ## Why
 
 jammr is a practice aid for the looper pedal method in
-[Dustin Hofsess's newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4):
+Dustin Hofsess's newsletter, volume 4:
 loop a progression, add a second part using CAGED shapes elsewhere on the neck, then solo
 over it with the landmark pentatonic shapes.
 

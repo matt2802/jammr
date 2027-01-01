@@ -15,25 +15,28 @@ your own looper, and jammr is the map.
 
 The approach follows the "3 Essential Skills" popularised by Dustin Hofsess (the Number
 System, the CAGED System, the Landmark Pentatonic System); see
-[his newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4) for the
+their newsletter, volume 4 for the
 looper method. jammr implements those ideas in its own words and its own diagrams; it does
-not reproduce his course materials.
+not reproduce their course materials.
 
 ## Status
 
-jammr is being cut back to a simpler app. Today it has a home page, one-tap **Let's jam**
-(a random progression and key) and **Custom jam** (start empty), and a jam page with:
+All five parts of the cut back to a simpler app are built. jammr has a home page, one-tap
+**Let's jam** (a random progression and key) and **Custom jam** (start empty), and a jam page with:
 
 - a key picker listing 12 major keys, each paired with its relative minor (`C / Am`)
 - **Edit chords**, which opens the key's six major and minor chords to tap into a progression
 - a chord strip with a CAGED shape for each chord: move all shapes along the neck, nudge one,
   reorder or remove chords; changing key keeps the numbers and transposes the chords
-- a solo neck with shaded areas for pentatonic shapes 1 and 4, their roots and an arrow along
-  each diagonal, plus **Shape 1**, **Shape 4** and **Diagonals** buttons that add the scale notes
+- a solo neck with shaded areas for pentatonic shapes 1 and 4, and their roots,
+  plus **Shape 1**, **Shape 4**, **Diagonal 1** and **Diagonal 4** buttons that add the scale notes
 
-**Planned, not built yet:** a short Learn wiki on the number system, CAGED shapes, pentatonic
-shapes and the looper method. See the [spec](docs/spec.md) for what's intended and the
-[plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
+A short **Learn** wiki covers the number system, the progressions jammr uses, CAGED shapes,
+pentatonic shapes and the looper method, with examples in the current key. Info links on the jam page open the matching topic, and
+**Back to jam** returns to the jam unchanged.
+
+The jam page is laid out for tablets and laptops: four chords to a line, or two below 980 px wide.
+See the [spec](docs/spec.md) for the full description.
 
 ## Development
 

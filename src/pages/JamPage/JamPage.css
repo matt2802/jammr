@@ -1,9 +1,23 @@
+/* Wider than this and the solo neck grows too tall for a wide, short screen. */
+.jam-page__content {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* The header's bar spans the window; what is in it lines up with the page below. */
+.jam-page .site-header {
+  padding-inline: max(1rem, (100% - 1280px) / 2 + 1rem);
+}
+
 .jam-page__title {
   margin: 0;
-  padding: 1rem 1.25rem 0.25rem;
-  font-size: 1.35rem;
+  padding: 0.5rem 1rem 0;
+  font-size: 1.25rem;
 }
 
 .jam-page__key {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin-left: auto;
 }

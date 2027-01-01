@@ -125,34 +125,13 @@ const DIAGONAL_OFFSETS: Record<1 | 4, readonly (readonly number[])[]> = {
 };
 
 /**
- * The cells of a diagonal extension, placed in the same octave as its shape's `boxWindow`.
- * Open strings and anything off either end of the neck are cut off.
+ * The scale tones of a landmark shape's diagonal extension, placed in the same octave as its
+ * `boxWindow`. Open strings and anything off either end of the neck are cut off.
  */
-function diagonalCells(key: string, shape: 1 | 4): { string: number; fret: number }[] {
+export function diagonalExtension(key: string, shape: 1 | 4): BoardTone[] {
   const [boxStart] = boxWindow(key, shape);
   const anchor = shape === 1 ? boxStart : boxStart - SHAPE_4_OFFSET;
-  return DIAGONAL_OFFSETS[shape].flatMap((offsets, index) =>
-    offsets
-      .map((offset) => ({ string: index + 1, fret: anchor + offset }))
-      .filter(({ fret }) => fret >= 1 && fret <= BOARD_FRETS),
+  return pentatonicBoard(key).filter(
+    ({ string, fret }) => fret >= 1 && DIAGONAL_OFFSETS[shape][string - 1].includes(fret - anchor),
   );
-}
-
-/** The scale tones of a landmark shape's diagonal extension. */
-export function diagonalExtension(key: string, shape: 1 | 4): BoardTone[] {
-  const wanted = new Set(diagonalCells(key, shape).map(cellKey));
-  return pentatonicBoard(key).filter((t) => wanted.has(cellKey(t)));
-}
-
-/** The ends of a diagonal extension: its lowest note on the low E, its highest on the high E. */
-export function diagonalArrow(
-  key: string,
-  shape: 1 | 4,
-): { from: { string: number; fret: number }; to: { string: number; fret: number } } {
-  const cells = diagonalCells(key, shape);
-  const fretsOn = (string: number) => cells.filter((c) => c.string === string).map((c) => c.fret);
-  return {
-    from: { string: 6, fret: Math.min(...fretsOn(6)) },
-    to: { string: 1, fret: Math.max(...fretsOn(1)) },
-  };
 }

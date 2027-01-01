@@ -15,7 +15,7 @@
 - No new runtime dependencies. Nothing is written to browser storage.
 - Numbers always count from the major key: in C / Am, Am is vi.
 - Keep existing `data-testid` names unless a task changes them.
-- Learn text is original, credits Dustin Hofsess's approach, links to `https://www.dustinhofsess.com/newsletter-archive/volume4`, and does not teach basics such as how to play a G chord.
+- Learn text is original, credits Dustin Hofsess's approach, links to their newsletter (since removed), and does not teach basics such as how to play a G chord.
 - Before every commit: `npm test`, `npm run lint` and `npm run build` pass. Before every PR: `npm run e2e` passes too.
 - One branch and PR per section below. Branch from `main`, or from the previous section's branch if it isn't merged yet. Never merge a PR yourself.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
@@ -405,6 +405,8 @@ expect(fretMap(diagonalExtension('D', 4))).toBe('6:2 5:2 4:2,4 3:2,4 2:3,5,7 1:5
 ## PR 5: Polish (`simplify-5-polish`)
 
 ### Task 9: Tablet layout and accessibility
+
+Changed during review: the two-column breakpoint became 980px, not 900px, so labels never drop below 9px.
 
 **Files:**
 - Create: `e2e/layout.spec.ts`

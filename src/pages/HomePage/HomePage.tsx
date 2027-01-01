@@ -1,9 +1,10 @@
 import { SiteHeader } from '../../components/SiteHeader';
 import { JamButtons } from '../../components/JamButtons';
+import { TopicLinks } from '../../learn/TopicLinks';
 import { useSession } from '../../session';
 import './HomePage.css';
 
-/** What jammr is, how to use it, and the way back to a jam in progress. */
+/** What jammr is, how to use it, the way back to a jam in progress, and the Learn topics. */
 export function HomePage() {
   const { session } = useSession();
 
@@ -11,7 +12,7 @@ export function HomePage() {
     <div data-testid="home-page">
       <SiteHeader />
       <main className="home-page">
-        <h1>jammr</h1>
+        <h1 tabIndex={-1}>jammr</h1>
         <p className="home-page__lead">A practice map for jamming with a looper pedal.</p>
         <ol>
           <li>Get a progression and record it on your looper.</li>
@@ -28,6 +29,8 @@ export function HomePage() {
             </a>
           </p>
         )}
+        <h2>Learn</h2>
+        <TopicLinks />
       </main>
     </div>
   );

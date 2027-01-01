@@ -13,7 +13,7 @@ export const PROGRESSIONS: readonly (readonly number[])[] = [
   [1, 6, 2, 5],
   [6, 4, 1, 5],
   [6, 5, 4, 5],
-  [6, 2, 3, 6],
+  [6, 1, 5, 4],
 ];
 
 const JAMS: readonly Jam[] = JAM_KEYS.flatMap((key) =>
