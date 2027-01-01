@@ -1,4 +1,4 @@
-Each line starting "-" or "*" is a Let's jam progression: chord numbers 1 to 6, then if you like ": " and an example song.
+Each line starting with "-" or another bullet is a Let's jam progression: chord numbers 1 to 6, then if you like ": " and an example song, written as Title, Artist.
 Keep it under "## Major" or "## Minor", which picks its table on the Learn page. Other lines are notes.
 
 ## Major

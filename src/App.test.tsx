@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Profiler, StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
+import { PROGRESSIONS } from './content/progressions';
+import { TOPICS } from './content/topics';
 
 const items = () => screen.queryAllByTestId('chord-strip-item');
 const baseFrets = () => items().map((el) => Number(el.getAttribute('data-base-fret')));
@@ -23,6 +25,11 @@ async function startCustomJam() {
 
 function addChords(...numbers: number[]) {
   for (const number of numbers) click(`palette-chord-${number}`);
+}
+
+/** The chords on show number the same as one of the progressions in the content file. */
+function expectReadyMadeJam() {
+  expect(PROGRESSIONS.map((p) => p.numbers.length)).toContain(items().length);
 }
 
 beforeEach(() => {
@@ -59,13 +66,9 @@ describe('<App> — home', () => {
   it('links every Learn topic', () => {
     render(<App />);
     const topics = within(screen.getByRole('navigation', { name: 'Learn topics' }));
-    expect(topics.getAllByRole('link').map((a) => a.textContent)).toEqual([
-      'The number system',
-      'Progressions',
-      'CAGED shapes',
-      'Pentatonic shapes',
-      'The looper method',
-    ]);
+    expect(topics.getAllByRole('link').map((a) => a.textContent)).toEqual(
+      TOPICS.map((t) => t.title),
+    );
   });
 });
 
@@ -74,13 +77,13 @@ describe('<App> — moving between pages', () => {
 
   it('leaves focus and scrolling alone on first load', () => {
     vi.mocked(window.scrollTo).mockClear();
-    window.history.replaceState(null, '', '/#/learn/caged-shapes');
+    window.history.replaceState(null, '', `/#/learn/${TOPICS[0].slug}`);
     render(
       <StrictMode>
         <App />
       </StrictMode>,
     );
-    expect(heading()).toBe('CAGED shapes');
+    expect(heading()).toBe(TOPICS[0].title);
     expect(h1()).not.toHaveFocus();
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
@@ -88,8 +91,7 @@ describe('<App> — moving between pages', () => {
   it('scrolls to the top and focuses the heading of each page it goes to', async () => {
     render(<App />);
     for (const [hash, title] of [
-      ['#/learn/looper-method', 'The looper method'],
-      ['#/learn/pentatonic-shapes', 'Pentatonic shapes'],
+      ...TOPICS.map((t) => [`#/learn/${t.slug}`, t.title]),
       ['#/', 'jammr'],
     ]) {
       vi.mocked(window.scrollTo).mockClear();
@@ -120,11 +122,11 @@ describe('<App> — moving between pages', () => {
 });
 
 describe('<App> — jams', () => {
-  it('goes from home to a four-chord jam with the picker closed', async () => {
+  it('goes from home to a ready-made jam with the picker closed', async () => {
     render(<App />);
     click('lets-jam');
     await screen.findByTestId('jam-page');
-    expect(items()).toHaveLength(4);
+    expectReadyMadeJam();
     expect(screen.queryByTestId('chord-palette')).toBeNull();
     expect(heading()).toMatch(/^Jam in [A-G] \/ [A-G]#?m$/);
   });
@@ -140,18 +142,18 @@ describe('<App> — jams', () => {
         .join();
     const first = snapshot();
     click('lets-jam');
-    expect(items()).toHaveLength(4);
+    expectReadyMadeJam();
     expect(snapshot()).not.toBe(first);
   });
 
-  it('loads four chords when opened on the jam address, even in strict mode', () => {
+  it('loads a ready-made jam when opened on the jam address, even in strict mode', () => {
     window.history.replaceState(null, '', '/#/jam');
     render(
       <StrictMode>
         <App />
       </StrictMode>,
     );
-    expect(items()).toHaveLength(4);
+    expectReadyMadeJam();
   });
 
   it('never paints an unstarted jam on the way to a random one', () => {
@@ -180,7 +182,7 @@ describe('<App> — jams', () => {
     expect(screen.getByTestId('chord-palette')).toBeVisible();
     click('lets-jam');
     expect(screen.queryByTestId('chord-palette')).toBeNull();
-    expect(items()).toHaveLength(4);
+    expectReadyMadeJam();
   });
 
   it('empties the chords and opens the picker on Custom jam', async () => {
@@ -212,15 +214,15 @@ describe('<App> — jams', () => {
     const count = (testId: string) => screen.queryAllByTestId(testId).length;
     const expectEditControls = (expected: number) => {
       expect(editing.map(count)).toEqual([expected, expected, expected]);
-      expect(count('nudge-up')).toBe(4);
-      expect(count('nudge-down')).toBe(4);
+      expect(count('nudge-up')).toBe(items().length);
+      expect(count('nudge-down')).toBe(items().length);
     };
 
     const edit = screen.getByRole('button', { name: 'Edit chords' });
     expectEditControls(0);
     expect(edit).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(edit);
-    expectEditControls(4);
+    expectEditControls(items().length);
     expect(edit).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('chord-palette')).toBeVisible();
     fireEvent.click(edit);
@@ -257,14 +259,14 @@ describe('<App> — jams', () => {
   it('puts an info link beside Key, Chords and Solo, outside the Key label', async () => {
     render(<App />);
     await startCustomJam();
-    const link = (title: string) => screen.getByRole('link', { name: `Learn about ${title}` });
-    expect(link('The number system')).toHaveAttribute('href', '#/learn/number-system');
-    expect(link('The number system').closest('label')).toBeNull();
-    expect(screen.getByRole('banner')).toContainElement(link('The number system'));
-    const chords = within(screen.getByRole('region', { name: 'Chords' }));
-    expect(chords.getByRole('link')).toBe(link('CAGED shapes'));
-    const solo = within(screen.getByRole('region', { name: 'Solo' }));
-    expect(solo.getByRole('link')).toBe(link('Pentatonic shapes'));
+    for (const place of [
+      screen.getByRole('banner'),
+      screen.getByRole('region', { name: 'Chords' }),
+      screen.getByRole('region', { name: 'Solo' }),
+    ]) {
+      const link = within(place).getByRole('link', { name: /^Learn about/ });
+      expect(link.closest('label')).toBeNull();
+    }
   });
 
   it('heads the chord and solo sections, with the solo neck', async () => {

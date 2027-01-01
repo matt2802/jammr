@@ -26,7 +26,7 @@ describe('parseProgressions', () => {
     ]);
   });
 
-  it.each(['* 1 4', '-1 4', '  - 1 4'])('reads %j like "- 1 4"', (line) => {
+  it.each(['* 1 4', '+ 1 4', '• 1 4', '– 1 4', '— 1 4', '-1 4', '  - 1 4'])('reads %j like "- 1 4"', (line) => {
     expect(parseProgressions('p.md', `## Major\n${line}`)).toEqual([
       { numbers: [1, 4], feel: 'major' },
     ]);
@@ -45,7 +45,7 @@ describe('parseProgressions', () => {
   it('needs a heading, spelt right', () => {
     expect(() => parseProgressions('p.md', '- 1 4')).toThrow(/## Major/);
     expect(() => parseProgressions('p.md', '## Major\n- 1 4\n## Minr\n- 6 4')).toThrow(
-      /line 4.*## Minor/,
+      /line 4.*## Minor.*spelling/,
     );
   });
 

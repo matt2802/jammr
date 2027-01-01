@@ -47,18 +47,26 @@
   font-size: 1.05rem;
 }
 
-.learn-page__content > h2 {
+.learn-page__content h2 {
   margin: 1.5rem 0 0.25rem;
   font-size: 1.15rem;
 }
 
-.learn-page__content > p,
-.learn-page__content > ul {
+.learn-page__content p,
+.learn-page__content ul,
+.learn-page__content ol {
   max-width: 40rem;
-  margin: 0;
+  margin: 0.75rem 0 0;
 }
 
-.learn-page__content > ul {
+/* The opening paragraph, and one right under a heading. */
+.learn-page__content > :first-child > p:first-child,
+.learn-page__content h2 + p {
+  margin-top: 0;
+}
+
+.learn-page__content ul,
+.learn-page__content ol {
   margin-top: 0.25rem;
   padding-left: 1.25rem;
 }

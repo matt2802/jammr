@@ -8,8 +8,8 @@ describe('parseHash', () => {
     ['#/', { page: 'home' }],
     ['#/jam', { page: 'jam' }],
     ['#/learn/caged-shapes', { page: 'learn', topic: 'caged-shapes' }],
-    ['#/learn', { page: 'learn', topic: 'number-system' }],
-    ['#/learn/', { page: 'learn', topic: 'number-system' }],
+    ['#/learn', { page: 'learn', topic: '' }],
+    ['#/learn/', { page: 'learn', topic: '' }],
     ['#/nope', { page: 'home' }],
   ])('reads %j', (hash, route) => {
     expect(parseHash(hash)).toEqual(route);

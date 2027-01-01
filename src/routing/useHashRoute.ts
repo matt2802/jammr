@@ -2,11 +2,11 @@ import { useSyncExternalStore } from 'react';
 
 export type Route = { page: 'home' } | { page: 'jam' } | { page: 'learn'; topic: string };
 
-/** The view an address hash asks for. Anything unknown is home. */
+/** The view an address hash asks for. Anything unknown is home. `topic` is '' if none is named. */
 export function parseHash(hash: string): Route {
   const [page, topic] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'jam') return { page: 'jam' };
-  if (page === 'learn') return { page: 'learn', topic: topic || 'number-system' };
+  if (page === 'learn') return { page: 'learn', topic: topic ?? '' };
   return { page: 'home' };
 }
 
