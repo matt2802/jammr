@@ -21,8 +21,8 @@ not reproduce their course materials.
 
 ## Status
 
-jammr is being cut back to a simpler app. Today it has a home page, one-tap **Let's jam**
-(a random progression and key) and **Custom jam** (start empty), and a jam page with:
+All five parts of the cut back to a simpler app are built. jammr has a home page, one-tap
+**Let's jam** (a random progression and key) and **Custom jam** (start empty), and a jam page with:
 
 - a key picker listing 12 major keys, each paired with its relative minor (`C / Am`)
 - **Edit chords**, which opens the key's six major and minor chords to tap into a progression
@@ -35,8 +35,8 @@ A short **Learn** wiki covers the number system, CAGED shapes, pentatonic shapes
 method, with examples in the current key. Info links on the jam page open the matching topic, and
 **Back to jam** returns to the jam unchanged.
 
-**Planned, not built yet:** a layout that fits tablets. See the [spec](docs/spec.md) for what's
-intended and the [plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
+The jam page is laid out for tablets and laptops: four chords to a line, or two below 900 px wide.
+See the [spec](docs/spec.md) for the full description.
 
 ## Development
 

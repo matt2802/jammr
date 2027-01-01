@@ -169,4 +169,65 @@ describe('<Fretboard>', () => {
     );
     expect(ends).toEqual(ids.map((id) => `url(#${id})`));
   });
+
+  it('draws dots, roots and ringed roots at one visible size', () => {
+    const { container } = render(
+      <Fretboard
+        fretWindow={[0, 5]}
+        positions={[
+          { string: 1, fret: 1, color: 'red' },
+          { string: 2, fret: 1, color: 'red', variant: 'root' },
+          { string: 3, fret: 1, color: 'red', variant: 'ring' },
+        ]}
+      />,
+    );
+    const circle = (variant: string) => {
+      const el = container.querySelector(`[data-testid="position-${variant}"]`)!;
+      return ['r', 'fill', 'stroke', 'stroke-width'].map((name) => el.getAttribute(name));
+    };
+    expect(circle('dot')).toEqual(['13', 'red', 'none', '0']);
+    // The white stroke straddles the edge, leaving 13 units of colour, as on a dot.
+    expect(circle('root')).toEqual(['14', 'red', 'white', '2']);
+    // A ring's outline ends 13 units out too.
+    expect(circle('ring')).toEqual(['12', 'white', 'red', '2']);
+  });
+
+  it('writes dot labels at 17 units', () => {
+    const { container } = render(
+      <Fretboard fretWindow={[0, 5]} positions={[{ string: 1, fret: 1, label: 'b3' }]} />,
+    );
+    const label = [...container.querySelectorAll('text')].find((t) => t.textContent === 'b3')!;
+    expect(label.getAttribute('font-size')).toBe('17');
+  });
+
+  it('keeps the string letters clear of open-string dots', () => {
+    const w: [number, number] = [0, 5];
+    const { container } = render(
+      <Fretboard fretWindow={w} positions={[{ string: 1, fret: 0, variant: 'root' }]} />,
+    );
+    const letters = [...container.querySelectorAll('text[text-anchor="end"]')];
+    expect(letters).toHaveLength(6);
+    for (const letter of letters) {
+      const right = Number(letter.getAttribute('x'));
+      // A root reaches 15 units from its centre, stroke included.
+      expect(right).toBeLessThan(noteX(0, w) - 15);
+      // Room for the letter itself inside the board.
+      expect(right).toBeGreaterThanOrEqual(Number(letter.getAttribute('font-size')) * 0.7);
+    }
+  });
+
+  it('shades zones and stops arrowheads clear of the largest dot', () => {
+    const { container } = render(
+      <Fretboard
+        fretWindow={[0, 15]}
+        zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]}
+        arrows={[{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }]}
+      />,
+    );
+    const zone = container.querySelector('[data-testid="fret-zone"]')!;
+    expect(Number(zone.getAttribute('y'))).toBeLessThanOrEqual(stringY(1) - 15);
+    const marker = container.querySelector('marker')!;
+    const inset = Number(marker.getAttribute('refX')) - Number(marker.getAttribute('markerWidth'));
+    expect(inset).toBeGreaterThanOrEqual(15);
+  });
 });

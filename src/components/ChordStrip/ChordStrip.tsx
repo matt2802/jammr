@@ -15,7 +15,7 @@ interface Props {
 }
 
 /**
- * The Chords section: a horizontal row of labelled mini fretboards, one full CAGED grip per
+ * The Chords section: a grid of labelled mini fretboards, one full CAGED grip per
  * chord. A global step slides the whole set along the neck; a per-chord nudge bumps one
  * grip on its own. Reordering and removing are offered while the session is being edited.
  */

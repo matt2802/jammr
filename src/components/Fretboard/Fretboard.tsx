@@ -1,15 +1,28 @@
 import { useId } from 'react';
-import { fretLineX, inlayFrets, noteX, stringExtentX, stringY, viewBox } from './geometry';
+import {
+  DOT_RADIUS,
+  DOT_REACH,
+  fretLineX,
+  inlayFrets,
+  noteX,
+  RING_RADIUS,
+  ROOT_RADIUS,
+  ROOT_STROKE,
+  stringExtentX,
+  stringLabelX,
+  stringY,
+  viewBox,
+} from './geometry';
 import { DEFAULT_TUNING, type FretboardProps, type FretPosition } from './types';
 
 /** Extra viewBox height above the neck, so zone labels clear dots on the top string. */
 const ZONE_LABEL_HEADROOM = 14;
-/** How far a zone's shading reaches past the outer strings. */
-const ZONE_OVERHANG = 13;
+/** How far a zone's shading reaches past the outer strings: as far as a dot does. */
+const ZONE_OVERHANG = DOT_REACH;
 const ARROW_COLOR = '#334155';
 const ARROWHEAD_LENGTH = 10;
 /** Gap between the arrowhead's tip and the note it points at, so a dot there leaves it visible. */
-const ARROW_TIP_INSET = 12;
+const ARROW_TIP_INSET = DOT_REACH + 1;
 
 /**
  * The shared SVG fretboard primitive — reused identically for chord-strip mini grips
@@ -56,11 +69,10 @@ export function Fretboard({
           data-testid={`position-${variant}`}
           cx={cx}
           cy={cy}
-          // A root's white stroke leaves 10 units of colour; a ring's outline ends there too.
-          r={isRoot ? 11 : 9}
+          r={isRoot ? ROOT_RADIUS : isRing ? RING_RADIUS : DOT_RADIUS}
           fill={isRing ? 'white' : fill}
           stroke={isRing ? fill : isRoot ? 'white' : 'none'}
-          strokeWidth={isRing || isRoot ? 2 : 0}
+          strokeWidth={isRing || isRoot ? ROOT_STROKE : 0}
         />
         {position.label && (
           <text
@@ -68,7 +80,7 @@ export function Fretboard({
             y={cy}
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={11}
+            fontSize={17}
             fontWeight={700}
             fill={isRing ? fill : 'white'}
           >
@@ -105,10 +117,10 @@ export function Fretboard({
             />
             <text
               x={x + zoneWidth / 2}
-              y={stringY(1) - 22}
+              y={stringY(1) - 23}
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize={12}
+              fontSize={14}
               fontWeight={700}
               fill="#92400e"
             >
@@ -149,9 +161,9 @@ export function Fretboard({
         <text
           data-testid="fret-number"
           x={leftEdge}
-          y={stringY(6) + 17}
+          y={stringY(6) + 20}
           textAnchor="start"
-          fontSize={13}
+          fontSize={15}
           fontWeight={700}
           fill="#444"
         >
@@ -176,11 +188,11 @@ export function Fretboard({
         [1, 2, 3, 4, 5, 6].map((string) => (
           <text
             key={string}
-            x={leftEdge - 10}
+            x={stringLabelX(fretWindow)}
             y={stringY(string)}
             textAnchor="end"
             dominantBaseline="central"
-            fontSize={11}
+            fontSize={15}
             fill="#555"
           >
             {tuning[6 - string]}
