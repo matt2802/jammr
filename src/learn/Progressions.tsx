@@ -1,29 +1,32 @@
-import { PROGRESSIONS } from '../session';
+import { PROGRESSIONS } from '../content/progressions';
+import type { Progression } from '../content/parse';
 import { triadsForNumbers } from '../theory';
 import { chordNumeral, keyLabel } from '../display';
 import { chordsFor } from './chordsFor';
 
-/** A well-known song built on each progression, by its numbers. */
-const SONGS: Record<string, { title: string; artist: string }> = {
-  '1,5,6,4': { title: 'With or Without You', artist: 'U2' },
-  '1,6,4,5': { title: 'Stand by Me', artist: 'Ben E. King' },
-  '1,4,5,4': { title: 'Wild Thing', artist: 'The Troggs' },
-  '1,4,1,5': { title: 'The Lion Sleeps Tonight', artist: 'The Tokens' },
-  '1,6,2,5': { title: 'This Boy', artist: 'The Beatles' },
-  '6,4,1,5': { title: 'Zombie', artist: 'The Cranberries' },
-  '6,1,5,4': { title: 'Counting Stars', artist: 'OneRepublic' },
-  '6,5,4,5': { title: 'All Along the Watchtower', artist: 'Bob Dylan' },
-};
+/** An example song, written "Title, Artist", with the title set as a title. */
+function Song({ song }: { song: string }) {
+  const comma = song.lastIndexOf(', ');
+  const end = comma === -1 ? song.length : comma;
+  return (
+    <>
+      <cite>{song.slice(0, end)}</cite>
+      {song.slice(end)}
+    </>
+  );
+}
 
 function ProgressionTable({
   tonic,
-  home,
+  feel,
   caption,
 }: {
   tonic: string;
-  home: 1 | 6;
+  feel: Progression['feel'];
   caption: string;
 }) {
+  const rows = PROGRESSIONS.filter((progression) => progression.feel === feel);
+  if (rows.length === 0) return null;
   return (
     <table className="learn-page__table">
       <caption>{caption}</caption>
@@ -35,18 +38,13 @@ function ProgressionTable({
         </tr>
       </thead>
       <tbody>
-        {PROGRESSIONS.filter(([first]) => first === home).map((numbers) => {
-          const song = SONGS[numbers.join()];
-          return (
-            <tr key={numbers.join()}>
-              <th scope="row">{triadsForNumbers(tonic, numbers).map(chordNumeral).join('–')}</th>
-              <td>{chordsFor(tonic, numbers)}</td>
-              <td>
-                <cite>{song.title}</cite>, {song.artist}
-              </td>
-            </tr>
-          );
-        })}
+        {rows.map(({ numbers, song }) => (
+          <tr key={numbers.join()}>
+            <th scope="row">{triadsForNumbers(tonic, numbers).map(chordNumeral).join('–')}</th>
+            <td>{chordsFor(tonic, numbers)}</td>
+            <td>{song && <Song song={song} />}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   );
@@ -65,7 +63,7 @@ export function Progressions({ tonic }: { tonic: string }) {
         progressions are the same four chords in a different order. Swap IV for ii in I–vi–IV–V and
         you get I–vi–ii–V; the swap is smooth because ii and IV share two notes.
       </p>
-      <ProgressionTable tonic={tonic} home={1} caption={`Major feel in ${tonic}`} />
+      <ProgressionTable tonic={tonic} feel="major" caption={`Major feel in ${tonic}`} />
       <h2>Home on vi</h2>
       <p>
         These start on the minor chord and sound darker. vi–IV–I–V is I–V–vi–IV started from its
@@ -74,7 +72,7 @@ export function Progressions({ tonic }: { tonic: string }) {
       </p>
       <ProgressionTable
         tonic={tonic}
-        home={6}
+        feel="minor"
         caption={`Minor feel in ${keyLabel(tonic).split(' / ')[1]}`}
       />
       <h2>Playing along</h2>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { within } from '@testing-library/react';
 import { LearnPage } from './LearnPage';
 import { TOPICS } from '../../learn/topics';
-import { chordName } from '../../display';
+import { chordName, chordNumeral } from '../../display';
 import {
   MAJOR_KEYS,
   diagonalExtension,
@@ -11,11 +11,12 @@ import {
   pitchClass,
   relativeMinor,
   shapesForRoot,
+  triadsForNumbers,
 } from '../../theory';
 import { OPEN_STRING_PC } from '../../theory/tuning';
 import { noteX, stringY } from '../../components/Fretboard/geometry';
 import { renderWithSession } from '../../test/renderWithSession';
-import { PROGRESSIONS } from '../../session';
+import { PROGRESSIONS } from '../../content/progressions';
 import type { Session } from '../../session';
 
 function renderTopic(topic: string, session?: Partial<Session>) {
@@ -97,17 +98,15 @@ it('lists every jam progression once, in the current key, with songs', () => {
   const rows = getAllByRole('rowheader').map((head) =>
     [...head.parentElement!.children].map((cell) => cell.textContent),
   );
-  expect(rows).toEqual([
-    ['I–V–vi–IV', 'G–D–Em–C', 'With or Without You, U2'],
-    ['I–vi–IV–V', 'G–Em–C–D', 'Stand by Me, Ben E. King'],
-    ['I–IV–V–IV', 'G–C–D–C', 'Wild Thing, The Troggs'],
-    ['I–IV–I–V', 'G–C–G–D', 'The Lion Sleeps Tonight, The Tokens'],
-    ['I–vi–ii–V', 'G–Em–Am–D', 'This Boy, The Beatles'],
-    ['vi–IV–I–V', 'Em–C–G–D', 'Zombie, The Cranberries'],
-    ['vi–V–IV–V', 'Em–D–C–D', 'All Along the Watchtower, Bob Dylan'],
-    ['vi–I–V–IV', 'Em–G–D–C', 'Counting Stars, OneRepublic'],
-  ]);
-  expect(rows).toHaveLength(PROGRESSIONS.length);
+  const inTableOrder = (['major', 'minor'] as const).flatMap((feel) =>
+    PROGRESSIONS.filter((progression) => progression.feel === feel),
+  );
+  expect(rows).toEqual(
+    inTableOrder.map(({ numbers, song }) => {
+      const triads = triadsForNumbers('G', numbers);
+      return [triads.map(chordNumeral).join('–'), triads.map(chordName).join('–'), song ?? ''];
+    }),
+  );
 });
 
 it.each([
