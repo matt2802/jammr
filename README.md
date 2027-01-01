@@ -2,6 +2,8 @@
 
 A visual reference sheet for jamming with yourself over a looper pedal.
 
+**Live:** <https://matt2802.github.io/jammr/>
+
 You loop a chord progression, add a second part, then solo over the top. jammr is built
 around the three concepts that make that work:
 
@@ -53,6 +55,19 @@ npm run e2e      # end-to-end tests (Playwright)
 Before the first end-to-end run, install the browser with
 `npx playwright install chromium`. The tests use the dev server on port 5173, starting one
 if none is running.
+
+## Deployment
+
+Merging to `main` publishes the live site, once the tests, lint, build and end-to-end tests pass.
+
+Each pull request gets its own staging copy at
+`https://matt2802.github.io/jammr/pr-preview/pr-<number>/`, linked in a comment on the pull
+request and removed when it closes. Pull requests from forks are tested but not deployed.
+
+Re-running an old run won't replace a newer version.
+
+GitHub Pages serves the `gh-pages` branch, set under Settings > Pages as `gh-pages`, `/ (root)`.
+The branch is generated, so don't edit it by hand.
 
 ## Tech
 

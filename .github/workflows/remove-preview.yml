@@ -1,0 +1,27 @@
+name: Remove staging copy
+# pull_request_target, because GitHub runs no pull_request workflows for a PR with merge conflicts.
+# It has a write token, so it must never check out or run PR code.
+on:
+  pull_request_target:
+    types: [closed]
+permissions:
+  contents: read
+# Shares ci.yml's group for this PR, so closing it cancels a deploy that is still running.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  remove-preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          action: remove
+          git-config-name: github-actions[bot]
+          git-config-email: 41898282+github-actions[bot]@users.noreply.github.com
