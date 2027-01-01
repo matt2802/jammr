@@ -108,3 +108,20 @@ test.describe('quick start', () => {
     await expect(labels).toHaveText(['I', 'V', 'vi', 'IV']);
   });
 });
+
+test.describe('solo neck', () => {
+  test('a highlight adds plain dots and turning it off removes them', async ({ page }) => {
+    await page.goto('/#/jam');
+    const dots = page.getByTestId('pentatonic-board').getByTestId('position-dot');
+    const button = page.getByTestId('highlight-shape1');
+    await expect(page.getByTestId('fret-zone')).toHaveCount(2);
+    await expect(dots).toHaveCount(0);
+
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(dots.first()).toBeVisible();
+
+    await button.click();
+    await expect(dots).toHaveCount(0);
+  });
+});

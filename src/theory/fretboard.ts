@@ -99,11 +99,11 @@ export function landmarkBox(key: string, shape: 1 | 4): BoardTone[] {
 }
 
 /**
- * The two diagonal extensions, as fret offsets from `minorRootFret`, indexed by
- * `string - 1` (string 1 first). Each is a fixed "learn it once" shape: three scale tones
- * on its root strings, two on the strings that bridge between them. Box 1's roots land on
- * strings 6·4·2 and it runs from the nut up through shape 1; box 4's roots land on strings
- * 5·3·1 and it climbs from shape 1 up through shape 4 and off the top of the neck.
+ * The two diagonal extensions, as fret offsets from the minor root fret in their own shaded
+ * area's octave, indexed by `string - 1` (string 1 first). Each is a fixed "learn it once"
+ * shape: three scale tones on its root strings, two on the strings that bridge between them.
+ * Box 1's roots land on strings 6·4·2 and it runs through shape 1; box 4's roots land on
+ * strings 5·3·1 and it climbs from below shape 4 up through it.
  */
 const DIAGONAL_OFFSETS: Record<1 | 4, readonly (readonly number[])[]> = {
   1: [
@@ -124,39 +124,35 @@ const DIAGONAL_OFFSETS: Record<1 | 4, readonly (readonly number[])[]> = {
   ],
 };
 
-/** Cells of a diagonal shape's tones when anchored at `anchor`, dropping any off the neck. */
-function diagonalCells(shape: 1 | 4, anchor: number): { string: number; fret: number }[] {
-  const cells: { string: number; fret: number }[] = [];
-  DIAGONAL_OFFSETS[shape].forEach((offsets, index) => {
-    for (const offset of offsets) {
-      const fret = anchor + offset;
-      if (fret >= 0 && fret <= BOARD_FRETS) cells.push({ string: index + 1, fret });
-    }
-  });
-  return cells;
+/**
+ * The cells of a diagonal extension, placed in the same octave as its shape's `boxWindow`.
+ * Open strings and anything off either end of the neck are cut off.
+ */
+function diagonalCells(key: string, shape: 1 | 4): { string: number; fret: number }[] {
+  const [boxStart] = boxWindow(key, shape);
+  const anchor = shape === 1 ? boxStart : boxStart - SHAPE_4_OFFSET;
+  return DIAGONAL_OFFSETS[shape].flatMap((offsets, index) =>
+    offsets
+      .map((offset) => ({ string: index + 1, fret: anchor + offset }))
+      .filter(({ fret }) => fret >= 1 && fret <= BOARD_FRETS),
+  );
 }
 
-/**
- * How well a placement fits: tones that land on the neck, but open strings don't count. A
- * diagonal is a moveable shape, so an octave that frets every note beats one that leans on
- * open strings even when the open placement would show a note or two more.
- */
-function diagonalFitScore(shape: 1 | 4, anchor: number): number {
-  return diagonalCells(shape, anchor).filter((cell) => cell.fret !== 0).length;
+/** The scale tones of a landmark shape's diagonal extension. */
+export function diagonalExtension(key: string, shape: 1 | 4): BoardTone[] {
+  const wanted = new Set(diagonalCells(key, shape).map(cellKey));
+  return pentatonicBoard(key).filter((t) => wanted.has(cellKey(t)));
 }
 
-/**
- * The scale tones of a landmark shape's diagonal extension. The fixed shape repeats every
- * octave; we draw the single placement that fits the neck best — most fretted tones, open
- * strings discounted — so a shape whose natural octave spills off the top (F♯'s box 4) or
- * sits on the nut (G's box 1) shifts to the octave that plays cleanly. Tones still past
- * fret 0 or `BOARD_FRETS` are dropped.
- */
-export function diagonalExtension(
+/** The ends of a diagonal extension: its lowest note on the low E, its highest on the high E. */
+export function diagonalArrow(
   key: string,
   shape: 1 | 4,
-): BoardTone[] {
-  const anchor = bestOctave(minorRootFret(key), (n) => diagonalFitScore(shape, n));
-  const wanted = new Set(diagonalCells(shape, anchor).map(cellKey));
-  return pentatonicBoard(key).filter((t) => wanted.has(cellKey(t)));
+): { from: { string: number; fret: number }; to: { string: number; fret: number } } {
+  const cells = diagonalCells(key, shape);
+  const fretsOn = (string: number) => cells.filter((c) => c.string === string).map((c) => c.fret);
+  return {
+    from: { string: 6, fret: Math.min(...fretsOn(6)) },
+    to: { string: 1, fret: Math.max(...fretsOn(1)) },
+  };
 }

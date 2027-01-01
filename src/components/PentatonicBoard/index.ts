@@ -1,1 +1,0 @@
-export { PentatonicBoard } from './PentatonicBoard';

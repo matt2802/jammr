@@ -105,6 +105,7 @@ describe('sessionReducer — jams', () => {
       perChordShapeOverrides: {},
       started: true,
       editing: false,
+      soloHighlights: [],
     });
   });
 
@@ -125,6 +126,7 @@ describe('sessionReducer — jams', () => {
       perChordShapeOverrides: {},
       started: true,
       editing: true,
+      soloHighlights: [],
     });
   });
 
@@ -133,6 +135,28 @@ describe('sessionReducer — jams', () => {
     const open = sessionReducer(state, { type: 'setEditing', editing: true });
     expect(open).toEqual({ ...state, editing: true });
     expect(sessionReducer(open, { type: 'setEditing', editing: false })).toEqual(state);
+  });
+});
+
+describe('sessionReducer — solo highlights', () => {
+  it('starts with none', () => {
+    expect(initialSession.soloHighlights).toEqual([]);
+  });
+
+  it('toggles one highlight on and off without touching the others', () => {
+    const toggle = { type: 'toggleSoloHighlight', highlight: 'diagonals' } as const;
+    const on = sessionReducer(session({ soloHighlights: ['shape1'] }), toggle);
+    expect(on.soloHighlights).toEqual(['shape1', 'diagonals']);
+    expect(sessionReducer(on, toggle).soloHighlights).toEqual(['shape1']);
+  });
+
+  it.each([
+    { type: 'startJam', jam: { key: 'G', numbers: [1, 4] } },
+    { type: 'startCustom' },
+    { type: 'setKey', key: 'D' },
+  ] as const)('$type keeps them', (action) => {
+    const next = sessionReducer(session({ soloHighlights: ['shape4'] }), action);
+    expect(next.soloHighlights).toEqual(['shape4']);
   });
 });
 

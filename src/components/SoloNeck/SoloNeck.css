@@ -1,0 +1,49 @@
+.solo-neck__toggles {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.solo-neck__board {
+  margin: 0.75rem 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  padding: 0.5rem 0.35rem;
+  box-shadow: var(--shadow);
+}
+
+.solo-neck__board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.solo-neck__legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.solo-neck__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* The same dark solid and ringed dots the neck draws for its roots. */
+.solo-neck__key {
+  box-sizing: border-box;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid #1e293b;
+  border-radius: 50%;
+}
+
+.solo-neck__key.is-major {
+  background: #1e293b;
+}

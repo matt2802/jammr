@@ -50,5 +50,7 @@ export interface FretboardProps {
   /** Drawn over the strings, under the dots. */
   arrows?: FretArrow[];
   showStringLabels?: boolean;
+  /** Accessible description; by default the fret range. */
+  label?: string;
   className?: string;
 }

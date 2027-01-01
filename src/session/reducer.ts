@@ -20,6 +20,7 @@ export const initialSession: Session = {
   perChordShapeOverrides: {},
   started: false,
   editing: false,
+  soloHighlights: [],
 };
 
 /** Drop the removed slot and slide every higher slot key down by one. */
@@ -88,6 +89,17 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
 
     case 'setEditing':
       return { ...state, editing: action.editing };
+
+    case 'toggleSoloHighlight': {
+      const { soloHighlights } = state;
+      const { highlight } = action;
+      return {
+        ...state,
+        soloHighlights: soloHighlights.includes(highlight)
+          ? soloHighlights.filter((h) => h !== highlight)
+          : [...soloHighlights, highlight],
+      };
+    }
 
     case 'removeChord': {
       if (!state.progression[action.slot]) return state;

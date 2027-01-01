@@ -13,7 +13,7 @@ const ARROW_TIP_INSET = 12;
 
 /**
  * The shared SVG fretboard primitive — reused identically for chord-strip mini grips
- * and the large pentatonic board (only `fretWindow`, size, and `positions` differ).
+ * and the large solo neck (only `fretWindow`, size, and what is drawn on it differ).
  *
  * Orientation (keep identical everywhere this is used):
  * - Horizontal neck, headstock to the LEFT: `fretWindow[0]` is the leftmost fret wire.
@@ -34,6 +34,7 @@ export function Fretboard({
   arrows = [],
   showStringLabels = true,
   className,
+  label,
 }: FretboardProps) {
   const [start, end] = fretWindow;
   const { width, height } = viewBox(fretWindow);
@@ -82,7 +83,7 @@ export function Fretboard({
     <svg
       data-testid="fretboard"
       role="img"
-      aria-label={`Fretboard, frets ${start} to ${end}`}
+      aria-label={label ?? `Fretboard, frets ${start} to ${end}`}
       viewBox={`0 ${0 - headroom} ${width} ${height + headroom}`}
       width="100%"
       className={className}

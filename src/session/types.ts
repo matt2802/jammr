@@ -11,6 +11,9 @@ export interface Jam {
   numbers: readonly number[];
 }
 
+/** A set of scale notes that can be brought up on the solo neck. */
+export type SoloHighlight = 'shape1' | 'shape4' | 'diagonals';
+
 export interface Session {
   /** Major tonic, spelled for the key; the relative minor comes with it. */
   key: string;
@@ -24,6 +27,8 @@ export interface Session {
   started: boolean;
   /** Whether the chord picker is open. */
   editing: boolean;
+  /** The solo neck's switched-on highlights. Kept across jams and key changes. */
+  soloHighlights: SoloHighlight[];
 }
 
 export type SessionAction =
@@ -32,6 +37,7 @@ export type SessionAction =
   | { type: 'startJam'; jam: Jam }
   | { type: 'startCustom' }
   | { type: 'setEditing'; editing: boolean }
+  | { type: 'toggleSoloHighlight'; highlight: SoloHighlight }
   | { type: 'removeChord'; slot: number }
   | { type: 'moveChord'; slot: number; delta: 1 | -1 }
   | { type: 'stepPosition'; delta: 1 | -1 }

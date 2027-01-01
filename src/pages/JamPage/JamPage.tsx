@@ -4,12 +4,12 @@ import { JamButtons } from '../../components/JamButtons';
 import { KeyPicker } from '../../components/KeyPicker';
 import { ChordPalette } from '../../components/ChordPalette';
 import { ChordStrip } from '../../components/ChordStrip';
-import { PentatonicBoard } from '../../components/PentatonicBoard';
+import { SoloNeck } from '../../components/SoloNeck';
 import { randomJam, useSession } from '../../session';
 import { keyLabel } from '../../display';
 import './JamPage.css';
 
-/** The jam: its key, a CAGED grip for each chord, and the solo board underneath. */
+/** The jam: its key, a CAGED grip for each chord, and the solo neck underneath. */
 export function JamPage() {
   const { session, dispatch } = useSession();
   const { key, started, editing } = session;
@@ -47,7 +47,7 @@ export function JamPage() {
           >
             {editing && <ChordPalette />}
           </ChordStrip>
-          <PentatonicBoard />
+          <SoloNeck />
         </main>
       )}
     </div>
