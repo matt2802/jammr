@@ -23,12 +23,15 @@ seventh or diminished chords, other tunings, left-handed necks, phone-first layo
 
 ## The design
 
+The page copy, Learn entries and progressions are Markdown files in `content/`, which the owner
+edits by following the [editing guide](../content/README.md).
+
 ### Home page
 
 A one-line description, a short how-to, two buttons (**Let's jam** and **Custom jam**), and
 links to the Learn topics.
 
-The how-to, in about this much text:
+The how-to:
 
 1. Get a progression and record it on your looper.
 2. Move the chord shapes along the neck and layer a second part.
@@ -49,18 +52,8 @@ Solo          [Shape 1] [Shape 4] [Diagonal 1] [Diagonal 4]    (i)
 
 **Let's jam** picks a random progression and key, and never repeats the combination
 currently on screen. Keys are C, G, D, A and E, each paired with its relative minor.
-Progressions are four bars, one chord per bar:
-
-| Feel  | Numbers   |
-| ----- | --------- |
-| Major | I–V–vi–IV |
-| Major | I–vi–IV–V |
-| Major | I–IV–V–IV |
-| Major | I–IV–I–V  |
-| Major | I–vi–ii–V |
-| Minor | vi–IV–I–V |
-| Minor | vi–V–IV–V |
-| Minor | vi–I–V–IV |
+The progressions are listed in [`content/progressions.md`](../content/progressions.md), each under a
+major or minor feel, with one chord to a bar.
 
 **Custom jam** starts with no chords, keeps the current key (C / Am if there is none), and
 opens the chord picker. The picker shows the key's six major and minor chords by number and
@@ -97,14 +90,13 @@ jam** link, and the jam returns unchanged: same chords, key and shape positions.
 | Topic             | Covers                                                                                                  | Opened from |
 | ----------------- | ------------------------------------------------------------------------------------------------------- | ----------- |
 | The number system | Which chords are in a key, why numbers transpose, relative minors                                       | Key         |
-| Progressions      | The eight ready-made progressions in the current key, how they relate, and a well-known song for each   | Home        |
+| Progressions      | The ready-made progressions in the current key, how they relate, and example songs                      | Home        |
 | CAGED shapes      | Finding the same chord elsewhere, choosing nearby shapes, what the numbered dots mean                   | Chords      |
 | Pentatonic shapes | Shapes 1 and 4 note by note, finding them from the E and A string roots, using the diagonals            | Solo        |
 | The looper method | The three layers, and ideas for the second part: arpeggios, sustained chords, syncopation, double-stops | Home        |
 
-Each topic is roughly 100–200 words plus at most two diagrams or tables, each placed with the
-text it belongs to. Examples use the
-current key, or C / Am if there is no jam yet. The text and diagrams are original, credit Dustin Hofsess's approach
+Diagrams and tables sit with the text they belong to. Examples use the current key, or
+C / Am if there is no jam yet. The text and diagrams are original, credit Dustin Hofsess's approach
 by name, without linking out. They do not teach basics such as how to play a G chord.
 
 ### State
@@ -115,7 +107,7 @@ Nothing is stored.
 
 ## Done when
 
-- One tap from home shows four chords with shapes near each other on the neck.
+- One tap from home shows a progression with shapes near each other on the neck.
 - Changing key keeps the same numbers and transposes every chord.
 - In all 12 keys, both areas are fully on the neck and each diagonal runs through its own area.
 - Every info link opens the right topic, and Back to jam restores the jam unchanged.
@@ -123,4 +115,4 @@ Nothing is stored.
   sideways scrolling.
 - Each solo neck button shows only its own scale notes, and turning all four off returns to
   shaded areas and roots.
-- Unit tests, end-to-end tests, lint and build pass.
+- Unit tests, end-to-end tests, lint, formatting and build pass.
