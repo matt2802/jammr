@@ -10,9 +10,10 @@ function baseFrets(page: Page): Promise<number[]> {
 
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
 
-test.describe('Jam Sheet — start from key', () => {
+test.describe('custom jam in C', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await page.getByTestId('custom-jam').click();
   });
 
   async function buildCMajorLoop(page: Page) {
@@ -75,5 +76,35 @@ test.describe('Jam Sheet — start from key', () => {
   test('the palette carries no diminished chord', async ({ page }) => {
     await expect(page.locator('[data-testid^="palette-chord-"]')).toHaveCount(6);
     await expect(page.getByText('°')).toHaveCount(0);
+  });
+});
+
+test.describe('quick start', () => {
+  test('one click from home gives four chords', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('lets-jam').click();
+    await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
+    await expect(page.getByTestId('chord-palette')).toHaveCount(0);
+  });
+
+  test('reloading the jam page loads four chords', async ({ page }) => {
+    await page.goto('/#/jam');
+    await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
+    await page.reload();
+    await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
+  });
+
+  test('changing key keeps the numbers', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('custom-jam').click();
+    for (const number of [1, 5, 6, 4]) {
+      await page.getByTestId(`palette-chord-${number}`).click();
+    }
+    const labels = page.getByTestId('chord-label');
+    await expect(labels).toHaveText(['I', 'V', 'vi', 'IV']);
+
+    await page.getByTestId('key-select').selectOption('D');
+    await expect(page.getByTestId('chord-name')).toHaveText(['D', 'A', 'Bm', 'G']);
+    await expect(labels).toHaveText(['I', 'V', 'vi', 'IV']);
   });
 });

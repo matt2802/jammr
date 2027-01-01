@@ -4,7 +4,7 @@ import { chordName, chordNumeral } from '../../display';
 import './ChordPalette.css';
 
 /**
- * The "start from key" palette: the six diatonic chords of the current key. Tapping one
+ * The chord picker: the six diatonic chords of the current key. Tapping one
  * appends it to the progression.
  */
 export function ChordPalette() {

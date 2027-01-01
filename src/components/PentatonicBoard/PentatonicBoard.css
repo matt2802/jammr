@@ -1,8 +1,5 @@
-.pentatonic-board {
-  padding: 1rem 1.25rem 1.5rem;
-}
-
 .pentatonic-board__board {
+  margin: 0.75rem 1.25rem 1.5rem;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;

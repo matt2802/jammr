@@ -25,12 +25,18 @@
     sans-serif;
 }
 
-.jam-sheet__title {
+/* A section's h2 with its controls beside it. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem 0;
+}
+
+.section-head h2 {
   margin: 0;
-  padding: 1rem 1.25rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 1.05rem;
 }
 
 /* Shared control look, so every button and select across the sheet matches. */

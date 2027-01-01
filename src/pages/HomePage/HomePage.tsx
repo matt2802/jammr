@@ -1,0 +1,30 @@
+import { SiteHeader } from '../../components/SiteHeader';
+import { useSession } from '../../session';
+import './HomePage.css';
+
+/** What jammr is, how to use it, and the way back to a jam in progress. */
+export function HomePage() {
+  const { session } = useSession();
+
+  return (
+    <div data-testid="home-page">
+      <SiteHeader />
+      <main className="home-page">
+        <h1>jammr</h1>
+        <p className="home-page__lead">A practice map for jamming with a looper pedal.</p>
+        <ol>
+          <li>Get a progression and record it on your looper.</li>
+          <li>Move the chord shapes along the neck and layer a second part.</li>
+          <li>Solo over the top using the shaded areas.</li>
+        </ol>
+        {session.started && (
+          <p>
+            <a data-testid="back-to-jam" href="#/jam">
+              Back to jam
+            </a>
+          </p>
+        )}
+      </main>
+    </div>
+  );
+}

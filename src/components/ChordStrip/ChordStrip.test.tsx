@@ -140,7 +140,10 @@ describe('<ChordStrip>', () => {
   });
 
   it('removes a chord from its slot', () => {
-    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
+    const { container } = renderWithSession(<ChordStrip />, {
+      progression: I_V_vi_IV,
+      editing: true,
+    });
     fireEvent.click(
       items(container)[1].querySelector('[data-testid="remove-chord"]') as HTMLElement,
     );
@@ -148,10 +151,11 @@ describe('<ChordStrip>', () => {
   });
 
   it('reorders a chord along the strip', () => {
-    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
-    fireEvent.click(
-      items(container)[0].querySelector('[data-testid="move-right"]') as HTMLElement,
-    );
+    const { container } = renderWithSession(<ChordStrip />, {
+      progression: I_V_vi_IV,
+      editing: true,
+    });
+    fireEvent.click(items(container)[0].querySelector('[data-testid="move-right"]') as HTMLElement);
     expect(labels(container)).toEqual(['V', 'I', 'vi', 'IV']);
   });
 });
