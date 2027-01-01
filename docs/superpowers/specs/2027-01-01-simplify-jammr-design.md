@@ -165,7 +165,7 @@ Nothing is stored.
 
 1. **Strip back:** remove what's listed above, combine the keys, rewrite the spec and README.
 2. **Quick start:** home page, Let's jam, Custom jam, transposing key changes.
-3. **Solo neck:** shaded areas, roots and diagonal arrows.
+3. **Solo neck:** shaded areas, roots, diagonal arrows and highlight buttons.
 4. **Learn wiki:** topic pages, info links, Back to jam and all four topics.
 5. **Polish:** layout at 1440, 1024 and 768 px wide, empty state, accessibility.
 

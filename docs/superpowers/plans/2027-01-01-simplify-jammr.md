@@ -4,7 +4,7 @@
 
 **Goal:** Cut jammr back to a quick-start jam page covering the three looper-method concepts, plus a small Learn wiki.
 
-**Architecture:** One in-memory session (major tonic + numbered chords) sits above three hash-routed views: home, jam and Learn. Existing CAGED solving and the `<Fretboard>` SVG are kept. The filterable pentatonic board becomes a static solo neck with shaded zones, roots and arrows.
+**Architecture:** One in-memory session (major tonic + numbered chords) sits above three hash-routed views: home, jam and Learn. Existing CAGED solving and the `<Fretboard>` SVG are kept. The filterable pentatonic board becomes a solo neck with shaded zones, roots and arrows, plus three optional scale highlights.
 
 **Tech Stack:** React 19, TypeScript, Vite, Vitest + React Testing Library, Playwright.
 
@@ -299,13 +299,17 @@ expect(container.querySelector('[data-testid="position-ring"]')!.getAttribute('f
 
 **Files:**
 - Create: `src/components/SoloNeck/{SoloNeck.tsx,SoloNeck.css,SoloNeck.test.tsx,index.ts}`
-- Modify: `src/theory/{fretboard,index}.ts`, `src/theory/fretboard.test.ts`, `src/pages/JamPage/JamPage.tsx`
+- Modify: `src/theory/{fretboard,index}.ts`, `src/theory/fretboard.test.ts`, `src/session/{types,reducer,index}.ts`, `src/session/reducer.test.ts`, `src/pages/JamPage/JamPage.tsx`
 - Delete: `src/components/PentatonicBoard/`
 
 **Interfaces:**
 - Consumes: Task 6 props, `boxWindow`, `landmarkBox`, `BoardTone.root`.
-- Produces: `diagonalArrow(key: string, shape: 1 | 4): { from: { string: number; fret: number }; to: { string: number; fret: number } }`
-- Removes: `diagonalExtension` and its separate octave choice.
+- Produces:
+  - `diagonalArrow(key: string, shape: 1 | 4): { from: { string: number; fret: number }; to: { string: number; fret: number } }`
+  - `type SoloHighlight = 'shape1' | 'shape4' | 'diagonals'`; `Session.soloHighlights: SoloHighlight[]`, initially `[]`
+  - Action `{ type: 'toggleSoloHighlight'; highlight: SoloHighlight }`
+  - Test ids `highlight-shape1`, `highlight-shape4`, `highlight-diagonals`
+- Changes: `diagonalExtension(key, shape)` stays, but uses its own shaded area's octave instead of choosing one separately.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -325,12 +329,20 @@ it.each(MAJOR_KEYS)('%s: areas fit the neck and arrows cross their own area', (k
     expect(frets.some((f) => f >= lo && f <= hi)).toBe(true);
   }
 });
-// SoloNeck.test.tsx, in C: 2 fret-zone, 2 fret-arrow, 5 position-root, 5 position-ring,
-// 0 position-dot, 0 buttons; legend text contains "C" and "Am".
+// Diagonal runs share their area's octave
+expect(fretMap(diagonalExtension('C', 1))).toBe('6:3,5 5:3,5,7 4:5,7 3:5,7,9 2:8,10 1:8,10,12');
+expect(fretMap(diagonalExtension('D', 4))).toBe('6:2 5:2 4:2,4 3:2,4 2:3,5,7 1:5,7');
+// reducer.test.ts: toggling adds then removes a highlight; startJam, startCustom and setKey keep them.
+// SoloNeck.test.tsx, in C:
+// - by default: 2 fret-zone, 2 fret-arrow, 5 position-root, 5 position-ring, 0 position-dot;
+//   legend text contains "C" and "Am"; 3 buttons, all aria-pressed="false"
+// - shape1 on: still 5 roots and 5 rings, plus 6 dots. shape4 on: plus 8 dots. Both on: plus 14.
+// - diagonals on: the drawn cells equal the area roots plus both diagonalExtension runs, each cell once
+// - turning each off returns to the default counts; no dot has a text label
 ```
 
-- [ ] **Step 2: Run** `npm test -- fretboard SoloNeck`. Expected: FAIL.
-- [ ] **Step 3: Implement.** The arrow's anchor is `boxWindow` start for shape 1 and start − 7 for shape 4. Add `DIAGONAL_OFFSETS` to it and keep frets 1–15. `from` is the lowest remaining fret on string 6; `to` is the highest on string 1. Zone labels are "Shape 1" and "Shape 4".
+- [ ] **Step 2: Run** `npm test -- fretboard reducer SoloNeck`. Expected: FAIL.
+- [ ] **Step 3: Implement.** The arrow's anchor is `boxWindow` start for shape 1 and start − 7 for shape 4. Add `DIAGONAL_OFFSETS` to it and keep frets 1–15. `from` is the lowest remaining fret on string 6; `to` is the highest on string 1. Zone labels are "Shape 1" and "Shape 4". `diagonalExtension` uses the same anchor and fret range. The buttons read "Shape 1", "Shape 4" and "Diagonals", sit in the Solo heading row and use `aria-pressed`. Highlighted roots inside or outside the areas keep the solid or ringed style.
 - [ ] **Step 4: Run** the full checks and `npm run e2e`. Expected: PASS.
 - [ ] **Step 5: Look at it** in the browser in C, G and D. Labels, roots and arrows must be distinguishable and not overlap text.
 - [ ] **Step 6: Commit** `feat: replace pentatonic board with shaded solo neck`, then open the PR.
@@ -367,7 +379,8 @@ it.each(MAJOR_KEYS)('%s: areas fit the neck and arrows cross their own area', (k
 
 ```ts
 // e2e/learn.spec.ts
-// Start a jam, change key to A, click global-up and one nudge-up. Record key, labels and base frets.
+// Start a jam, change key to A, click global-up, one nudge-up and highlight-shape1.
+// Record key, labels, base frets and the pressed highlight.
 // Each jam-page info link opens its topic: Key → number-system, Chords → caged-shapes,
 // Solo → pentatonic-shapes. back-to-jam and browser Back both restore the recorded values.
 ```
