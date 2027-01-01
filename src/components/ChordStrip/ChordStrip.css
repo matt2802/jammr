@@ -22,7 +22,7 @@
   color: var(--text-muted);
 }
 
-/* Four bars to a line, or two on narrower screens; longer progressions wrap. */
+/* Four bars to a line, two on narrower screens, one on phones; longer progressions wrap. */
 .chord-strip__row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -46,6 +46,12 @@
 @media (width < 980px) {
   .chord-strip__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 480px) {
+  .chord-strip__row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

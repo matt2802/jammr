@@ -85,12 +85,3 @@ export function spellNote(letter: Letter, targetPc: number): string {
 export function interval(from: string, to: string): number {
   return mod(pitchClass(to) - pitchClass(from), 12);
 }
-
-/**
- * The pitch class `semitones` away from `note`. Returns a bare number, not a spelled
- * note: choosing a spelling needs a musical context (which key, which direction), and
- * that lives in the scale builders in `keys.ts`.
- */
-export function transpose(note: string, semitones: number): number {
-  return mod(pitchClass(note) + semitones, 12);
-}

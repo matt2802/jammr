@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { LABELS } from '../../content/pages';
 import { describeFrets, Fretboard } from '../Fretboard';
 import { InfoLink } from '../InfoLink';
 import { gripsForProgression, pitchClass, positionCount, solveStrip } from '../../theory';
@@ -70,7 +71,7 @@ export function ChordStrip({ actions, children }: Props) {
 
   const neckControls = (
     <div className="chord-strip__global" role="group" aria-label="Move all grips along the neck">
-      <span className="chord-strip__global-label">Neck</span>
+      <span className="chord-strip__global-label">{LABELS.neck}</span>
       <button
         type="button"
         data-testid="global-up"
@@ -202,15 +203,15 @@ export function ChordStrip({ actions, children }: Props) {
   return (
     <section ref={sectionRef} aria-labelledby={headingId}>
       <div className="section-head">
-        <h2 id={headingId}>Chords</h2>
-        <InfoLink topic="caged-shapes" />
+        <h2 id={headingId}>{LABELS.chords}</h2>
+        <InfoLink topic={LABELS['chords-info']} />
         {actions}
         {!empty && neckControls}
       </div>
       {children}
       {empty ? (
         <p className="chord-strip__empty" data-testid="chord-strip-empty">
-          {editing ? 'Add chords with the picker above.' : 'Press Edit chords to add some.'}
+          {editing ? LABELS['no-chords-editing'] : LABELS['no-chords']}
         </p>
       ) : (
         strip

@@ -6,7 +6,9 @@ import { renderWithSession } from '../../test/renderWithSession';
 
 function Probe() {
   const { session } = useSession();
-  return <output data-testid="progression">{session.progression.map((c) => c.root).join(' ')}</output>;
+  return (
+    <output data-testid="progression">{session.progression.map((c) => c.root).join(' ')}</output>
+  );
 }
 
 function progression(container: HTMLElement): string {

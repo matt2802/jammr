@@ -1,41 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { JAM_KEYS, PROGRESSIONS, randomJam } from './jams';
+import { JAM_KEYS, randomJam } from './jams';
+import { PROGRESSIONS } from '../content/progressions';
 import { defaultPosition, gripsForProgression, pitchClass, triadsForNumbers } from '../theory';
 
 describe('ready-made jams', () => {
-  it('offers the looper keys and progressions', () => {
+  const total = JAM_KEYS.length * PROGRESSIONS.length;
+  const everyPick = (current: Parameters<typeof randomJam>[0]) =>
+    Array.from({ length: total }, (_, i) => randomJam(current, () => (i + 0.5) / total));
+
+  it('offers the looper keys', () => {
     expect(JAM_KEYS).toEqual(['C', 'G', 'D', 'A', 'E']);
-    expect(PROGRESSIONS).toEqual([
-      [1, 5, 6, 4],
-      [1, 6, 4, 5],
-      [1, 4, 5, 4],
-      [1, 4, 1, 5],
-      [1, 6, 2, 5],
-      [6, 4, 1, 5],
-      [6, 5, 4, 5],
-      [6, 1, 5, 4],
-    ]);
   });
 
   it('never repeats the current jam', () => {
-    const current = { key: 'C', numbers: [1, 5, 6, 4] };
-    for (let i = 0; i < 39; i++) {
-      expect(randomJam(current, () => i / 39)).not.toEqual(current);
-    }
+    const current = { key: JAM_KEYS[0], numbers: PROGRESSIONS[0].numbers };
+    for (const jam of everyPick(current)) expect(jam).not.toEqual(current);
   });
 
-  it('can reach all 40 jams', () => {
-    const all = Array.from({ length: 40 }, (_, i) => randomJam(null, () => (i + 0.5) / 40));
-    expect(new Set(all.map((j) => JSON.stringify(j))).size).toBe(40);
+  it('can reach every jam', () => {
+    expect(new Set(everyPick(null).map((j) => JSON.stringify(j))).size).toBe(total);
   });
 
-  it('excludes nothing when the current jam is a custom progression', () => {
-    const custom = { key: 'C', numbers: [1, 2] };
-    const all = Array.from({ length: 40 }, (_, i) => randomJam(custom, () => (i + 0.5) / 40));
-    expect(new Set(all.map((j) => JSON.stringify(j))).size).toBe(40);
+  it('excludes nothing when the current jam is not a ready-made one', () => {
+    // F is not a looper key, so no progression the owner adds can make this one ready-made.
+    const custom = { key: 'F', numbers: [1, 2] };
+    expect(new Set(everyPick(custom).map((j) => JSON.stringify(j))).size).toBe(total);
   });
 
-  it.each(JAM_KEYS.flatMap((key) => PROGRESSIONS.map((numbers) => ({ key, numbers }))))(
+  // Written out here: it checks the grip picking, whatever is in content/progressions.md.
+  const samples = [
+    [1, 5, 6, 4],
+    [1, 6, 4, 5],
+    [1, 4, 5, 4],
+    [1, 4, 1, 5],
+    [1, 6, 2, 5],
+    [6, 4, 1, 5],
+    [6, 5, 4, 5],
+    [6, 1, 5, 4],
+  ];
+
+  it.each(JAM_KEYS.flatMap((key) => samples.map((numbers) => ({ key, numbers }))))(
     'starts $key $numbers with grips near each other',
     ({ key, numbers }) => {
       const keyPc = pitchClass(key);

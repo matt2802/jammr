@@ -21,9 +21,7 @@ const NECK_FRETS = 15;
 /** Compact `s6 s5 s4 s3 s2 s1` fret string, `x` for a string the positions do not use. */
 function fretString(positions: readonly { string: number; fret: number }[]): string {
   const byString = new Map(positions.map((p) => [p.string, p.fret]));
-  return [6, 5, 4, 3, 2, 1]
-    .map((s) => (byString.has(s) ? String(byString.get(s)) : 'x'))
-    .join(' ');
+  return [6, 5, 4, 3, 2, 1].map((s) => (byString.has(s) ? String(byString.get(s)) : 'x')).join(' ');
 }
 
 /** The lowest placement of a given shape for a root. */
@@ -40,9 +38,7 @@ function gripSet(
   positionIndex: number,
   overrides: Record<number, number> = {},
 ): Grip[] {
-  return gripsForProgression(progression, keyPc, positionIndex, overrides).map(
-    (c) => c.grip,
-  );
+  return gripsForProgression(progression, keyPc, positionIndex, overrides).map((c) => c.grip);
 }
 
 const I_V_vi_IV: DiatonicTriad[] = [
@@ -206,7 +202,6 @@ describe('shapesForRoot — placement invariants', () => {
       }
     }
   });
-
 });
 
 describe('practicalRank', () => {
@@ -229,7 +224,6 @@ describe('cagedTargets', () => {
   it('has no open rung for a key with no open chord (F major)', () => {
     expect(cagedTargets(pitchClass('F'))).toEqual([1, 3, 8, 13]);
   });
-
 });
 
 describe('gripsForProgression', () => {

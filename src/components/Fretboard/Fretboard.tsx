@@ -14,12 +14,14 @@ import {
   stringY,
   viewBox,
 } from './geometry';
-import { DEFAULT_TUNING, type FretboardProps, type FretPosition } from './types';
+import type { FretboardProps, FretPosition } from './types';
 
 /** Extra viewBox height above the neck, so zone labels clear dots on the top string. */
 const ZONE_LABEL_HEADROOM = 14;
 /** How far a zone's shading reaches past the outer strings: as far as a dot does. */
 const ZONE_OVERHANG = DOT_REACH;
+/** Open-string letters of standard tuning, low E (string 6) first. */
+const STRING_LETTERS = ['E', 'A', 'D', 'G', 'B', 'E'];
 
 /**
  * The shared SVG fretboard primitive — reused identically for chord-strip mini grips, Learn
@@ -31,16 +33,12 @@ const ZONE_OVERHANG = DOT_REACH;
  *   `[start, end]` shows playable frets `start + 1 .. end` — pass `start` one fret below
  *   the lowest note you need to show (or `0` for the nut / open strings).
  * - String 1 (high E) is drawn at the TOP, string 6 (low E) at the BOTTOM.
- * - `tuning` is ordered low → high (default EADGBE), so `tuning[0]` is the low E
- *   (string 6) and `tuning[5]` is the high E (string 1).
  */
 export function Fretboard({
-  tuning = DEFAULT_TUNING,
   fretWindow,
   positions = [],
   color,
   zones = [],
-  className,
   label,
 }: FretboardProps) {
   const [start, end] = fretWindow;
@@ -91,7 +89,6 @@ export function Fretboard({
       aria-label={label ?? `Fretboard, ${describeFrets(fretWindow)}`}
       viewBox={`0 ${0 - headroom} ${width} ${height + headroom}`}
       width="100%"
-      className={className}
     >
       {zones.map(({ startFret, endFret, label }, i) => {
         const x = fretLineX(startFret - 1, fretWindow);
@@ -187,7 +184,7 @@ export function Fretboard({
           fontSize={15}
           fill="#555"
         >
-          {tuning[6 - string]}
+          {STRING_LETTERS[6 - string]}
         </text>
       ))}
 

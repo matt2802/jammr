@@ -1,3 +1,4 @@
+import { LABELS } from '../../content/pages';
 import { randomJam, useSession } from '../../session';
 import { goToJam } from '../../routing';
 
@@ -24,10 +25,10 @@ export function JamButtons() {
         data-testid="lets-jam"
         onClick={letsJam}
       >
-        Let&apos;s jam
+        {LABELS['lets-jam']}
       </button>
       <button type="button" data-testid="custom-jam" onClick={customJam}>
-        Custom jam
+        {LABELS['custom-jam']}
       </button>
     </>
   );

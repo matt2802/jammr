@@ -3,20 +3,7 @@ import { MAJOR_KEYS, majorScale, relativeMinor } from './keys';
 
 describe('MAJOR_KEYS', () => {
   it('lists 12 major keys in chromatic order from C, one per pitch class', () => {
-    expect(MAJOR_KEYS).toEqual([
-      'C',
-      'Db',
-      'D',
-      'Eb',
-      'E',
-      'F',
-      'F#',
-      'G',
-      'Ab',
-      'A',
-      'Bb',
-      'B',
-    ]);
+    expect(MAJOR_KEYS).toEqual(['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']);
   });
 
   it('keeps one spelling per pitch class, dropping enharmonic equivalents', () => {

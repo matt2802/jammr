@@ -28,6 +28,9 @@ jobs:
       - name: Lint
         if: ${{ !cancelled() }}
         run: npm run lint
+      - name: Formatting
+        if: ${{ !cancelled() }}
+        run: npm run format:check
       - name: Build
         if: ${{ !cancelled() }}
         run: npm run build

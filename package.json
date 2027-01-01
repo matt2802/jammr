@@ -10,9 +10,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
+    "marked": "^18.4.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

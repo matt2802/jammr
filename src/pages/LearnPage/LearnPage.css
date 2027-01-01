@@ -47,18 +47,32 @@
   font-size: 1.05rem;
 }
 
-.learn-page__content > h2 {
+.learn-page__content h2 {
   margin: 1.5rem 0 0.25rem;
   font-size: 1.15rem;
 }
 
-.learn-page__content > p,
-.learn-page__content > ul {
-  max-width: 40rem;
-  margin: 0;
+.learn-page__content h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.05rem;
 }
 
-.learn-page__content > ul {
+.learn-page__content p,
+.learn-page__content ul,
+.learn-page__content ol {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+}
+
+/* The opening paragraph, and one right under a heading. */
+.learn-page__content > :first-child > p:first-child,
+.learn-page__content h2 + p,
+.learn-page__content h3 + p {
+  margin-top: 0;
+}
+
+.learn-page__content ul,
+.learn-page__content ol {
   margin-top: 0.25rem;
   padding-left: 1.25rem;
 }
@@ -94,7 +108,8 @@
   padding: 0.25rem 0.5rem;
 }
 
-.learn-page__table {
+.learn-page__table,
+.learn-page__content table {
   width: 100%;
   margin-top: 1rem;
   border-collapse: collapse;
@@ -108,7 +123,9 @@
 }
 
 .learn-page__table th,
-.learn-page__table td {
+.learn-page__table td,
+.learn-page__content th,
+.learn-page__content td {
   padding: 0.5rem 0.9rem;
   border: 1px solid var(--border);
   text-align: left;
@@ -124,7 +141,8 @@
   text-align: center;
 }
 
-.learn-page__table thead {
+.learn-page__table thead,
+.learn-page__content thead {
   background: var(--surface-sunk);
   font-size: 0.9rem;
 }

@@ -1,8 +1,7 @@
-import { TOPICS } from './topics';
-import type { TopicSlug } from './topics';
+import { TOPICS } from '../content/topics';
 
 /** Links to every Learn topic, marking the one being read. */
-export function TopicLinks({ current }: { current?: TopicSlug }) {
+export function TopicLinks({ current }: { current?: string }) {
   return (
     <nav className="topic-links" aria-label="Learn topics">
       <ul>

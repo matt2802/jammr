@@ -4,7 +4,7 @@
  * both the palette and the strip label chords.
  */
 
-export { CHORD_COLORS, chordColor } from './chordColors';
+export { chordColor } from './chordColors';
 export { chordNumeral, chordName } from './chordLabel';
 export { gripDot } from './gripDot';
 export { keyLabel } from './keyLabel';

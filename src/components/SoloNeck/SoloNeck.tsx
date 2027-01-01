@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { CSSProperties } from 'react';
+import { LABELS } from '../../content/pages';
 import { Fretboard } from '../Fretboard';
 import type { FretPosition } from '../Fretboard';
 import { InfoLink } from '../InfoLink';
@@ -59,8 +60,8 @@ export function SoloNeck() {
   return (
     <section data-testid="pentatonic-board" aria-labelledby={headingId}>
       <div className="section-head">
-        <h2 id={headingId}>Solo</h2>
-        <InfoLink topic="pentatonic-shapes" />
+        <h2 id={headingId}>{LABELS.solo}</h2>
+        <InfoLink topic={LABELS['solo-info']} />
         <div className="solo-neck__toggles" role="group" aria-label="Show scale notes">
           {HIGHLIGHT_ORDER.map((highlight) => (
             <button

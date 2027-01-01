@@ -1,3 +1,4 @@
+import { LABELS } from '../../content/pages';
 import { MAJOR_KEYS } from '../../theory';
 import { useSession } from '../../session';
 import { keyLabel } from '../../display';
@@ -10,7 +11,7 @@ export function KeyPicker() {
   return (
     <div className="key-picker">
       <label className="key-picker__field">
-        <span>Key</span>
+        <span>{LABELS.key}</span>
         <select
           data-testid="key-select"
           value={session.key}

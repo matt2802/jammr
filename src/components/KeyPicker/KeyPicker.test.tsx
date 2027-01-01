@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { KeyPicker } from './KeyPicker';
+import { LABELS } from '../../content/pages';
 import { MAJOR_KEYS } from '../../theory';
 import { renderWithSession } from '../../test/renderWithSession';
 
@@ -19,7 +20,7 @@ describe('<KeyPicker>', () => {
 
   it('is labelled', () => {
     const { getByLabelText, container } = renderWithSession(<KeyPicker />);
-    expect(getByLabelText('Key')).toBe(keySelect(container));
+    expect(getByLabelText(LABELS.key)).toBe(keySelect(container));
   });
 
   it('shows the current key as the selected option', () => {

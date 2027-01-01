@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formatNote,
-  interval,
-  letterAt,
-  parseNote,
-  pitchClass,
-  spellNote,
-  transpose,
-} from './notes';
+import { formatNote, interval, letterAt, parseNote, pitchClass, spellNote } from './notes';
 
 describe('parseNote', () => {
   it('splits a bare letter into an upper-cased letter and a zero accidental', () => {
@@ -77,13 +69,5 @@ describe('interval', () => {
     expect(interval('E', 'C')).toBe(8);
     expect(interval('C', 'C')).toBe(0);
     expect(interval('B', 'C')).toBe(1);
-  });
-});
-
-describe('transpose', () => {
-  it('returns the pitch class a number of semitones from the note', () => {
-    expect(transpose('C', 4)).toBe(4);
-    expect(transpose('A', 3)).toBe(0);
-    expect(transpose('C', -1)).toBe(11);
   });
 });

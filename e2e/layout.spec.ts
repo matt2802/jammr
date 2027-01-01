@@ -135,11 +135,31 @@ test('a wide screen gets a centred page, with the header lined up over it', asyn
   const first = (await cards.first().boundingBox())!;
   const last = (await cards.last().boundingBox())!;
   const header = page.getByRole('banner');
-  const brand = (await header.getByRole('link', { name: 'jammr' }).boundingBox())!;
+  const brand = (await header.getByRole('link', { name: 'jammr', exact: true }).boundingBox())!;
   const info = (await header.locator('.info-link span').boundingBox())!;
   expect(Math.abs(brand.x - first.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(info.x + info.width - (last.x + last.width))).toBeLessThanOrEqual(3);
   expect((await header.boundingBox())!.width).toBe(1600);
+});
+
+test('on a phone, every card button fits its card and can be touched', async ({ page }) => {
+  await openJam(page, FOUR, 390, 844);
+  await page.getByTestId('edit-chords').click();
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const cards = await page.getByTestId('chord-strip-item').all();
+  expect(cards).toHaveLength(4);
+  for (const card of cards) {
+    const frame = (await card.boundingBox())!;
+    const buttons = await card.locator('button').all();
+    expect(buttons).toHaveLength(5);
+    for (const button of buttons) {
+      const box = (await button.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(32);
+      expect(box.x).toBeGreaterThanOrEqual(frame.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    }
+  }
 });
 
 test('chord card controls are big enough to touch', async ({ page }) => {
@@ -159,6 +179,7 @@ test('every control has a name and shows where the keyboard is', async ({ page }
   await page.getByTestId('edit-chords').click();
   const controls = page.locator('a[href], button:enabled, select');
   const count = await controls.count();
+  expect(count).toBeGreaterThan(0);
   // Start from the first control, arriving by keyboard so the focus style applies.
   await controls.first().focus();
   await page.keyboard.press('Tab');
@@ -175,7 +196,14 @@ test('every control has a name and shows where the keyboard is', async ({ page }
 test('a jam can be started by keyboard alone', async ({ page }) => {
   await page.goto('/');
   const letsJam = page.getByTestId('lets-jam');
-  for (let i = 0; i < 5 && !(await letsJam.evaluate((el) => el === document.activeElement)); i++) {
+  await expect(letsJam).toBeVisible();
+  // The home page's own text may put any number of links ahead of the button.
+  const stops = await page.locator('a[href], button').count();
+  for (
+    let i = 0;
+    i < stops && !(await letsJam.evaluate((el) => el === document.activeElement));
+    i++
+  ) {
     await page.keyboard.press('Tab');
   }
   await expect(letsJam).toBeFocused();

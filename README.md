@@ -23,7 +23,7 @@ not reproduce their course materials.
 
 ## Status
 
-All five parts of the cut back to a simpler app are built. jammr has a home page, one-tap
+Everything planned for V1 is built; the wording is being finished. jammr has a home page, one-tap
 **Let's jam** (a random progression and key) and **Custom jam** (start empty), and a jam page with:
 
 - a key picker listing 12 major keys, each paired with its relative minor (`C / Am`)
@@ -34,31 +34,39 @@ All five parts of the cut back to a simpler app are built. jammr has a home page
   plus **Shape 1**, **Shape 4**, **Diagonal 1** and **Diagonal 4** buttons that add the scale notes
 
 A short **Learn** wiki covers the number system, the progressions jammr uses, CAGED shapes,
-pentatonic shapes and the looper method, with examples in the current key. Info links on the jam page open the matching topic, and
-**Back to jam** returns to the jam unchanged.
+pentatonic shapes and the looper method, with examples in the current key. Info links on the jam
+page open the matching topic, and **Back to jam** returns to the jam unchanged.
 
-The jam page is laid out for tablets and laptops: four chords to a line, or two below 980 px wide.
+The jam page is laid out for tablets and laptops: four chords to a line, two below 980 px wide, or
+one below 480 px.
+
+The page copy, Learn entries and progressions are Markdown files in [`content`](content). To change
+them, see the [editing guide](content/README.md).
+
 See the [spec](docs/spec.md) for the full description.
 
 ## Development
 
 ```sh
 npm install
-npm run dev      # local dev server
-npm test         # unit and component tests (Vitest)
-npm run lint     # ESLint
-npm run build    # type-check and build the static bundle
-npm run preview  # serve the built bundle
-npm run e2e      # end-to-end tests (Playwright)
+npm run dev          # local dev server
+npm test             # unit and component tests (Vitest)
+npm run lint         # ESLint
+npm run format       # Prettier, rewriting files
+npm run format:check # Prettier, checking only
+npm run build        # type-check and build the static bundle
+npm run preview      # serve the built bundle
+npm run e2e          # end-to-end tests (Playwright)
 ```
 
 Before the first end-to-end run, install the browser with
-`npx playwright install chromium`. The tests use the dev server on port 5173, starting one
-if none is running.
+`npx playwright install chromium`. The tests build the app and serve it on port 4199, which
+must be free.
 
 ## Deployment
 
-Merging to `main` publishes the live site, once the tests, lint, build and end-to-end tests pass.
+Merging to `main` publishes the live site, once the tests, lint, formatting, build and end-to-end
+tests pass.
 
 Each pull request gets its own staging copy at
 `https://matt2802.github.io/jammr/pr-preview/pr-<number>/`, linked in a comment on the pull
@@ -74,7 +82,8 @@ The branch is generated, so don't edit anything else in it by hand.
 
 ## Tech
 
-- React, TypeScript and Vite, built as a static site. React is the only runtime dependency.
+- React, TypeScript and Vite, built as a static site. The only runtime dependencies are
+  React and `marked`, which renders the Markdown in [`content`](content).
 - Music theory is a small hand-written module in [`src/theory`](src/theory) (no theory library).
 - State lives in React context and `useReducer`. Nothing is stored: reloading starts afresh.
 - Tests: Vitest and React Testing Library, plus Playwright end to end.

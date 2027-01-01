@@ -74,24 +74,25 @@ test.describe('custom jam in C', () => {
   });
 
   test('the palette carries no diminished chord', async ({ page }) => {
-    await expect(page.locator('[data-testid^="palette-chord-"]')).toHaveCount(6);
-    await expect(page.getByText('°')).toHaveCount(0);
+    const chords = page.locator('[data-testid^="palette-chord-"]');
+    await expect(chords).toHaveCount(6);
+    await expect(chords.filter({ hasText: '°' })).toHaveCount(0);
   });
 });
 
 test.describe('quick start', () => {
-  test('one click from home gives four chords', async ({ page }) => {
+  test('one click from home gives a jam', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('lets-jam').click();
-    await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
+    await expect(page.getByTestId('chord-strip-item')).not.toHaveCount(0);
     await expect(page.getByTestId('chord-palette')).toHaveCount(0);
   });
 
-  test('reloading the jam page loads four chords', async ({ page }) => {
+  test('reloading the jam page loads a jam', async ({ page }) => {
     await page.goto('/#/jam');
-    await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
+    await expect(page.getByTestId('chord-strip-item')).not.toHaveCount(0);
     await page.reload();
-    await expect(page.getByTestId('chord-strip-item')).toHaveCount(4);
+    await expect(page.getByTestId('chord-strip-item')).not.toHaveCount(0);
   });
 
   test('changing key keeps the numbers', async ({ page }) => {

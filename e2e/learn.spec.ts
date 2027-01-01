@@ -18,12 +18,6 @@ async function jamState(page: Page) {
   };
 }
 
-const LINKS = [
-  { name: 'Learn about The number system', slug: 'number-system', title: 'The number system' },
-  { name: 'Learn about CAGED shapes', slug: 'caged-shapes', title: 'CAGED shapes' },
-  { name: 'Learn about Pentatonic shapes', slug: 'pentatonic-shapes', title: 'Pentatonic shapes' },
-];
-
 test('info links open their topics and the jam comes back unchanged', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('custom-jam').click();
@@ -40,44 +34,53 @@ test('info links open their topics and the jam comes back unchanged', async ({ p
     highlights: ['highlight-shape1'],
   });
 
-  for (const { name, slug, title } of LINKS) {
-    const h1 = page.getByRole('heading', { level: 1 });
-    await page.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(new RegExp(`#/learn/${slug}$`));
-    await expect(h1).toHaveText(title);
-    await expect(page.getByTestId('learn-page')).toContainText('A / F#m');
+  const h1 = page.getByRole('heading', { level: 1 });
+  const links = page.getByRole('link', { name: /^Learn about/ });
+  const count = await links.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const href = (await links.nth(i).getAttribute('href'))!;
+    const menuLink = page.locator(`.topic-links a[href="${href}"]`);
+
+    await links.nth(i).click();
+    await expect(h1).toHaveText((await menuLink.textContent())!);
+    expect(new URL(page.url()).hash).toBe(href);
     await page.getByTestId('back-to-jam').click();
-    await expect(h1).toHaveText('Jam in A / F#m');
+    await expect(page.getByTestId('jam-page')).toBeVisible();
     expect(await jamState(page)).toEqual(before);
 
-    await page.getByRole('link', { name }).click();
-    await expect(h1).toHaveText(title);
+    await links.nth(i).click();
+    await expect(h1).toHaveText((await menuLink.textContent())!);
     await page.goBack();
-    await expect(h1).toHaveText('Jam in A / F#m');
+    await expect(page.getByTestId('jam-page')).toBeVisible();
     expect(await jamState(page)).toEqual(before);
   }
 });
 
 test('changing page starts at the top with the heading focused', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 400 });
-  await page.goto('/#/learn/caged-shapes');
+  // Short enough that even a brief entry scrolls.
+  await page.setViewportSize({ width: 1024, height: 200 });
+  await page.goto('/#/learn');
   const h1 = page.getByRole('heading', { level: 1 });
-  await expect(h1).toHaveText('CAGED shapes');
+  await expect(h1).toBeVisible();
+  const title = (await h1.textContent())!;
   await expect(h1).not.toBeFocused();
 
   const scrollToEnd = () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const scrollTop = () => page.evaluate(() => window.scrollY);
   await scrollToEnd();
   expect(await scrollTop()).toBeGreaterThan(0);
-  await page.evaluate(() => (window.location.hash = '#/learn/pentatonic-shapes'));
-  await expect(h1).toHaveText('Pentatonic shapes');
+  // Set in the page, because Playwright would scroll a link into view to click it.
+  await page.evaluate(() => (window.location.hash = '#/'));
+  await expect(page.getByTestId('home-page')).toBeVisible();
   await expect(h1).toBeFocused();
   await expect(h1).toHaveCSS('outline-style', 'none');
   expect(await scrollTop()).toBe(0);
 
   await scrollToEnd();
+  expect(await scrollTop()).toBeGreaterThan(0);
   await page.goBack();
-  await expect(h1).toHaveText('CAGED shapes');
+  await expect(h1).toHaveText(title);
   await expect(h1).toBeFocused();
   await expect.poll(scrollTop).toBe(0);
 });
