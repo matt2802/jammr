@@ -9,15 +9,14 @@ import {
   gripChoices,
   pitchClass,
   stepPosition as stepCagedPosition,
-  tonicFor,
+  triadsForNumbers,
 } from '../theory';
 import type { Session, SessionAction } from './types';
 
 export const initialSession: Session = {
   key: 'C',
-  quality: 'major',
   progression: [],
-  cagedPositionIndex: defaultPosition(pitchClass('C'), 'major'),
+  cagedPositionIndex: defaultPosition(pitchClass('C')),
   perChordShapeOverrides: {},
 };
 
@@ -51,40 +50,30 @@ function overridesAfterSwap(
   return next;
 }
 
-/** A fresh, empty progression for a new key, starting at that key's default position. */
-function restart(session: Session, patch: Partial<Session>): Session {
-  const key = patch.key ?? session.key;
-  const quality = patch.quality ?? session.quality;
+/** Put `progression` in `key`: no nudges, back at that key's default position. */
+function restart(session: Session, key: string, progression: Session['progression']): Session {
   return {
     ...session,
-    ...patch,
-    progression: [],
+    key,
+    progression,
     perChordShapeOverrides: {},
-    cagedPositionIndex: defaultPosition(pitchClass(key), quality),
+    cagedPositionIndex: defaultPosition(pitchClass(key)),
   };
 }
 
 export function sessionReducer(state: Session, action: SessionAction): Session {
   switch (action.type) {
-    case 'setKey':
-      return restart(state, { key: action.key });
-
-    case 'setQuality': {
-      if (action.quality === state.quality) return state;
-      // Quality changes the diatonic set, so the progression restarts — but the tonic is
-      // held: switching major ⇄ minor is a parallel-key flip, not a jump to the relative.
-      // Re-spell it so the held pitch class stays a selectable key.
-      return restart(state, {
-        quality: action.quality,
-        key: tonicFor(pitchClass(state.key), action.quality),
-      });
+    case 'setKey': {
+      // The numbers stay; the chords move to the new key.
+      const numbers = state.progression.map((chord) => chord.number);
+      return restart(state, action.key, triadsForNumbers(action.key, numbers));
     }
 
     case 'appendChord':
       return { ...state, progression: [...state.progression, action.chord] };
 
     case 'clearProgression':
-      return restart(state, {});
+      return restart(state, state.key, []);
 
     case 'removeChord': {
       if (!state.progression[action.slot]) return state;
@@ -124,7 +113,6 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
           state.cagedPositionIndex,
           action.delta,
           pitchClass(state.key),
-          state.quality,
         ),
       };
 
@@ -136,7 +124,6 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       const { candidates, autoIndex, index } = gripChoices(
         chord,
         pitchClass(state.key),
-        state.quality,
         state.cagedPositionIndex,
         state.perChordShapeOverrides[action.slot] ?? 0,
       );

@@ -8,9 +8,9 @@ import './PentatonicBoard.css';
 /** Neutral scale-dot colour, deliberately none of the chord colours. */
 const SCALE_COLOR = '#64748b';
 
-/** Emphasised tone: a plain dot, root style for the tonic. No degree labels on the board. */
-function toDot({ string, fret, isRoot }: BoardTone): FretPosition {
-  return { string, fret, variant: isRoot ? 'root' : 'dot' };
+/** Emphasised tone: a plain dot, root style for the major root. No degree labels. */
+function toDot({ string, fret, root }: BoardTone): FretPosition {
+  return { string, fret, variant: root === 'major' ? 'root' : 'dot' };
 }
 
 /** Faint-layer tone: a plain unlabelled dot, just texture behind the emphasis. */
@@ -29,10 +29,10 @@ function dedupe(tones: BoardTone[]): BoardTone[] {
  */
 export function PentatonicBoard() {
   const { session } = useSession();
-  const { key, quality } = session;
+  const { key } = session;
 
-  const board = pentatonicBoard(key, quality);
-  const emphasised = dedupe([...landmarkBox(key, quality, 1), ...landmarkBox(key, quality, 4)]);
+  const board = pentatonicBoard(key);
+  const emphasised = dedupe([...landmarkBox(key, 1), ...landmarkBox(key, 4)]);
 
   return (
     <section className="pentatonic-board" data-testid="pentatonic-board" aria-label="Pentatonic board">

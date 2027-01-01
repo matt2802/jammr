@@ -4,7 +4,7 @@ import { landmarkBox, pentatonicBoard } from '../../theory';
 import { chordColor } from '../../display';
 import { renderWithSession } from '../../test/renderWithSession';
 
-const AM = { key: 'A', quality: 'minor' } as const;
+const C_AM = { key: 'C' } as const;
 
 /** Count of distinct string/fret cells across the given tone sets. */
 function cells(...sets: { string: number; fret: number }[][]): number {
@@ -31,32 +31,38 @@ describe('<PentatonicBoard>', () => {
   });
 
   it('renders one full-neck fretboard', () => {
-    const { container } = renderWithSession(<PentatonicBoard />, AM);
+    const { container } = renderWithSession(<PentatonicBoard />, C_AM);
     const board = container.querySelector('[data-testid="fretboard"]');
     expect(board?.getAttribute('aria-label')).toBe('Fretboard, frets 0 to 15');
   });
 
   it('always draws the whole scale as a faint wash', () => {
-    const { container } = renderWithSession(<PentatonicBoard />, AM);
-    expect(faintDots(container)).toBe(pentatonicBoard('A', 'minor').length);
+    const { container } = renderWithSession(<PentatonicBoard />, C_AM);
+    expect(faintDots(container)).toBe(pentatonicBoard('C').length);
   });
 
   it('lifts boxes 1 and 4 out as full dots on top of the wash', () => {
-    const { container } = renderWithSession(<PentatonicBoard />, AM);
-    expect(fullDots(container)).toBe(
-      cells(landmarkBox('A', 'minor', 1), landmarkBox('A', 'minor', 4)),
+    const { container } = renderWithSession(<PentatonicBoard />, C_AM);
+    expect(fullDots(container)).toBe(cells(landmarkBox('C', 1), landmarkBox('C', 4)));
+  });
+
+  it('gives the root style to the major roots only', () => {
+    const { container } = renderWithSession(<PentatonicBoard />, C_AM);
+    const roots = [...landmarkBox('C', 1), ...landmarkBox('C', 4)].filter(
+      (t) => t.root === 'major',
     );
+    expect(container.querySelectorAll('[data-testid="position-root"]')).toHaveLength(cells(roots));
   });
 
   it('shows no scale-degree labels on lifted dots', () => {
-    const { container } = renderWithSession(<PentatonicBoard />, AM);
+    const { container } = renderWithSession(<PentatonicBoard />, C_AM);
     expect(fullDots(container)).toBeGreaterThan(0);
     // Dot labels are the only white text the Fretboard draws; string labels use #555.
     expect(container.querySelectorAll('text[fill="white"]').length).toBe(0);
   });
 
   it('draws the resting scale in a neutral colour, not chord 1s', () => {
-    const { container } = renderWithSession(<PentatonicBoard />, AM);
+    const { container } = renderWithSession(<PentatonicBoard />, C_AM);
     const dot = container.querySelector(DOT);
     expect(dot?.getAttribute('fill')).not.toBe(chordColor(0));
   });

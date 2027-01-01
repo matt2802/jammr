@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultPosition, pitchClass, triadsForNumbers } from '../theory';
 import { initialSession, sessionReducer } from './reducer';
 import type { Chord, Session } from './types';
 
@@ -56,81 +57,46 @@ describe('sessionReducer — progression', () => {
   });
 });
 
-describe('sessionReducer — key and quality', () => {
-  it('sets the key and restarts the progression', () => {
+describe('sessionReducer — key', () => {
+  it('sets the key and moves to its default position', () => {
     const next = sessionReducer(
       session({ progression: [C, G], perChordShapeOverrides: { 0: 1 }, cagedPositionIndex: 3 }),
       { type: 'setKey', key: 'D' },
     );
     expect(next.key).toBe('D');
-    expect(next.progression).toEqual([]);
     expect(next.perChordShapeOverrides).toEqual({});
     expect(next.cagedPositionIndex).toBe(1); // D major's first barre position, skipping open D
   });
 
-  it('keeps the key when quality becomes minor', () => {
-    const next = sessionReducer(session({ key: 'C', quality: 'major' }), {
-      type: 'setQuality',
-      quality: 'minor',
-    });
-    expect(next.quality).toBe('minor');
-    expect(next.key).toBe('C');
-  });
-
-  it('keeps the key when quality becomes major', () => {
-    const next = sessionReducer(session({ key: 'A', quality: 'minor' }), {
-      type: 'setQuality',
-      quality: 'major',
-    });
-    expect(next.quality).toBe('major');
-    expect(next.key).toBe('A');
-  });
-
-  it('restarts the progression and resets the position when quality changes', () => {
+  it('keeps the numbers and transposes every slot, repeats included', () => {
     const next = sessionReducer(
-      session({ key: 'C', quality: 'major', progression: [C, G], perChordShapeOverrides: { 0: 1 } }),
-      { type: 'setQuality', quality: 'minor' },
+      session({
+        progression: triadsForNumbers('C', [1, 4, 5, 4]),
+        perChordShapeOverrides: { 0: 1 },
+        cagedPositionIndex: 3,
+      }),
+      { type: 'setKey', key: 'D' },
     );
-    expect(next.progression).toEqual([]);
+    expect(next.progression).toEqual(triadsForNumbers('D', [1, 4, 5, 4]));
     expect(next.perChordShapeOverrides).toEqual({});
-  });
-
-  it('ignores setting the quality it already has', () => {
-    const state = session({ key: 'C', quality: 'major' });
-    expect(sessionReducer(state, { type: 'setQuality', quality: 'major' })).toBe(state);
-  });
-
-  it('re-spells the held tonic to the target quality list on a parallel-key flip', () => {
-    const toMinor = sessionReducer(session({ key: 'Eb', quality: 'major' }), {
-      type: 'setQuality',
-      quality: 'minor',
-    });
-    expect(toMinor.key).toBe('D#'); // MINOR_KEYS spells this pitch class D#
-
-    const toMajor = sessionReducer(session({ key: 'G#', quality: 'minor' }), {
-      type: 'setQuality',
-      quality: 'major',
-    });
-    expect(toMajor.key).toBe('Ab'); // MAJOR_KEYS spells this pitch class Ab
+    expect(next.cagedPositionIndex).toBe(defaultPosition(pitchClass('D')));
   });
 });
 
 describe('sessionReducer — clearing the progression', () => {
-  it('empties the progression but holds the current key and quality', () => {
+  it('empties the progression but holds the current key', () => {
     const next = sessionReducer(
-      session({ key: 'D', quality: 'minor', progression: [C, G, Am] }),
+      session({ key: 'D', progression: [C, G, Am] }),
       { type: 'clearProgression' },
     );
     expect(next.progression).toEqual([]);
     expect(next.key).toBe('D');
-    expect(next.quality).toBe('minor');
   });
 
   it('resets per-chord overrides and the CAGED position', () => {
     const next = sessionReducer(
       session({
         key: 'D',
-        quality: 'major',
         progression: [C, G],
         perChordShapeOverrides: { 0: 2 },
         cagedPositionIndex: 3,
@@ -144,11 +110,11 @@ describe('sessionReducer — clearing the progression', () => {
 
 describe('sessionReducer — shape controls', () => {
   it('steps the global position, clamped to the key CAGED ladder', () => {
-    const base = session({ key: 'C', quality: 'major', cagedPositionIndex: 0 });
+    const base = session({ key: 'C', cagedPositionIndex: 0 });
     expect(sessionReducer(base, { type: 'stepPosition', delta: -1 }).cagedPositionIndex).toBe(0);
     expect(sessionReducer(base, { type: 'stepPosition', delta: 1 }).cagedPositionIndex).toBe(1);
     // C major has four positions (indices 0..3).
-    const top = session({ key: 'C', quality: 'major', cagedPositionIndex: 3 });
+    const top = session({ key: 'C', cagedPositionIndex: 3 });
     expect(sessionReducer(top, { type: 'stepPosition', delta: 1 }).cagedPositionIndex).toBe(3);
   });
 

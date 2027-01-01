@@ -1,14 +1,13 @@
 /** The single `Session` object that drives the Jam Sheet (spec §4.3). */
 
-import type { DiatonicTriad, KeyQuality } from '../theory';
+import type { DiatonicTriad } from '../theory';
 
 /** One chord in a progression: a spelled root, a triad quality, and a scale-degree number. */
 export type Chord = DiatonicTriad;
 
 export interface Session {
-  /** Tonic, spelled for the key. */
+  /** Major tonic, spelled for the key; the relative minor comes with it. */
   key: string;
-  quality: KeyQuality;
   /** Ordered chord list — no bars, tempo, or rhythm. */
   progression: Chord[];
   /** Global neck position for the chord strip — an index into the key's CAGED ladder. */
@@ -19,7 +18,6 @@ export interface Session {
 
 export type SessionAction =
   | { type: 'setKey'; key: string }
-  | { type: 'setQuality'; quality: KeyQuality }
   | { type: 'appendChord'; chord: Chord }
   | { type: 'clearProgression' }
   | { type: 'removeChord'; slot: number }

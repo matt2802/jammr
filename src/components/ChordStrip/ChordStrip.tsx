@@ -18,7 +18,7 @@ function toDot({ string, fret, degree }: GripTone): FretPosition {
  */
 export function ChordStrip() {
   const { session, dispatch } = useSession();
-  const { progression, key, quality, cagedPositionIndex, perChordShapeOverrides } = session;
+  const { progression, key, cagedPositionIndex, perChordShapeOverrides } = session;
 
   if (progression.length === 0) {
     return (
@@ -33,11 +33,10 @@ export function ChordStrip() {
   const choices = gripsForProgression(
     progression,
     keyPc,
-    quality,
     cagedPositionIndex,
     perChordShapeOverrides,
   );
-  const ladderTop = positionCount(keyPc, quality) - 1;
+  const ladderTop = positionCount(keyPc) - 1;
   // Lay the strip out: mandatory tones always shown, one shared window where possible.
   const drawn = solveStrip(choices.map((c) => c.grip));
 

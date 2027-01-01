@@ -4,15 +4,14 @@
  * box across the neck.
  *
  * The landmark system numbers its five box positions from the *minor* pentatonic root, so
- * a major key is anchored on its relative minor: C major and A minor share every box on
- * the neck and differ only in which dots are roots.
+ * a key is anchored on its relative minor: C / Am has one set of boxes on the neck, with
+ * both the C and the A dots marked as roots.
  */
 
 import { mod, pitchClass } from './notes';
 import { relativeMinor } from './keys';
 import { pentatonicNotes } from './pentatonic';
 import { NECK_FRETS, OPEN_STRING_PC } from './tuning';
-import type { KeyQuality } from './types';
 
 /** Highest fret the board draws. Re-exported under the board's own name for its callers. */
 export const BOARD_FRETS = NECK_FRETS;
@@ -30,10 +29,10 @@ export interface BoardTone {
   /** 0 = open … `BOARD_FRETS`. */
   fret: number;
   pitchClass: number;
-  /** Scale-degree label, index-aligned with the key's pentatonic (`'1'`, `'b3'`, …). */
+  /** Scale-degree label, index-aligned with the key's pentatonic (`'1'`, `'2'`, …). */
   degree: string;
-  /** The tonic — `degree === '1'`. */
-  isRoot: boolean;
+  /** Which root this is: the major tonic (degree 1), its relative minor (6), or neither. */
+  root: 'major' | 'minor' | null;
 }
 
 /** Identity of a string/fret cell, for deduping and set membership. */
@@ -41,9 +40,14 @@ export function cellKey({ string, fret }: { string: number; fret: number }): str
   return `${string}:${fret}`;
 }
 
-/** Every pentatonic tone of `key` / `quality` on all six strings, frets 0–`BOARD_FRETS`. */
-export function pentatonicBoard(key: string, quality: KeyQuality): BoardTone[] {
-  const { degrees, pitchClasses } = pentatonicNotes(key, quality);
+function rootOf(degree: string): BoardTone['root'] {
+  if (degree === '1') return 'major';
+  return degree === '6' ? 'minor' : null;
+}
+
+/** Every pentatonic tone of `key` on all six strings, frets 0–`BOARD_FRETS`. */
+export function pentatonicBoard(key: string): BoardTone[] {
+  const { degrees, pitchClasses } = pentatonicNotes(key);
   const tones: BoardTone[] = [];
   for (let string = 1; string <= 6; string++) {
     for (let fret = 0; fret <= BOARD_FRETS; fret++) {
@@ -51,20 +55,15 @@ export function pentatonicBoard(key: string, quality: KeyQuality): BoardTone[] {
       const degreeIndex = pitchClasses.indexOf(pc);
       if (degreeIndex === -1) continue;
       const degree = degrees[degreeIndex];
-      tones.push({ string, fret, pitchClass: pc, degree, isRoot: degree === '1' });
+      tones.push({ string, fret, pitchClass: pc, degree, root: rootOf(degree) });
     }
   }
   return tones;
 }
 
-/** Pitch class of the minor-pentatonic root — the tonic itself, or its relative minor's. */
-function minorRootPc(key: string, quality: KeyQuality): number {
-  return quality === 'minor' ? pitchClass(key) : pitchClass(relativeMinor(key));
-}
-
 /** Fret of the minor-pentatonic root on the low E string, before any octave fitting. */
-function minorRootFret(key: string, quality: KeyQuality): number {
-  return mod(minorRootPc(key, quality) - OPEN_STRING_PC[5], 12);
+function minorRootFret(key: string): number {
+  return mod(pitchClass(relativeMinor(key)) - OPEN_STRING_PC[5], 12);
 }
 
 /** Of `start` and its two neighbouring octaves, the one `score` rates highest. */
@@ -87,16 +86,16 @@ function windowOverlap(start: number): number {
 }
 
 /** The fret window a landmark shape spans, placed on the neck. */
-export function boxWindow(key: string, quality: KeyQuality, shape: 1 | 4): [number, number] {
-  const natural = minorRootFret(key, quality) + (shape === 1 ? 0 : SHAPE_4_OFFSET);
+export function boxWindow(key: string, shape: 1 | 4): [number, number] {
+  const natural = minorRootFret(key) + (shape === 1 ? 0 : SHAPE_4_OFFSET);
   const start = bestOctave(natural, windowOverlap);
   return [start, start + BOX_SPAN];
 }
 
 /** The scale tones inside a landmark shape's fret window. */
-export function landmarkBox(key: string, quality: KeyQuality, shape: 1 | 4): BoardTone[] {
-  const [lo, hi] = boxWindow(key, quality, shape);
-  return pentatonicBoard(key, quality).filter((t) => t.fret >= lo && t.fret <= hi);
+export function landmarkBox(key: string, shape: 1 | 4): BoardTone[] {
+  const [lo, hi] = boxWindow(key, shape);
+  return pentatonicBoard(key).filter((t) => t.fret >= lo && t.fret <= hi);
 }
 
 /**
@@ -155,10 +154,9 @@ function diagonalFitScore(shape: 1 | 4, anchor: number): number {
  */
 export function diagonalExtension(
   key: string,
-  quality: KeyQuality,
   shape: 1 | 4,
 ): BoardTone[] {
-  const anchor = bestOctave(minorRootFret(key, quality), (n) => diagonalFitScore(shape, n));
+  const anchor = bestOctave(minorRootFret(key), (n) => diagonalFitScore(shape, n));
   const wanted = new Set(diagonalCells(shape, anchor).map(cellKey));
-  return pentatonicBoard(key, quality).filter((t) => wanted.has(cellKey(t)));
+  return pentatonicBoard(key).filter((t) => wanted.has(cellKey(t)));
 }

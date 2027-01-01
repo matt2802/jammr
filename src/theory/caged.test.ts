@@ -11,7 +11,7 @@ import {
 } from './caged';
 import type { CagedShape, Grip } from './caged';
 import { pitchClass } from './notes';
-import type { DiatonicTriad, KeyQuality } from './types';
+import type { DiatonicTriad } from './types';
 
 /** Open-string pitch classes of standard tuning, indexed by string number (1 = high E). */
 const OPEN_PC = ['E', 'B', 'G', 'D', 'A', 'E'].map(pitchClass);
@@ -37,11 +37,10 @@ function lowestShape(rootPc: number, quality: 'major' | 'minor', shape: string):
 function gripSet(
   progression: readonly DiatonicTriad[],
   keyPc: number,
-  quality: KeyQuality,
   positionIndex: number,
   overrides: Record<number, number> = {},
 ): Grip[] {
-  return gripsForProgression(progression, keyPc, quality, positionIndex, overrides).map(
+  return gripsForProgression(progression, keyPc, positionIndex, overrides).map(
     (c) => c.grip,
   );
 }
@@ -124,7 +123,7 @@ describe('solveStrip — trailing tones', () => {
       { root: 'F', quality: 'major', number: 4 },
       { root: 'G', quality: 'major', number: 5 },
     ];
-    const grips = gripSet(prog, pitchClass('C'), 'major', 3);
+    const grips = gripSet(prog, pitchClass('C'), 3);
     const drawn = solveStrip(grips);
     const windows = drawn.map((d) => d.window[0]);
     expect(new Set(windows).size).toBe(1); // one shared window
@@ -144,7 +143,7 @@ describe('solveStrip — trailing tones', () => {
       { root: 'D', quality: 'major', number: 4 },
       { root: 'E', quality: 'major', number: 5 },
     ];
-    const grips = gripSet(prog, pitchClass('A'), 'major', 3);
+    const grips = gripSet(prog, pitchClass('A'), 3);
     const drawn = solveStrip(grips);
     const dShape = grips.findIndex((g) => g.shape === 'D');
     expect(drawn[dShape].positions).toHaveLength(grips[dShape].positions.length); // nothing dropped
@@ -153,7 +152,7 @@ describe('solveStrip — trailing tones', () => {
 
   it('always shows every mandatory tone, wherever a grip lands', () => {
     for (const idx of [0, 1, 2, 3]) {
-      const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', idx);
+      const grips = gripSet(I_V_vi_IV, pitchClass('C'), idx);
       solveStrip(grips).forEach((d, i) => {
         for (const core of grips[i].core) {
           expect(d.positions).toContainEqual(core);
@@ -220,25 +219,22 @@ describe('practicalRank', () => {
 
 describe('cagedTargets', () => {
   it('lists the A major positions as A, E, D, A-octave (frets 0, 5, 7, 12)', () => {
-    expect(cagedTargets(pitchClass('A'), 'major')).toEqual([0, 5, 7, 12]);
+    expect(cagedTargets(pitchClass('A'))).toEqual([0, 5, 7, 12]);
   });
 
   it('lists C major positions — open C, then the barre positions up the neck', () => {
-    expect(cagedTargets(pitchClass('C'), 'major')).toEqual([0, 3, 8, 10]);
+    expect(cagedTargets(pitchClass('C'))).toEqual([0, 3, 8, 10]);
   });
 
   it('has no open rung for a key with no open chord (F major)', () => {
-    expect(cagedTargets(pitchClass('F'), 'major')).toEqual([1, 3, 8, 13]);
+    expect(cagedTargets(pitchClass('F'))).toEqual([1, 3, 8, 13]);
   });
 
-  it('lists A minor positions from the same E/A/D pool', () => {
-    expect(cagedTargets(pitchClass('A'), 'minor')).toEqual([0, 5, 7, 12]);
-  });
 });
 
 describe('gripsForProgression', () => {
   it('picks one grip per chord, clustered near the neck position', () => {
-    const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', 0);
+    const grips = gripSet(I_V_vi_IV, pitchClass('C'), 0);
     expect(grips).toHaveLength(4);
     const baseFrets = grips.map((g) => g.baseFret);
     expect(Math.max(...baseFrets) - Math.min(...baseFrets)).toBeLessThanOrEqual(2);
@@ -246,7 +242,7 @@ describe('gripsForProgression', () => {
 
   it('moves the whole set up the neck as the position index rises', () => {
     const means = [0, 1, 2, 3].map((idx) => {
-      const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', idx);
+      const grips = gripSet(I_V_vi_IV, pitchClass('C'), idx);
       return grips.reduce((sum, g) => sum + g.baseFret, 0) / grips.length;
     });
     for (let i = 1; i < means.length; i++) {
@@ -255,8 +251,8 @@ describe('gripsForProgression', () => {
   });
 
   it('applies a per-chord override to that chord alone', () => {
-    const base = gripSet(I_V_vi_IV, pitchClass('C'), 'major', 2);
-    const nudged = gripSet(I_V_vi_IV, pitchClass('C'), 'major', 2, { 1: -1 });
+    const base = gripSet(I_V_vi_IV, pitchClass('C'), 2);
+    const nudged = gripSet(I_V_vi_IV, pitchClass('C'), 2, { 1: -1 });
     expect(nudged[0]).toEqual(base[0]);
     expect(nudged[2]).toEqual(base[2]);
     expect(nudged[3]).toEqual(base[3]);
@@ -264,7 +260,7 @@ describe('gripsForProgression', () => {
   });
 
   it('clamps an out-of-range override to the highest placement', () => {
-    const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', 0, { 0: 99 });
+    const grips = gripSet(I_V_vi_IV, pitchClass('C'), 0, { 0: 99 });
     const allForC = shapesForRoot(pitchClass('C'), 'major');
     expect(grips[0].baseFret).toBe(allForC[allForC.length - 1].baseFret);
   });
@@ -273,7 +269,7 @@ describe('gripsForProgression', () => {
 describe('solveStrip', () => {
   it('gives every grip a fixed 5-fret window with its shown tones inside it', () => {
     for (const idx of [0, 1, 2, 3]) {
-      const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', idx);
+      const grips = gripSet(I_V_vi_IV, pitchClass('C'), idx);
       for (const drawn of solveStrip(grips)) {
         const [start, end] = drawn.window;
         expect(end - start).toBe(5);
@@ -294,14 +290,14 @@ describe('solveStrip', () => {
       { root: 'A', quality: 'major', number: 1 },
       { root: 'D', quality: 'major', number: 4 },
     ];
-    const grips = gripSet(aMajor, pitchClass('A'), 'major', 0);
+    const grips = gripSet(aMajor, pitchClass('A'), 0);
     expect(grips.some((g) => g.positions.some((p) => p.fret === 0))).toBe(true);
     for (const drawn of solveStrip(grips)) expect(drawn.window[0]).toBe(0);
   });
 
   it('shares one window whenever every mandatory triad fits within five frets', () => {
     for (const idx of [0, 1, 2, 3]) {
-      const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', idx);
+      const grips = gripSet(I_V_vi_IV, pitchClass('C'), idx);
       const starts = new Set(solveStrip(grips).map((d) => d.window[0]));
       expect(starts.size).toBe(1);
     }
@@ -309,7 +305,7 @@ describe('solveStrip', () => {
 
   it('isolates the most outlying grip when the mandatory tones spread too far', () => {
     // Force one chord low and one high with per-chord overrides.
-    const grips = gripSet(I_V_vi_IV, pitchClass('C'), 'major', 1, { 0: -1, 2: 1 });
+    const grips = gripSet(I_V_vi_IV, pitchClass('C'), 1, { 0: -1, 2: 1 });
     const drawn = solveStrip(grips);
     const starts = drawn.map((d) => d.window[0]);
     expect(new Set(starts).size).toBeGreaterThan(1); // not everything shares a window
@@ -329,20 +325,20 @@ describe('solveStrip', () => {
 describe('stepPosition', () => {
   it('clamps at the ends of the CAGED ladder and steps in between', () => {
     const cPc = pitchClass('C'); // C major ladder is [0, 3, 8, 10] — four positions
-    expect(stepPosition(0, -1, cPc, 'major')).toBe(0);
-    expect(stepPosition(0, 1, cPc, 'major')).toBe(1);
-    expect(stepPosition(3, 1, cPc, 'major')).toBe(3);
-    expect(stepPosition(3, -1, cPc, 'major')).toBe(2);
+    expect(stepPosition(0, -1, cPc)).toBe(0);
+    expect(stepPosition(0, 1, cPc)).toBe(1);
+    expect(stepPosition(3, 1, cPc)).toBe(3);
+    expect(stepPosition(3, -1, cPc)).toBe(2);
   });
 });
 
 describe('defaultPosition', () => {
   it('starts at the first barre position when the key has an open chord', () => {
-    expect(defaultPosition(pitchClass('C'), 'major')).toBe(1); // skip open C
-    expect(defaultPosition(pitchClass('A'), 'major')).toBe(1); // skip open A
+    expect(defaultPosition(pitchClass('C'))).toBe(1); // skip open C
+    expect(defaultPosition(pitchClass('A'))).toBe(1); // skip open A
   });
 
   it('starts at the lowest position when the key has no open chord', () => {
-    expect(defaultPosition(pitchClass('F'), 'major')).toBe(0);
+    expect(defaultPosition(pitchClass('F'))).toBe(0);
   });
 });

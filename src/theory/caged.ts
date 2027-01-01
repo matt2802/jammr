@@ -19,7 +19,7 @@
 
 import { mod, pitchClass } from './notes';
 import { NECK_FRETS, OPEN_STRING_PC } from './tuning';
-import type { DiatonicTriad, KeyQuality, TriadQuality } from './types';
+import type { DiatonicTriad, TriadQuality } from './types';
 
 export type CagedShape = 'E' | 'A' | 'G' | 'C' | 'D';
 export type CagedDegree = '1' | '3' | '5' | 'b3';
@@ -222,17 +222,17 @@ export function shapesForRoot(rootPc: number, quality: TriadQuality): Grip[] {
 
 /**
  * The "solved" neck positions for a key — the `baseFret` of every shape placement for the
- * tonic across the neck, ascending and deduped. `positionIndex` indexes this ladder; the
+ * major tonic across the neck, ascending and deduped. `positionIndex` indexes this ladder; the
  * global control only ever lands the strip on one of these, so every chord gets a clean
  * practical grip near its neighbours.
  */
-export function cagedTargets(keyPc: number, quality: KeyQuality): number[] {
-  return [...new Set(shapesForRoot(keyPc, quality).map((g) => g.baseFret))];
+export function cagedTargets(keyPc: number): number[] {
+  return [...new Set(shapesForRoot(keyPc, 'major').map((g) => g.baseFret))];
 }
 
 /** How many rungs the key's CAGED ladder has — the range `positionIndex` moves over. */
-export function positionCount(keyPc: number, quality: KeyQuality): number {
-  return cagedTargets(keyPc, quality).length;
+export function positionCount(keyPc: number): number {
+  return cagedTargets(keyPc).length;
 }
 
 /**
@@ -252,11 +252,10 @@ export interface GripChoice {
 export function gripChoices(
   chord: DiatonicTriad,
   keyPc: number,
-  quality: KeyQuality,
   positionIndex: number,
   override = 0,
 ): GripChoice {
-  const targets = cagedTargets(keyPc, quality);
+  const targets = cagedTargets(keyPc);
   const target = targets[clamp(positionIndex, 0, targets.length - 1)];
   const candidates = shapesForRoot(pitchClass(chord.root), chord.quality);
 
@@ -281,12 +280,11 @@ export function gripChoices(
 export function gripsForProgression(
   progression: readonly DiatonicTriad[],
   keyPc: number,
-  quality: KeyQuality,
   positionIndex: number,
   overrides: Record<number, number> = {},
 ): GripChoice[] {
   return progression.map((chord, slot) =>
-    gripChoices(chord, keyPc, quality, positionIndex, overrides[slot] ?? 0),
+    gripChoices(chord, keyPc, positionIndex, overrides[slot] ?? 0),
   );
 }
 
@@ -372,13 +370,8 @@ export function solveStrip(grips: readonly Grip[]): DrawnGrip[] {
 }
 
 /** Step the global neck position, clamped to the key's CAGED ladder. */
-export function stepPosition(
-  positionIndex: number,
-  delta: 1 | -1,
-  keyPc: number,
-  quality: KeyQuality,
-): number {
-  return clamp(positionIndex + delta, 0, positionCount(keyPc, quality) - 1);
+export function stepPosition(positionIndex: number, delta: 1 | -1, keyPc: number): number {
+  return clamp(positionIndex + delta, 0, positionCount(keyPc) - 1);
 }
 
 /**
@@ -386,7 +379,7 @@ export function stepPosition(
  * open-position rung when the key has one, so chords default to shapes rather than open
  * voicings. The player can step down to the open position.
  */
-export function defaultPosition(keyPc: number, quality: KeyQuality): number {
-  const targets = cagedTargets(keyPc, quality);
+export function defaultPosition(keyPc: number): number {
+  const targets = cagedTargets(keyPc);
   return targets[0] === 0 ? Math.min(1, targets.length - 1) : 0;
 }
