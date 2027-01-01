@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import {
+  describeFrets,
   DOT_RADIUS,
   DOT_REACH,
   fretLineX,
@@ -26,8 +27,8 @@ const ARROWHEAD_LENGTH = 10;
 const ARROW_TIP_INSET = DOT_REACH + 1;
 
 /**
- * The shared SVG fretboard primitive — reused identically for chord-strip mini grips
- * and the large solo neck (only `fretWindow`, size, and what is drawn on it differ).
+ * The shared SVG fretboard primitive — reused identically for chord-strip mini grips, Learn
+ * diagrams and the large solo neck (only `fretWindow`, size, and what is drawn on it differ).
  *
  * Orientation (keep identical everywhere this is used):
  * - Horizontal neck, headstock to the LEFT: `fretWindow[0]` is the leftmost fret wire.
@@ -43,10 +44,8 @@ export function Fretboard({
   fretWindow,
   positions = [],
   color,
-  overlays = [],
   zones = [],
   arrows = [],
-  showStringLabels = true,
   className,
   label,
 }: FretboardProps) {
@@ -56,16 +55,16 @@ export function Fretboard({
   const headroom = zones.length > 0 ? ZONE_LABEL_HEADROOM : 0;
   const arrowheadId = useId();
 
-  const renderPosition = (position: FretPosition, key: string, layerColor?: string) => {
+  const renderPosition = (position: FretPosition, i: number) => {
     const variant = position.variant ?? 'dot';
     const isRoot = variant === 'root';
     const isRing = variant === 'ring';
     const cx = noteX(position.fret, fretWindow);
     const cy = stringY(position.string);
-    const fill = position.color ?? layerColor ?? '#64748b';
+    const fill = position.color ?? color ?? '#64748b';
 
     return (
-      <g key={key}>
+      <g key={i}>
         <circle
           data-testid={`position-${variant}`}
           cx={cx}
@@ -96,7 +95,7 @@ export function Fretboard({
     <svg
       data-testid="fretboard"
       role="img"
-      aria-label={label ?? `Fretboard, frets ${start} to ${end}`}
+      aria-label={label ?? `Fretboard, ${describeFrets(fretWindow)}`}
       viewBox={`0 ${0 - headroom} ${width} ${height + headroom}`}
       width="100%"
       className={className}
@@ -185,20 +184,19 @@ export function Fretboard({
         />
       ))}
 
-      {showStringLabels &&
-        [1, 2, 3, 4, 5, 6].map((string) => (
-          <text
-            key={string}
-            x={stringLabelX(fretWindow)}
-            y={stringY(string)}
-            textAnchor="end"
-            dominantBaseline="central"
-            fontSize={15}
-            fill="#555"
-          >
-            {tuning[6 - string]}
-          </text>
-        ))}
+      {[1, 2, 3, 4, 5, 6].map((string) => (
+        <text
+          key={string}
+          x={stringLabelX(fretWindow)}
+          y={stringY(string)}
+          textAnchor="end"
+          dominantBaseline="central"
+          fontSize={15}
+          fill="#555"
+        >
+          {tuning[6 - string]}
+        </text>
+      ))}
 
       {arrows.length > 0 && (
         <marker
@@ -237,15 +235,7 @@ export function Fretboard({
         );
       })}
 
-      {positions.map((position, i) => renderPosition(position, `base-${i}`, color))}
-
-      {overlays.map((layer, layerIndex) => (
-        <g key={layerIndex} opacity={layer.opacity ?? 1}>
-          {layer.positions.map((position, i) =>
-            renderPosition(position, `overlay-${layerIndex}-${i}`, layer.color),
-          )}
-        </g>
-      ))}
+      {positions.map(renderPosition)}
     </svg>
   );
 }

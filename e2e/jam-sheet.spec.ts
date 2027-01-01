@@ -125,3 +125,29 @@ test.describe('solo neck', () => {
     await expect(dots).toHaveCount(0);
   });
 });
+
+test('the keyboard stays on the chord being moved or removed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('custom-jam').click();
+  for (const number of [1, 5, 6, 4]) await page.getByTestId(`palette-chord-${number}`).click();
+  const cards = page.getByTestId('chord-strip-item');
+  const names = page.getByTestId('chord-name');
+
+  await cards.nth(0).getByTestId('move-right').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(names).toHaveText(['G', 'Am', 'C', 'F']);
+  await expect(cards.nth(2).getByTestId('move-right')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(names).toHaveText(['G', 'Am', 'F', 'C']);
+  await expect(cards.nth(3).getByTestId('move-left')).toBeFocused();
+
+  await cards.nth(3).getByTestId('remove-chord').focus();
+  for (const left of [3, 2, 1]) {
+    await page.keyboard.press('Enter');
+    await expect(cards).toHaveCount(left);
+    await expect(cards.nth(left - 1).getByTestId('remove-chord')).toBeFocused();
+  }
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('edit-chords')).toBeFocused();
+});

@@ -406,6 +406,8 @@ expect(fretMap(diagonalExtension('D', 4))).toBe('6:2 5:2 4:2,4 3:2,4 2:3,5,7 1:5
 
 ### Task 9: Tablet layout and accessibility
 
+Changed during review: the two-column breakpoint became 980px, not 900px, so labels never drop below 9px.
+
 **Files:**
 - Create: `e2e/layout.spec.ts`
 - Modify: `src/App.css`, `src/components/ChordStrip/ChordStrip.{tsx,css}`, `src/components/Fretboard/Fretboard.tsx` and test, page styles

@@ -89,16 +89,12 @@ describe('<Fretboard>', () => {
     expect(baseline).toBeLessThanOrEqual(viewBox([12, 17]).height - 3);
   });
 
-  it('renders overlay layer positions on top of the base positions', () => {
-    const window: [number, number] = [0, 5];
-    const { container } = render(
-      <Fretboard
-        fretWindow={window}
-        positions={[{ string: 1, fret: 1 }]}
-        overlays={[{ positions: [{ string: 2, fret: 2 }], color: 'blue' }]}
-      />,
-    );
-    expect(container.querySelectorAll('[data-testid="position-dot"]')).toHaveLength(2);
+  it.each([
+    [[2, 7], 'Fretboard, frets 3 to 7'],
+    [[0, 5], 'Fretboard, open to fret 5'],
+  ] as const)('describes window %j by the frets it shows', (window, name) => {
+    const { getByRole } = render(<Fretboard fretWindow={[...window]} />);
+    expect(getByRole('img')).toHaveAccessibleName(name);
   });
 
   it('draws zones, arrows and ringed roots', () => {

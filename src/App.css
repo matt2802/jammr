@@ -1,6 +1,6 @@
 .jam-sheet {
-  /* The <Fretboard> primitive bakes in light-mode ink colours, so the sheet commits to a
-     light surface regardless of the OS theme; a full dark theme is a later polish pass. */
+  /* The <Fretboard> primitive bakes in light-mode ink colours, so the app commits to a
+     light surface regardless of the OS theme. */
   --bg: #fbfbfa;
   --surface: #ffffff;
   --surface-sunk: #f1f0ed;
@@ -50,7 +50,7 @@
   font-size: 1.05rem;
 }
 
-/* Shared control look, so every button and select across the sheet matches. */
+/* Shared control look, so every button and select across the app matches. */
 .jam-sheet button {
   font: inherit;
   line-height: 1;

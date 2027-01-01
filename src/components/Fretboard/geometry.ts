@@ -85,6 +85,11 @@ export function fretNumberX(window: FretWindow): number {
   return stringLabelX(window) - STRING_LABEL_WIDTH;
 }
 
+/** The frets `window` shows, in words. Its first wire is the edge of the board, not a fret. */
+export function describeFrets([start, end]: FretWindow): string {
+  return start === 0 ? `open to fret ${end}` : `frets ${start + 1} to ${end}`;
+}
+
 /** Inlay markers (fret + dot count) whose fret space `window` shows, in ascending order. */
 export function inlayFrets(window: FretWindow): { fret: number; dots: 1 | 2 }[] {
   const [start, end] = window;

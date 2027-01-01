@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { ChordStrip } from './ChordStrip';
 import { chordColor } from '../../display';
+import { triadsForNumbers } from '../../theory';
 import { renderWithSession } from '../../test/renderWithSession';
 import type { Chord } from '../../session';
 
@@ -30,6 +31,27 @@ function names(container: HTMLElement): (string | null)[] {
   return items(container).map(
     (el) => el.querySelector('[data-testid="chord-name"]')?.textContent ?? null,
   );
+}
+
+function boardNames(container: HTMLElement): (string | null)[] {
+  return items(container).map((el) =>
+    el.querySelector('[data-testid="fretboard"]')!.getAttribute('aria-label'),
+  );
+}
+
+/** A strip being edited, with the Edit chords button the jam page puts in its heading. */
+function renderEditing(progression: Chord[]) {
+  const view = renderWithSession(
+    <ChordStrip actions={<button data-testid="edit-chords">Edit chords</button>} />,
+    { progression, editing: true },
+  );
+  const button = (slot: number, testId: string) =>
+    items(view.container)[slot].querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)!;
+  const press = (slot: number, testId: string) => {
+    button(slot, testId).focus();
+    fireEvent.click(button(slot, testId));
+  };
+  return { ...view, button, press };
 }
 
 describe('<ChordStrip>', () => {
@@ -189,5 +211,80 @@ describe('<ChordStrip>', () => {
       'title',
       'Remove chord',
     );
+  });
+
+  it('names each board by its chord, shape and the frets shown', () => {
+    const { container } = renderWithSession(<ChordStrip />, { progression: I_V_vi_IV });
+    expect(boardNames(container)).toEqual([
+      'C, A-shape, frets 3 to 7',
+      'G, E-shape, frets 3 to 7',
+      'Am, E-shape, frets 3 to 7',
+      'F, D-shape, frets 3 to 7',
+    ]);
+  });
+
+  it('says a board at the nut is open', () => {
+    const { container } = renderWithSession(<ChordStrip />, {
+      key: 'E',
+      progression: triadsForNumbers('E', [1]),
+      cagedPositionIndex: 0,
+    });
+    expect(boardNames(container)).toEqual(['E, E-shape, open to fret 5']);
+  });
+
+  it('keeps focus on the remove button now in a removed chord’s place', () => {
+    const { container, button, press } = renderEditing(I_V_vi_IV);
+    press(1, 'remove-chord');
+    expect(names(container)).toEqual(['C', 'Am', 'F']);
+    expect(document.activeElement).toBe(button(1, 'remove-chord'));
+  });
+
+  it('moves focus back to the new last chord when the last one is removed', () => {
+    const { button, press } = renderEditing(I_V_vi_IV);
+    press(3, 'remove-chord');
+    expect(document.activeElement).toBe(button(2, 'remove-chord'));
+  });
+
+  it('moves focus to Edit chords when the only chord is removed', () => {
+    const { getByTestId, press } = renderEditing(I_V_vi_IV.slice(0, 1));
+    press(0, 'remove-chord');
+    expect(document.activeElement).toBe(getByTestId('edit-chords'));
+  });
+
+  // Am, C, G, Am: the two Am cards look alike, so only position tells them apart.
+  const REPEATED = [2, 0, 1, 2].map((i) => I_V_vi_IV[i]);
+
+  it('follows a moved chord, so pressing again moves it further', () => {
+    const { container, button, press } = renderEditing(REPEATED);
+    press(0, 'move-right');
+    expect(document.activeElement).toBe(button(1, 'move-right'));
+    fireEvent.click(document.activeElement!);
+    expect(names(container)).toEqual(['C', 'G', 'Am', 'Am']);
+    expect(document.activeElement).toBe(button(2, 'move-right'));
+
+    press(2, 'move-left');
+    expect(names(container)).toEqual(['C', 'Am', 'G', 'Am']);
+    expect(document.activeElement).toBe(button(1, 'move-left'));
+  });
+
+  it.each([
+    ['move-right', 2, 3, 'move-left'],
+    ['move-left', 1, 0, 'move-right'],
+  ])('after %s reaches the end, focuses the way back', (testId, from, to, opposite) => {
+    const { button, press } = renderEditing(REPEATED);
+    press(from, testId);
+    expect(button(to, testId).disabled).toBe(true);
+    expect(document.activeElement).toBe(button(to, opposite));
+  });
+
+  it('leaves focus alone on first render and on other updates', () => {
+    const { container, button, press } = renderEditing(I_V_vi_IV);
+    expect(document.activeElement).toBe(document.body);
+    press(0, 'move-right');
+    const up = container.querySelector<HTMLButtonElement>('[data-testid="global-up"]')!;
+    up.focus();
+    fireEvent.click(up);
+    expect(document.activeElement).toBe(up);
+    expect(button(1, 'move-right')).not.toBe(document.activeElement);
   });
 });
