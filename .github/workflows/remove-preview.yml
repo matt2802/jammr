@@ -3,7 +3,6 @@ name: Remove staging copy
 # It has a write token, so it must never check out or run PR code.
 on:
   pull_request_target:
-    branches: [main]
     types: [closed]
 permissions:
   contents: read

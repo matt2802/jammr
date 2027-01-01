@@ -64,7 +64,10 @@ Each pull request gets its own staging copy at
 `https://matt2802.github.io/jammr/pr-preview/pr-<number>/`, linked in a comment on the pull
 request and removed when it closes. Pull requests from forks are tested but not deployed.
 
-GitHub Pages serves the `gh-pages` branch. It is generated, so don't edit it by hand.
+Re-running an old run won't replace a newer version.
+
+GitHub Pages serves the `gh-pages` branch, set under Settings > Pages as `gh-pages`, `/ (root)`.
+The branch is generated, so don't edit it by hand.
 
 ## Tech
 

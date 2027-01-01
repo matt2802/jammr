@@ -4,7 +4,7 @@
 
 **Goal:** Publish jammr to GitHub Pages on merge to `main`, with a staging copy for each PR.
 
-**Architecture:** One build with relative asset paths works from any folder. One workflow tests, then publishes that build to the `gh-pages` branch: the root for live, `pr-preview/pr-<number>/` for each PR.
+**Architecture:** One build with relative asset paths works from any folder. One workflow tests, then publishes that build to the `gh-pages` branch: the root for live, `pr-preview/pr-<number>/` for each PR. A second workflow removes a PR's copy when it closes.
 
 **Tech Stack:** Vite, GitHub Actions, GitHub Pages.
 
@@ -39,6 +39,7 @@
 | ------------------------------------------------ | -------------------------------- |
 | `vite.config.ts`                                 | Relative base path               |
 | `.github/workflows/ci.yml`                       | New: tests and deploys           |
+| `.github/workflows/remove-preview.yml`           | New: removes a closed PR's copy  |
 | `.github/workflows/checks.yml`, `playwright.yml` | Deleted; steps move to `ci.yml`  |
 | `README.md`                                      | Live link and deployment section |
 

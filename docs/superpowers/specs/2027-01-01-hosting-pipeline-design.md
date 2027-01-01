@@ -53,6 +53,10 @@ version. Runs for the same PR share a concurrency group, so a newer push or a cl
 the older run. There is no group shared across PRs, because GitHub drops queued runs from a
 group and could lose a cleanup.
 
+**Re-runs.** `deploy-live` stops if a newer run on `main` has already succeeded, and
+`deploy-preview` stops unless the PR is open and the run is for its latest commit, so re-running an
+old run can't replace a newer copy or bring back a removed one.
+
 **Permissions.** Read-only by default. Only the deploy and remove jobs can write to the repo
 contents, and only the preview jobs can write PR comments.
 

@@ -68,8 +68,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
     steps:
+      # Re-running an old run must not replace a newer live version.
+      - name: Stop if a newer version is already live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          newest=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json number --jq '.[0].number // 0')
+          if [ "$newest" -gt "${{ github.run_number }}" ]; then
+            echo "::error::Not deployed: run $newest is newer and already live."
+            exit 1
+          fi
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
@@ -95,6 +107,19 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # Re-running an old run must not bring back a closed PR's copy or replace a newer one.
+      - name: Stop if this isn't the PR's latest commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          current=$(gh pr view "$PR_NUMBER" --json state,headRefOid --jq '.state + " " + .headRefOid')
+          if [ "$current" != "OPEN $HEAD_SHA" ]; then
+            echo "::error::Not deployed: PR #$PR_NUMBER is closed or has a newer commit than $HEAD_SHA (now: $current)."
+            exit 1
+          fi
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
