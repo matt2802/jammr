@@ -17,14 +17,15 @@ and easy to maintain.
 ## Non-goals
 
 A CMS or in-app editor, links out of jammr, a redesign, and restructuring the theory or session
-code. Screen-reader labels and chord-card tooltips stay in code.
+code. Screen-reader labels, tooltips, diagram captions and
+the Shape and Diagonal names stay in code.
 
 ## Content
 
 | File                      | Holds                                                                         |
 | ------------------------- | ----------------------------------------------------------------------------- |
 | `content/home.md`         | Home page tagline and how-to                                                  |
-| `content/jam.md`          | Jam page headings, button labels, hints, and which entry each info link opens |
+| `content/labels.md` | Button labels, headings, hints, the Learn credit, and which entry each info link opens |
 | `content/progressions.md` | The Let's jam progressions                                                    |
 | `content/learn/<name>.md` | One wiki entry each; the file name is its address                             |
 | `content/README.md`       | The editing guide                                                             |
@@ -54,7 +55,7 @@ Links between entries are written `[CAGED shapes](caged-shapes.md)`, so they als
 ## Quality
 
 - End-to-end tests run against the built app on their own port, never another app's server.
-- CI checks formatting.
+- CI checks code formatting, but never `content/`, so an edit made on GitHub can't fail on layout.
 - Tests check the music facts and the content files' validity, not wording or length.
 - Each page has its own browser title.
 
