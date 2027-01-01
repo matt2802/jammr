@@ -144,9 +144,9 @@ describe('sessionReducer — solo highlights', () => {
   });
 
   it('toggles one highlight on and off without touching the others', () => {
-    const toggle = { type: 'toggleSoloHighlight', highlight: 'diagonals' } as const;
+    const toggle = { type: 'toggleSoloHighlight', highlight: 'diagonal4' } as const;
     const on = sessionReducer(session({ soloHighlights: ['shape1'] }), toggle);
-    expect(on.soloHighlights).toEqual(['shape1', 'diagonals']);
+    expect(on.soloHighlights).toEqual(['shape1', 'diagonal4']);
     expect(sessionReducer(on, toggle).soloHighlights).toEqual(['shape1']);
   });
 

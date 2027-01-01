@@ -5,7 +5,6 @@ import { TOPICS } from '../../learn/topics';
 import { chordName } from '../../display';
 import {
   MAJOR_KEYS,
-  diagonalArrow,
   diagonalExtension,
   diatonicTriads,
   interval,
@@ -16,9 +15,8 @@ import {
 import { OPEN_STRING_PC } from '../../theory/tuning';
 import { noteX, stringY } from '../../components/Fretboard/geometry';
 import { renderWithSession } from '../../test/renderWithSession';
+import { PROGRESSIONS } from '../../session';
 import type { Session } from '../../session';
-
-const NEWSLETTER = 'https://www.dustinhofsess.com/newsletter-archive/volume4';
 
 function renderTopic(topic: string, session?: Partial<Session>) {
   return renderWithSession(<LearnPage topic={topic} />, session);
@@ -54,10 +52,12 @@ describe.each(TOPICS)('<LearnPage> $slug', ({ slug, title }) => {
     }
   });
 
-  it('credits the newsletter, opening it without closing the jam', () => {
+  it('credits the approach, with no links out of the app', () => {
     const { container } = renderTopic(slug);
-    const link = container.querySelector(`a[href="${NEWSLETTER}"]`);
-    expect(link).toHaveAttribute('target', '_blank');
+    expect(container.textContent).toContain('Based on Dustin Hofsess’s approach');
+    for (const link of container.querySelectorAll('a')) {
+      expect(link.getAttribute('href')).toMatch(/^#\//);
+    }
   });
 
   it('links home, and back to the jam only when there is one', () => {
@@ -87,10 +87,44 @@ it('shows the number system for an unknown topic', () => {
 it('shows the six chords of the current key', () => {
   const { getByRole } = renderTopic('number-system', { key: 'G' });
   const cells = within(getByRole('table')).getAllByRole('cell');
-  const rows = within(getByRole('table')).getAllByRole('rowheader');
-  expect(rows.map((c) => c.textContent)).toEqual(['I', 'ii', 'iii', 'IV', 'V', 'vi']);
+  const heads = within(getByRole('table')).getAllByRole('columnheader');
+  expect(heads.map((c) => c.textContent)).toEqual(['I', 'ii', 'iii', 'IV', 'V', 'vi']);
   expect(cells.map((c) => c.textContent)).toEqual(['G', 'Am', 'Bm', 'C', 'D', 'Em']);
 });
+
+it('lists every jam progression once, in the current key, with songs', () => {
+  const { getAllByRole } = renderTopic('progressions', { key: 'G' });
+  const rows = getAllByRole('rowheader').map((head) =>
+    [...head.parentElement!.children].map((cell) => cell.textContent),
+  );
+  expect(rows).toEqual([
+    ['I–V–vi–IV', 'G–D–Em–C', 'With or Without You, U2'],
+    ['I–vi–IV–V', 'G–Em–C–D', 'Stand by Me, Ben E. King'],
+    ['I–IV–V–IV', 'G–C–D–C', 'Wild Thing, The Troggs'],
+    ['I–IV–I–V', 'G–C–G–D', 'The Lion Sleeps Tonight, The Tokens'],
+    ['I–vi–ii–V', 'G–Em–Am–D', 'This Boy, The Beatles'],
+    ['vi–IV–I–V', 'Em–C–G–D', 'Zombie, The Cranberries'],
+    ['vi–V–IV–V', 'Em–D–C–D', 'All Along the Watchtower, Bob Dylan'],
+    ['vi–I–V–IV', 'Em–G–D–C', 'Counting Stars, OneRepublic'],
+  ]);
+  expect(rows).toHaveLength(PROGRESSIONS.length);
+});
+
+it.each([
+  ['number-system', 'table', 'numbered by where', 'Same numbers, any key'],
+  ['progressions', 'table', 'I feels like home', 'Home on vi'],
+  ['caged-shapes', 'figure', 'several homes', 'Read the dots'],
+  ['pentatonic-shapes', 'figure', 'shape 1 covers', 'Major or minor'],
+])(
+  '%s: puts its first visual between its own text and the next heading',
+  (slug, tag, text, next) => {
+    const { container } = renderTopic(slug);
+    const blocks = [...container.querySelector('[data-testid="topic-text"]')!.children];
+    const visual = blocks.findIndex((b) => b.matches(tag) || b.querySelector(tag));
+    expect(blocks[visual - 1].textContent).toContain(text);
+    expect(blocks[visual + 1].textContent).toBe(next);
+  },
+);
 
 /** The pitch class sounding at a fret, worked out from the tuning alone. */
 const sounding = (string: number, fret: number) => (OPEN_STRING_PC[string - 1] + fret) % 12;
@@ -219,12 +253,13 @@ describe.each(MAJOR_KEYS.map((key) => ({ key })))('facts in $key', ({ key }) => 
 
     const [lower, upper] = starts.sort((a, b) => a.index - b.index);
     expect(text).toContain(
-      `follow the arrow through shape ${lower.shape} from the low strings to the high strings and you reach shape ${upper.shape} at fret ${upper.index} on the high E`,
+      `play Diagonal ${lower.shape} from the low strings to the high strings and you reach shape ${upper.shape} at fret ${upper.index} on the high E`,
     );
-    // That is where the lower shape's arrow ends, on a note of its run.
+    // That is the highest note of the lower shape's run.
     const end = { string: 1, fret: upper.index };
-    expect(diagonalArrow(key, lower.shape).to).toEqual(end);
-    expect(diagonalExtension(key, lower.shape)).toContainEqual(expect.objectContaining(end));
+    const run = diagonalExtension(key, lower.shape);
+    expect(run).toContainEqual(expect.objectContaining(end));
+    expect(Math.max(...run.map((t) => t.fret))).toBe(end.fret);
   });
 
   it('E and A shapes: inner strings hold the whole chord, third and fifth side by side', () => {

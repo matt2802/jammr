@@ -21,32 +21,12 @@ export function PentatonicShapes({ tonic }: { tonic: string }) {
 
   return (
     <>
-      <div className="learn-page__text" data-testid="topic-text">
-        <p>
-          In {keyLabel(tonic)}, shape 1 covers frets {shape1.frets[0]} to {shape1.frets[1]}, with
-          its lowest roots on the low E string. Shape 4 covers frets {shape4.frets[0]} to{' '}
-          {shape4.frets[1]}, with its lowest roots on the A string.
-        </p>
-        <h2>Major or minor</h2>
-        <p>
-          The notes are the same; the home note changes. In both shapes, at those lowest roots your
-          index finger is on {minor}, the minor root, and your pinky is on {tonic}, the major root.
-          Higher strings can put the roots under other fingers, so look for 1 and 6 in the diagrams.
-        </p>
-        <h2>Use the diagonals</h2>
-        <p>
-          To change area, follow the arrow through shape {lower.shape} from the low strings to the
-          high strings and you reach shape {upper.shape} at fret {upper.frets[0]} on the high E.
-          Press Diagonals on the solo neck to see each note on the way.
-        </p>
-        <h2>Ending a phrase</h2>
-        <p>
-          Finish on a root to sound settled: {tonic} when {tonic} feels like home, {minor} when{' '}
-          {minor}m does. Other notes can work too, especially notes of the chord you’re playing
-          over.
-        </p>
-      </div>
-      <div className="learn-page__visuals">
+      <p>
+        In {keyLabel(tonic)}, shape 1 covers frets {shape1.frets[0]} to {shape1.frets[1]}, with its
+        lowest roots on the low E string. Shape 4 covers frets {shape4.frets[0]} to{' '}
+        {shape4.frets[1]}, with its lowest roots on the A string.
+      </p>
+      <div className="learn-page__figures">
         {[shape1, shape4].map(({ shape, rootString, frets: [lo, hi] }) => (
           <figure key={shape}>
             <Fretboard
@@ -60,6 +40,23 @@ export function PentatonicShapes({ tonic }: { tonic: string }) {
           </figure>
         ))}
       </div>
+      <h2>Major or minor</h2>
+      <p>
+        The notes are the same; the home note changes. In both shapes, at those lowest roots your
+        index finger is on {minor}, the minor root, and your pinky is on {tonic}, the major root.
+        Higher strings can put the roots under other fingers, so look for 1 and 6 in the diagrams.
+      </p>
+      <h2>Use the diagonals</h2>
+      <p>
+        A diagonal runs through each shape. To change area, play Diagonal {lower.shape} from the low
+        strings to the high strings and you reach shape {upper.shape} at fret {upper.frets[0]} on
+        the high E. Press Diagonal {lower.shape} on the solo neck to see each note on the way.
+      </p>
+      <h2>Ending a phrase</h2>
+      <p>
+        Finish on a root to sound settled: {tonic} when {tonic} feels like home, {minor} when{' '}
+        {minor}m does. Other notes can work too, especially notes of the chord you’re playing over.
+      </p>
     </>
   );
 }

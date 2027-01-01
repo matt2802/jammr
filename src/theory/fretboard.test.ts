@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_FRETS,
   boxWindow,
-  diagonalArrow,
+  cellKey,
   diagonalExtension,
   landmarkBox,
   pentatonicBoard,
@@ -90,9 +90,7 @@ describe('landmarkBox', () => {
 
 describe('diagonalExtension', () => {
   it('box 1 — the 6·4·2-root shape running through shape 1', () => {
-    expect(fretMap(diagonalExtension('C', 1))).toBe(
-      '6:3,5 5:3,5,7 4:5,7 3:5,7,9 2:8,10 1:8,10,12',
-    );
+    expect(fretMap(diagonalExtension('C', 1))).toBe('6:3,5 5:3,5,7 4:5,7 3:5,7,9 2:8,10 1:8,10,12');
   });
 
   it('box 4 — the 5·3·1-root shape climbing through shape 4, clipped to the board', () => {
@@ -143,9 +141,7 @@ describe('diagonalExtension', () => {
 
   it('follows its area down the neck, clipped at the nut end', () => {
     // F#'s shape 4 is shaded at frets 6-9, so its run sits there too.
-    expect(fretMap(diagonalExtension('F#', 4))).toBe(
-      '6:2,4,6 5:4,6 4:4,6,8 3:6,8 2:7,9,11 1:9,11',
-    );
+    expect(fretMap(diagonalExtension('F#', 4))).toBe('6:2,4,6 5:4,6 4:4,6,8 3:6,8 2:7,9,11 1:9,11');
   });
 
   it('follows its area up the neck, clipped at the top', () => {
@@ -162,41 +158,20 @@ describe('diagonalExtension', () => {
     }
   });
 
-  it('shares its shaded area\'s octave', () => {
+  it("shares its shaded area's octave", () => {
     expect(fretMap(diagonalExtension('D', 4))).toBe('6:2 5:2 4:2,4 3:2,4 2:3,5,7 1:5,7');
   });
 });
 
-describe('diagonalArrow', () => {
-  it('runs from the lowest note on the low E to the highest on the high E', () => {
-    expect(diagonalArrow('C', 1)).toEqual({
-      from: { string: 6, fret: 3 },
-      to: { string: 1, fret: 12 },
-    });
-    expect(diagonalArrow('C', 4)).toEqual({
-      from: { string: 6, fret: 8 },
-      to: { string: 1, fret: 15 },
-    });
-    expect(diagonalArrow('G', 1)).toEqual({
-      from: { string: 6, fret: 10 },
-      to: { string: 1, fret: 15 },
-    });
-    expect(diagonalArrow('D', 4)).toEqual({
-      from: { string: 6, fret: 2 },
-      to: { string: 1, fret: 7 },
-    });
-  });
-
-  it.each(MAJOR_KEYS)('%s: areas fit the neck and arrows cross their own area', (key) => {
+describe('shapes and diagonals in every key', () => {
+  it.each(MAJOR_KEYS)('%s: areas fit the neck and each diagonal runs through its own', (key) => {
     for (const shape of [1, 4] as const) {
       const [lo, hi] = boxWindow(key, shape);
       expect(lo).toBeGreaterThanOrEqual(1);
       expect(hi).toBeLessThanOrEqual(BOARD_FRETS);
-      const { from, to } = diagonalArrow(key, shape);
-      const frets = [6, 5, 4, 3, 2, 1].map(
-        (s) => from.fret + ((6 - s) / 5) * (to.fret - from.fret),
-      );
-      expect(frets.some((f) => f >= lo && f <= hi)).toBe(true);
+      const area = new Set(landmarkBox(key, shape).map(cellKey));
+      const shared = diagonalExtension(key, shape).filter((t) => area.has(cellKey(t)));
+      expect(new Set(shared.map((t) => t.string)).size).toBeGreaterThanOrEqual(3);
     }
   });
 });

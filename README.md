@@ -15,7 +15,7 @@ your own looper, and jammr is the map.
 
 The approach follows the "3 Essential Skills" popularised by Dustin Hofsess (the Number
 System, the CAGED System, the Landmark Pentatonic System); see
-[their newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4) for the
+their newsletter, volume 4 for the
 looper method. jammr implements those ideas in its own words and its own diagrams; it does
 not reproduce their course materials.
 
@@ -28,11 +28,11 @@ All five parts of the cut back to a simpler app are built. jammr has a home page
 - **Edit chords**, which opens the key's six major and minor chords to tap into a progression
 - a chord strip with a CAGED shape for each chord: move all shapes along the neck, nudge one,
   reorder or remove chords; changing key keeps the numbers and transposes the chords
-- a solo neck with shaded areas for pentatonic shapes 1 and 4, their roots and an arrow along
-  each diagonal, plus **Shape 1**, **Shape 4** and **Diagonals** buttons that add the scale notes
+- a solo neck with shaded areas for pentatonic shapes 1 and 4, and their roots,
+  plus **Shape 1**, **Shape 4**, **Diagonal 1** and **Diagonal 4** buttons that add the scale notes
 
-A short **Learn** wiki covers the number system, CAGED shapes, pentatonic shapes and the looper
-method, with examples in the current key. Info links on the jam page open the matching topic, and
+A short **Learn** wiki covers the number system, the progressions jammr uses, CAGED shapes,
+pentatonic shapes and the looper method, with examples in the current key. Info links on the jam page open the matching topic, and
 **Back to jam** returns to the jam unchanged.
 
 The jam page is laid out for tablets and laptops: four chords to a line, or two below 980 px wide.

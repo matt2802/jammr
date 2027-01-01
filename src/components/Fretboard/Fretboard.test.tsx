@@ -97,13 +97,12 @@ describe('<Fretboard>', () => {
     expect(getByRole('img')).toHaveAccessibleName(name);
   });
 
-  it('draws zones, arrows and ringed roots', () => {
+  it('draws zones and ringed roots', () => {
     const w: [number, number] = [0, 15];
     const { container } = render(
       <Fretboard
         fretWindow={w}
         zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]}
-        arrows={[{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }]}
         positions={[{ string: 6, fret: 5, variant: 'ring' }]}
       />,
     );
@@ -111,20 +110,16 @@ describe('<Fretboard>', () => {
     expect(zone.getAttribute('x')).toBe(String(fretLineX(4, w)));
     expect(zone.getAttribute('width')).toBe(String(fretLineX(8, w) - fretLineX(4, w)));
     expect(container.textContent).toContain('Shape 1');
-    const arrow = container.querySelector('[data-testid="fret-arrow"]')!;
-    expect(arrow.getAttribute('x1')).toBe(String(noteX(3, w)));
-    expect(arrow.getAttribute('y2')).toBe(String(stringY(1)));
     expect(container.querySelector('[data-testid="position-ring"]')!.getAttribute('fill')).toBe(
       'white',
     );
   });
 
-  it('layers zones under the strings, and arrows between the strings and the dots', () => {
+  it('layers zones under the strings and the dots over them', () => {
     const { container } = render(
       <Fretboard
         fretWindow={[0, 15]}
         zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]}
-        arrows={[{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }]}
         positions={[{ string: 6, fret: 5 }]}
       />,
     );
@@ -132,8 +127,7 @@ describe('<Fretboard>', () => {
       el.getAttribute('data-testid'),
     );
     expect(order.indexOf('fret-zone')).toBeLessThan(order.indexOf('inlay'));
-    expect(order.indexOf('fret-arrow')).toBeGreaterThan(order.lastIndexOf('string-line'));
-    expect(order.indexOf('fret-arrow')).toBeLessThan(order.indexOf('position-dot'));
+    expect(order.indexOf('position-dot')).toBeGreaterThan(order.lastIndexOf('string-line'));
   });
 
   it('makes headroom above the top string for zone labels only when there are zones', () => {
@@ -154,22 +148,6 @@ describe('<Fretboard>', () => {
       .map(Number);
     expect(top).toBeLessThan(0);
     expect(tall).toBe(height - top);
-  });
-
-  it('gives each board its own arrowhead marker', () => {
-    const arrows = [{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }];
-    const { container } = render(
-      <>
-        <Fretboard fretWindow={[0, 15]} arrows={arrows} />
-        <Fretboard fretWindow={[0, 15]} arrows={arrows} />
-      </>,
-    );
-    const ids = [...container.querySelectorAll('marker')].map((m) => m.id);
-    expect(new Set(ids).size).toBe(2);
-    const ends = [...container.querySelectorAll('[data-testid="fret-arrow"]')].map((a) =>
-      a.getAttribute('marker-end'),
-    );
-    expect(ends).toEqual(ids.map((id) => `url(#${id})`));
   });
 
   it('draws dots, roots and ringed roots at one visible size', () => {
@@ -218,18 +196,11 @@ describe('<Fretboard>', () => {
     }
   });
 
-  it('shades zones and stops arrowheads clear of the largest dot', () => {
+  it('shades zones as far out as the largest dot', () => {
     const { container } = render(
-      <Fretboard
-        fretWindow={[0, 15]}
-        zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]}
-        arrows={[{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }]}
-      />,
+      <Fretboard fretWindow={[0, 15]} zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]} />,
     );
     const zone = container.querySelector('[data-testid="fret-zone"]')!;
     expect(Number(zone.getAttribute('y'))).toBeLessThanOrEqual(stringY(1) - 15);
-    const marker = container.querySelector('marker')!;
-    const inset = Number(marker.getAttribute('refX')) - Number(marker.getAttribute('markerWidth'));
-    expect(inset).toBeGreaterThanOrEqual(15);
   });
 });

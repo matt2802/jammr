@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import {
   describeFrets,
   DOT_RADIUS,
@@ -21,10 +20,6 @@ import { DEFAULT_TUNING, type FretboardProps, type FretPosition } from './types'
 const ZONE_LABEL_HEADROOM = 14;
 /** How far a zone's shading reaches past the outer strings: as far as a dot does. */
 const ZONE_OVERHANG = DOT_REACH;
-const ARROW_COLOR = '#334155';
-const ARROWHEAD_LENGTH = 10;
-/** Gap between the arrowhead's tip and the note it points at, so a dot there leaves it visible. */
-const ARROW_TIP_INSET = DOT_REACH + 1;
 
 /**
  * The shared SVG fretboard primitive — reused identically for chord-strip mini grips, Learn
@@ -45,7 +40,6 @@ export function Fretboard({
   positions = [],
   color,
   zones = [],
-  arrows = [],
   className,
   label,
 }: FretboardProps) {
@@ -53,7 +47,6 @@ export function Fretboard({
   const { width, height } = viewBox(fretWindow);
   const [leftEdge, rightEdge] = stringExtentX(fretWindow);
   const headroom = zones.length > 0 ? ZONE_LABEL_HEADROOM : 0;
-  const arrowheadId = useId();
 
   const renderPosition = (position: FretPosition, i: number) => {
     const variant = position.variant ?? 'dot';
@@ -197,43 +190,6 @@ export function Fretboard({
           {tuning[6 - string]}
         </text>
       ))}
-
-      {arrows.length > 0 && (
-        <marker
-          id={arrowheadId}
-          markerUnits="userSpaceOnUse"
-          markerWidth={ARROWHEAD_LENGTH}
-          markerHeight={8}
-          refX={ARROWHEAD_LENGTH + ARROW_TIP_INSET}
-          refY={4}
-          orient="auto"
-        >
-          <path d={`M0,0 L${ARROWHEAD_LENGTH},4 L0,8 Z`} fill={ARROW_COLOR} />
-        </marker>
-      )}
-      {arrows.map(({ from, to }, i) => {
-        const x1 = noteX(from.fret, fretWindow);
-        const y1 = stringY(from.string);
-        const x2 = noteX(to.fret, fretWindow);
-        const y2 = stringY(to.string);
-        const length = Math.hypot(x2 - x1, y2 - y1);
-        // The line ends inside the arrowhead rather than running on past its tip.
-        const drawn = Math.max(length - ARROW_TIP_INSET - ARROWHEAD_LENGTH / 2, 0);
-        return (
-          <line
-            key={i}
-            data-testid="fret-arrow"
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke={ARROW_COLOR}
-            strokeWidth={2}
-            strokeDasharray={`${drawn} ${length}`}
-            markerEnd={`url(#${arrowheadId})`}
-          />
-        );
-      })}
 
       {positions.map(renderPosition)}
     </svg>

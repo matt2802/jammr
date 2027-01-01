@@ -22,12 +22,6 @@ export interface FretZone {
   label: string;
 }
 
-/** An arrow from one fretted note to another; both frets 1 or higher. */
-export interface FretArrow {
-  from: { string: number; fret: number };
-  to: { string: number; fret: number };
-}
-
 export interface FretboardProps {
   /** Low → high, default EADGBE. */
   tuning?: Tuning;
@@ -37,8 +31,6 @@ export interface FretboardProps {
   color?: string;
   /** Drawn behind the neck, labelled above it. */
   zones?: FretZone[];
-  /** Drawn over the strings, under the dots. */
-  arrows?: FretArrow[];
   /** Accessible description; by default the fret range. */
   label?: string;
   className?: string;

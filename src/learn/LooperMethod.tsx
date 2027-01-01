@@ -2,7 +2,7 @@ import { keyLabel } from '../display';
 
 export function LooperMethod({ tonic }: { tonic: string }) {
   return (
-    <div className="learn-page__text" data-testid="topic-text">
+    <>
       <p>Build a jam in three layers, then clear the looper and build another.</p>
       <h2>Foundation</h2>
       <p>
@@ -33,6 +33,6 @@ export function LooperMethod({ tonic }: { tonic: string }) {
         Erase the loop when you’ve had enough of it. Press Let’s jam for a new progression, or
         change Key and record the same one in another key.
       </p>
-    </div>
+    </>
   );
 }

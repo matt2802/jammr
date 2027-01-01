@@ -4,6 +4,7 @@ import { CagedShapes } from '../../learn/CagedShapes';
 import { LooperMethod } from '../../learn/LooperMethod';
 import { NumberSystem } from '../../learn/NumberSystem';
 import { PentatonicShapes } from '../../learn/PentatonicShapes';
+import { Progressions } from '../../learn/Progressions';
 import { TopicLinks } from '../../learn/TopicLinks';
 import { TOPICS } from '../../learn/topics';
 import type { TopicSlug } from '../../learn/topics';
@@ -12,6 +13,7 @@ import './LearnPage.css';
 
 const CONTENT: Record<TopicSlug, ComponentType<{ tonic: string }>> = {
   'number-system': NumberSystem,
+  progressions: Progressions,
   'caged-shapes': CagedShapes,
   'pentatonic-shapes': PentatonicShapes,
   'looper-method': LooperMethod,
@@ -35,20 +37,11 @@ export function LearnPage({ topic }: { topic: string }) {
       <main className="learn-page">
         <TopicLinks current={slug} />
         <h1 tabIndex={-1}>{title}</h1>
-        <div className="learn-page__content">
+        <div className="learn-page__content" data-testid="topic-text">
           <Content tonic={session.key} />
         </div>
-        {/* A new tab, because leaving the app would lose the jam. */}
         <p className="learn-page__credit">
-          Based on Dustin Hofsess’s approach, in jammr’s own words. Read{' '}
-          <a
-            href="https://www.dustinhofsess.com/newsletter-archive/volume4"
-            target="_blank"
-            rel="noreferrer"
-          >
-            their newsletter, volume 4 (opens in a new tab)
-          </a>
-          .
+          Based on Dustin Hofsess’s approach, in jammr’s own words.
         </p>
       </main>
     </div>

@@ -61,6 +61,7 @@ describe('<App> — home', () => {
     const topics = within(screen.getByRole('navigation', { name: 'Learn topics' }));
     expect(topics.getAllByRole('link').map((a) => a.textContent)).toEqual([
       'The number system',
+      'Progressions',
       'CAGED shapes',
       'Pentatonic shapes',
       'The looper method',
