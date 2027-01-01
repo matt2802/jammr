@@ -29,6 +29,10 @@
 4. Closing a PR that never deployed must not fail or change the live site (Task 3, step 5).
 5. A failing test must block the deploy (Task 3, step 5).
 
+## Changed during review
+
+`remove-preview` lives in its own workflow, `.github/workflows/remove-preview.yml`, on `pull_request_target`. GitHub runs no `pull_request` workflows for a PR with merge conflicts, so the version in Task 2 would have left those PRs' copies online. It only takes effect once it is on `main`.
+
 ## Files
 
 | File                                             | Change                           |
@@ -173,7 +177,7 @@ Add `remove-preview` with the same action, permissions, timeout and git identity
 
 No files change unless a check fails. Steps 2 and 4 are Matt's.
 
-- [ ] **Step 1: With Matt's OK, push and open the PR.** Expected: `checks`, `e2e` and `deploy-preview` pass; `deploy-live` and `remove-preview` are skipped; a comment links to the staging copy.
+- [ ] **Step 1: With Matt's OK, push and open the PR.** Expected: `checks`, `e2e` and `deploy-preview` pass; `deploy-live` is skipped; a comment links to the staging copy.
 - [ ] **Step 2 (Matt): Set Settings > Pages to deploy from `gh-pages`, `/ (root)`.**
 - [ ] **Step 3: Open the staging link and its `#/learn/caged-shapes` link in Playwright.** Expected: both render.
 - [ ] **Step 4 (Matt): Merge the PR.** Expected: the live site renders, and the PR's folder is gone from `gh-pages`.
