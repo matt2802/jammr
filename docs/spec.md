@@ -51,12 +51,12 @@ Solo          [Shape 1] [Shape 4] [Diagonal 1] [Diagonal 4]    (i)
 currently on screen. Keys are C, G, D, A and E, each paired with its relative minor.
 Progressions are four bars, one chord per bar:
 
-| Feel | Numbers |
-| --- | --- |
+| Feel  | Numbers   |
+| ----- | --------- |
 | Major | I–V–vi–IV |
 | Major | I–vi–IV–V |
 | Major | I–IV–V–IV |
-| Major | I–IV–I–V |
+| Major | I–IV–I–V  |
 | Major | I–vi–ii–V |
 | Minor | vi–IV–I–V |
 | Minor | vi–V–IV–V |
@@ -94,13 +94,13 @@ One simple page per topic, with a list of all topics on each. Info links on the 
 straight to the matching topic. When there is a jam, every Learn page has a clear **Back to
 jam** link, and the jam returns unchanged: same chords, key and shape positions.
 
-| Topic | Covers | Opened from |
-| --- | --- | --- |
-| The number system | Which chords are in a key, why numbers transpose, relative minors | Key |
-| Progressions | The eight ready-made progressions in the current key, how they relate, and a well-known song for each | Home |
-| CAGED shapes | Finding the same chord elsewhere, choosing nearby shapes, what the numbered dots mean | Chords |
-| Pentatonic shapes | Shapes 1 and 4 note by note, finding them from the E and A string roots, using the diagonals | Solo |
-| The looper method | The three layers, and ideas for the second part: arpeggios, sustained chords, syncopation, double-stops | Home |
+| Topic             | Covers                                                                                                  | Opened from |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | ----------- |
+| The number system | Which chords are in a key, why numbers transpose, relative minors                                       | Key         |
+| Progressions      | The eight ready-made progressions in the current key, how they relate, and a well-known song for each   | Home        |
+| CAGED shapes      | Finding the same chord elsewhere, choosing nearby shapes, what the numbered dots mean                   | Chords      |
+| Pentatonic shapes | Shapes 1 and 4 note by note, finding them from the E and A string roots, using the diagonals            | Solo        |
+| The looper method | The three layers, and ideas for the second part: arpeggios, sustained chords, syncopation, double-stops | Home        |
 
 Each topic is roughly 100–200 words plus at most two diagrams or tables, each placed with the
 text it belongs to. Examples use the

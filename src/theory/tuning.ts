@@ -2,8 +2,8 @@
  * The instrument itself: standard tuning and the length of the neck the app draws.
  *
  * Shared by the fret-geometry modules (`caged`, `fretboard`) so there is one source of
- * truth for "what a guitar is". `<Fretboard>` keeps its own letter-form `DEFAULT_TUNING`
- * as a rendering-prop default — a separate concern from the pitch-class model here.
+ * truth for "what a guitar is". `<Fretboard>` keeps its own string letters for drawing — a
+ * separate concern from the pitch-class model here.
  */
 
 import { pitchClass } from './notes';

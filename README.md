@@ -47,18 +47,20 @@ npm install
 npm run dev      # local dev server
 npm test         # unit and component tests (Vitest)
 npm run lint     # ESLint
+npm run format   # Prettier, rewriting files
 npm run build    # type-check and build the static bundle
 npm run preview  # serve the built bundle
 npm run e2e      # end-to-end tests (Playwright)
 ```
 
 Before the first end-to-end run, install the browser with
-`npx playwright install chromium`. The tests use the dev server on port 5173, starting one
-if none is running.
+`npx playwright install chromium`. The tests build the app and serve it on port 4199, which
+must be free.
 
 ## Deployment
 
-Merging to `main` publishes the live site, once the tests, lint, build and end-to-end tests pass.
+Merging to `main` publishes the live site, once the tests, lint, formatting, build and end-to-end tests
+pass.
 
 Each pull request gets its own staging copy at
 `https://matt2802.github.io/jammr/pr-preview/pr-<number>/`, linked in a comment on the pull

@@ -106,10 +106,7 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       return {
         ...state,
         progression: state.progression.filter((_, i) => i !== action.slot),
-        perChordShapeOverrides: overridesAfterRemove(
-          state.perChordShapeOverrides,
-          action.slot,
-        ),
+        perChordShapeOverrides: overridesAfterRemove(state.perChordShapeOverrides, action.slot),
       };
     }
 

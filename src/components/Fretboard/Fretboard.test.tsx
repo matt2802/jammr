@@ -8,7 +8,7 @@ describe('<Fretboard>', () => {
     expect(() => render(<Fretboard fretWindow={[0, 5]} />)).not.toThrow();
   });
 
-  it('renders one string line per tuning string (default EADGBE)', () => {
+  it('renders one string line per guitar string', () => {
     const { container } = render(<Fretboard fretWindow={[0, 5]} />);
     expect(container.querySelectorAll('[data-testid="string-line"]')).toHaveLength(6);
   });

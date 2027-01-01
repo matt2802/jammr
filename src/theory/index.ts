@@ -1,34 +1,13 @@
-export {
-  LETTERS,
-  LETTER_PITCH_CLASS,
-  formatNote,
-  interval,
-  letterAt,
-  parseNote,
-  pitchClass,
-  spellNote,
-  transpose,
-} from './notes';
-export type { Letter, Note } from './notes';
+export { interval, pitchClass } from './notes';
 
-export { MAJOR_KEYS, majorScale, relativeMinor } from './keys';
+export { MAJOR_KEYS, relativeMinor } from './keys';
 
 export { diatonicTriads, triadsForNumbers } from './diatonic';
 
-export { pentatonicNotes } from './pentatonic';
-
-export {
-  BOARD_FRETS,
-  boxWindow,
-  cellKey,
-  diagonalExtension,
-  landmarkBox,
-  pentatonicBoard,
-} from './fretboard';
+export { BOARD_FRETS, boxWindow, cellKey, diagonalExtension, landmarkBox } from './fretboard';
 export type { BoardTone } from './fretboard';
 
 export {
-  cagedTargets,
   defaultPosition,
   gripChoices,
   gripsForProgression,
@@ -37,6 +16,6 @@ export {
   solveStrip,
   stepPosition,
 } from './caged';
-export type { CagedShape, DrawnGrip, Grip, GripChoice, GripTone } from './caged';
+export type { GripTone } from './caged';
 
-export type { DiatonicTriad, Pentatonic, TriadQuality } from './types';
+export type { DiatonicTriad } from './types';

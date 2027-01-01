@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * End-to-end tests run against the Vite dev server. See https://playwright.dev/docs/test-configuration.
+ * End-to-end tests run against the built app. See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -11,13 +11,13 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:4199',
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run dev -- --port 5173',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
+    command: 'npm run build && npm run preview -- --port 4199 --strictPort',
+    url: 'http://localhost:4199',
+    reuseExistingServer: false,
   },
 });

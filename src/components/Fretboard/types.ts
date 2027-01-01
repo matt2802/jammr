@@ -1,8 +1,3 @@
-export type Tuning = [string, string, string, string, string, string];
-
-/** low string (E) first, high string (E) last — matches how a tuning is usually written. */
-export const DEFAULT_TUNING: Tuning = ['E', 'A', 'D', 'G', 'B', 'E'];
-
 export interface FretPosition {
   /** 1 = high E (top) .. 6 = low E (bottom). */
   string: number;
@@ -23,8 +18,6 @@ export interface FretZone {
 }
 
 export interface FretboardProps {
-  /** Low → high, default EADGBE. */
-  tuning?: Tuning;
   fretWindow: [start: number, end: number];
   positions?: FretPosition[];
   /** Default dot colour for `positions`, used when a position has no `color` of its own. */
@@ -33,5 +26,4 @@ export interface FretboardProps {
   zones?: FretZone[];
   /** Accessible description; by default the fret range. */
   label?: string;
-  className?: string;
 }
