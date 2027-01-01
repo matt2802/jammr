@@ -2,56 +2,58 @@
 
 A visual reference sheet for jamming with yourself over a looper pedal.
 
-jammr turns a key into a single glanceable sheet built on three
-layers you stack like a loop:
+You loop a chord progression, add a second part, then solo over the top. jammr is built
+around the three concepts that make that work:
 
-1. **Chords** — from the key and the number system.
-2. **Colour** — practical CAGED shapes (grips that sit near each other on the neck) to
-   add movement over the loop.
-3. **Solo** — landmark pentatonic shapes plus the diagonal run that connects them, so you
-   can improvise across the whole neck.
+1. **The number system**: which chords belong to a key, so a progression can move to any key.
+2. **CAGED shapes**: the same chords elsewhere on the neck, for a second layer over the loop.
+3. **Landmark pentatonic shapes**: shapes 1 and 4 and the diagonals through them, for soloing.
 
-It's aimed at players who already know their chords and pentatonic boxes but struggle to
-combine them into music. jammr gives tools and hints to work the connections out — it is
-**not** an audio app. You play your own guitar into your own looper; jammr is the map.
+It's aimed at players who already know their open chords, barre chords and pentatonic boxes
+and want to turn them into music. It is **not** an audio app: you play your own guitar into
+your own looper, and jammr is the map.
 
 The approach follows the "3 Essential Skills" popularised by Dustin Hofsess (the Number
-System, the CAGED System, the Landmark Pentatonic System). jammr implements those ideas in
-its own words and its own diagrams; it does not reproduce his course materials.
+System, the CAGED System, the Landmark Pentatonic System); see
+[his newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4) for the
+looper method. jammr implements those ideas in its own words and its own diagrams; it does
+not reproduce his course materials.
 
 ## Status
 
-Pre-implementation. The full v1 design lives in [`docs/spec.md`](docs/spec.md). Work is
-tracked as GitHub issues — one per build phase, under a tracking issue.
+jammr is being cut back to a simpler app. Today it is a single page with:
 
-## Tech
+- a key picker listing 12 major keys, each paired with its relative minor (`C / Am`)
+- a palette of the key's six major and minor chords, which you tap to build a progression
+- a chord strip with a CAGED shape for each chord: move all shapes along the neck, nudge one,
+  reorder or remove chords; changing key keeps the numbers and transposes the chords
+- a static pentatonic board, with shapes 1 and 4 picked out on the full neck
 
-- React + Vite + TypeScript, static build. Near-zero runtime dependencies.
-- Music theory is a small hand-rolled `theory/` module (no theory library).
-- State in React context + `useReducer`; sessions persisted to `localStorage`.
-- Tests: Vitest for `theory/`, React Testing Library for interactions.
+**Planned, not built yet:** a home page, one-tap **Let's jam** and **Custom jam**, the solo
+neck with shaded areas and diagonal arrows, and a short Learn wiki on the number system,
+CAGED shapes, pentatonic shapes and the looper method. See the
+[spec](docs/spec.md) for what's intended and the
+[plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
 
 ## Development
-
-_Scaffolding lands in phase 1 (see issues). Once it does:_
 
 ```sh
 npm install
 npm run dev      # local dev server
-npm run test     # vitest
-npm run build    # static production bundle
+npm test         # unit and component tests (Vitest)
+npm run lint     # ESLint
+npm run build    # type-check and build the static bundle
 npm run preview  # serve the built bundle
+npm run e2e      # end-to-end tests (Playwright)
 ```
 
-## Contributing / task handoff
+Before the first end-to-end run, install the browser with
+`npx playwright install chromium`. The tests use the dev server on port 5173, starting one
+if none is running.
 
-Each build phase is a self-contained GitHub issue that a fresh working session can pick up
-cold. The workflow per task:
+## Tech
 
-1. Pick the lowest-numbered open phase issue whose dependencies are closed (the tracking
-   issue lists the order).
-2. Branch from `main`: `git checkout -b phase-N-short-name`.
-3. Implement to the issue's acceptance criteria. Follow the spec; if the spec is wrong or
-   unclear, note it on the issue rather than guessing.
-4. Open a PR that closes the issue (`Closes #N`). Keep PRs scoped to one phase.
-5. `npm run test` and `npm run build` must pass before review.
+- React, TypeScript and Vite, built as a static site. React is the only runtime dependency.
+- Music theory is a small hand-written module in [`src/theory`](src/theory) (no theory library).
+- State lives in React context and `useReducer`. Nothing is stored: reloading starts afresh.
+- Tests: Vitest and React Testing Library, plus Playwright end to end.

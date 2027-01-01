@@ -12,7 +12,7 @@ function toDot({ string, fret, degree }: GripTone): FretPosition {
 }
 
 /**
- * Layers 1 + 2: the horizontal row of labelled mini fretboards, one full CAGED grip per
+ * The chord strip: the horizontal row of labelled mini fretboards, one full CAGED grip per
  * chord. A global step slides the whole set along the neck; a per-chord nudge bumps one
  * grip on its own.
  */

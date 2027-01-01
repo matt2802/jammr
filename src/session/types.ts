@@ -1,4 +1,4 @@
-/** The single `Session` object that drives the Jam Sheet (spec §4.3). */
+/** The single `Session` object that drives the Jam Sheet. */
 
 import type { DiatonicTriad } from '../theory';
 

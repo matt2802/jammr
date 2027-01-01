@@ -1,5 +1,5 @@
 /**
- * Layer 3 geometry: the key's pentatonic scale mapped across the full neck, plus the two
+ * Solo-board geometry: the key's pentatonic scale mapped across the full neck, plus the two
  * landmark boxes (shape 1 and shape 4) and the two diagonal extensions that stretch each
  * box across the neck.
  *

@@ -11,5 +11,5 @@ import { pitchClass } from './notes';
 /** Open-string pitch classes of standard tuning, indexed by `string - 1` (1 = high E). */
 export const OPEN_STRING_PC: readonly number[] = ['E', 'B', 'G', 'D', 'A', 'E'].map(pitchClass);
 
-/** Highest fret the app draws — a ~15-fret neck (spec §2). */
+/** Highest fret the app draws. */
 export const NECK_FRETS = 15;

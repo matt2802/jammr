@@ -24,7 +24,7 @@ function dedupe(tones: BoardTone[]): BoardTone[] {
 }
 
 /**
- * Layer 3: one large full-neck fretboard showing the key's pentatonic. The whole scale is
+ * One large full-neck fretboard showing the key's pentatonic. The whole scale is
  * drawn as a faint wash, with boxes 1 and 4 lifted out as full dots on top.
  */
 export function PentatonicBoard() {
