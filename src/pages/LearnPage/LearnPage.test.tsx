@@ -26,9 +26,7 @@ function renderTopic(topic: string, session?: Partial<Session>) {
 
 /** The prose, block by block, so words in neighbouring blocks don't run together. */
 function prose(container: HTMLElement): string {
-  const blocks = container.querySelectorAll(
-    '[data-testid="topic-text"] :is(h2, p, li), [data-testid="topic-text"]:is(h2, p, li)',
-  );
+  const blocks = container.querySelectorAll('[data-testid="topic-text"] :is(h2, p, li)');
   return [...blocks].map((el) => el.textContent).join(' ');
 }
 
@@ -183,13 +181,11 @@ describe.each(MAJOR_KEYS.map((key) => ({ key })))('facts in $key', ({ key }) => 
         { shape: 4, string: 5, name: 'A' },
       ] as const
     ).map(({ shape, string, name }, i) => {
-      const [, index, indexNote, pinky, pinkyNote] = text.match(
+      const [, index, pinky] = text.match(
         new RegExp(
-          `Shape ${shape} starts on the ${name} string: index finger at fret (\\d+) on (\\S+), pinky at fret (\\d+) on (\\S+)\\.`,
+          `[Ss]hape ${shape} covers frets (\\d+) to (\\d+), with its lowest roots on the ${name} string\\.`,
         ),
       )!;
-      expect(indexNote).toBe(minor);
-      expect(pinkyNote).toBe(key);
       expect(sounding(string, Number(index))).toBe(pitchClass(minor));
       expect(sounding(string, Number(pinky))).toBe(pitchClass(key));
       expect(Number(pinky) - Number(index)).toBe(3);
@@ -205,8 +201,21 @@ describe.each(MAJOR_KEYS.map((key) => ({ key })))('facts in $key', ({ key }) => 
         expect(variant).toBe(expected);
       }
       expect(drawn.every((d) => d.fret >= Number(index) && d.fret <= Number(pinky))).toBe(true);
+
+      // The finger rule is claimed for the lowest roots only: both are on the named string, the
+      // minor under the index finger and the major under the pinky. It fails on some higher string.
+      const roots = (label: string) =>
+        drawn.filter((d) => d.label === label).sort((a, b) => b.string - a.string);
+      expect(roots('6')[0]).toMatchObject({ string, fret: Number(index) });
+      expect(roots('1')[0]).toMatchObject({ string, fret: Number(pinky) });
+      expect(roots('1').some((d) => d.fret !== Number(pinky))).toBe(true);
+      expect(roots('6').some((d) => d.fret !== Number(index))).toBe(true);
       return { shape, index: Number(index) };
     });
+
+    expect(text).toContain(
+      `at those lowest roots your index finger is on ${minor}, the minor root, and your pinky is on ${key}, the major root. Higher strings can put the roots under other fingers`,
+    );
 
     const [lower, upper] = starts.sort((a, b) => a.index - b.index);
     expect(text).toContain(

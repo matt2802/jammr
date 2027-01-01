@@ -31,7 +31,7 @@ export function LooperMethod({ tonic }: { tonic: string }) {
       <h2>Start again</h2>
       <p>
         Erase the loop when you’ve had enough of it. Press Let’s jam for a new progression, or
-        change Key and play the same one somewhere else.
+        change Key and record the same one in another key.
       </p>
     </div>
   );

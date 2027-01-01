@@ -23,15 +23,15 @@ export function PentatonicShapes({ tonic }: { tonic: string }) {
     <>
       <div className="learn-page__text" data-testid="topic-text">
         <p>
-          In {keyLabel(tonic)}, find both shapes from their lowest roots. Shape 1 starts on the low
-          E string: index finger at fret {shape1.frets[0]} on {minor}, pinky at fret{' '}
-          {shape1.frets[1]} on {tonic}. Shape 4 starts on the A string: index finger at fret{' '}
-          {shape4.frets[0]} on {minor}, pinky at fret {shape4.frets[1]} on {tonic}.
+          In {keyLabel(tonic)}, shape 1 covers frets {shape1.frets[0]} to {shape1.frets[1]}, with
+          its lowest roots on the low E string. Shape 4 covers frets {shape4.frets[0]} to{' '}
+          {shape4.frets[1]}, with its lowest roots on the A string.
         </p>
         <h2>Major or minor</h2>
         <p>
-          The notes are the same; the home note changes. In {tonic} major, your pinky lands on the
-          root. In {minor} minor, your index finger does.
+          The notes are the same; the home note changes. In both shapes, at those lowest roots your
+          index finger is on {minor}, the minor root, and your pinky is on {tonic}, the major root.
+          Higher strings can put the roots under other fingers, so look for 1 and 6 in the diagrams.
         </p>
         <h2>Use the diagonals</h2>
         <p>
@@ -39,10 +39,11 @@ export function PentatonicShapes({ tonic }: { tonic: string }) {
           high strings and you reach shape {upper.shape} at fret {upper.frets[0]} on the high E.
           Press Diagonals on the solo neck to see each note on the way.
         </p>
-        <h2>End on a root</h2>
+        <h2>Ending a phrase</h2>
         <p>
-          Finish a phrase on a root and it sounds settled. Finish on another note and it sounds like
-          there is more to come.
+          Finish on a root to sound settled: {tonic} when {tonic} feels like home, {minor} when{' '}
+          {minor}m does. Other notes can work too, especially notes of the chord you’re playing
+          over.
         </p>
       </div>
       <div className="learn-page__visuals">

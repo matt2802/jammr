@@ -26,14 +26,15 @@ export function NumberSystem({ tonic }: { tonic: string }) {
         </p>
         <h2>The relative minor</h2>
         <p>
-          {keyLabel(tonic)} is one set of chords with two homes. Treat vi as home and the loop
-          sounds minor: vi–IV–I–V is {chordsFor(tonic, [6, 4, 1, 5])}. The numbers still count from
-          the major key, so {minor} stays vi.
+          {keyLabel(tonic)} is one set of chords with two homes. Start on vi and treat it as home,
+          and the progression leans minor: vi–IV–I–V is {chordsFor(tonic, [6, 4, 1, 5])}. The
+          numbers still count from the major key, so {minor} stays vi.
         </p>
         <h2>In your jam</h2>
         <p>
-          Change Key to move the whole loop. The numbers stay, the chords follow, and the shapes go
-          back to the new key’s starting position.
+          Change Key to move the whole progression. The numbers stay, the chords follow, and the
+          shapes go back to the new key’s starting position. A loop you’ve already recorded stays in
+          the old key, so record it again.
         </p>
       </div>
       <div className="learn-page__visuals">

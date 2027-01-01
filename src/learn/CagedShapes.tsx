@@ -37,8 +37,8 @@ export function CagedShapes({ tonic }: { tonic: string }) {
         </p>
         <h2>Separate the layers</h2>
         <p>
-          Play the second part in a different area from the first so you can hear both. Neck ▲ ▼
-          moves every chord together. △ ▽ under a chord moves only that one.
+          Play the second part in a different area from the first and the two are easier to hear
+          apart. Neck ▲ ▼ moves the whole set of chords. △ ▽ under a chord moves only that one.
         </p>
         <h2>Read the dots</h2>
         <p>

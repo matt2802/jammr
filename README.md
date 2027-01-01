@@ -15,9 +15,9 @@ your own looper, and jammr is the map.
 
 The approach follows the "3 Essential Skills" popularised by Dustin Hofsess (the Number
 System, the CAGED System, the Landmark Pentatonic System); see
-[his newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4) for the
+[their newsletter, volume 4](https://www.dustinhofsess.com/newsletter-archive/volume4) for the
 looper method. jammr implements those ideas in its own words and its own diagrams; it does
-not reproduce his course materials.
+not reproduce their course materials.
 
 ## Status
 
