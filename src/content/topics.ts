@@ -16,7 +16,7 @@ export function parseTopics(files: Record<string, string>): Topic[] {
     const file = `content/learn/${name}`;
     if (!/^[a-z0-9-]+\.md$/.test(name)) {
       throw new Error(
-        `${file}: rename the file using only small letters, numbers and hyphens, like "my-entry.md".`,
+        `${file}: rename the file using only small letters, numbers and hyphens, then ".md", like "my-entry.md".`,
       );
     }
     const { fields, body } = parsePage(file, text);
@@ -35,8 +35,9 @@ export function parseTopics(files: Record<string, string>): Topic[] {
   return topics.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 }
 
+// Every file, so that one saved without ".md" is refused rather than left out.
 export const TOPICS: readonly Topic[] = parseTopics(
-  import.meta.glob<string>('../../content/learn/*.md', {
+  import.meta.glob<string>('../../content/learn/*', {
     query: '?raw',
     import: 'default',
     eager: true,

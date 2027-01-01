@@ -21,7 +21,7 @@ Diagram captions, table headings and the Shape and Diagonal buttons are in the c
 
 To change another file in the same pull request, click its branch name (the second one, under the title), edit the file there and commit straight to that branch.
 
-Wording is never checked, so write what you like. If you rename a button, look for its old name in the other files too.
+The checks don’t judge your words, but keep buttons, headings and hints short, because the jam page has to fit a laptop screen. The rules for [links](#link-to-another-page) and for [anything in `{{ }}`](#show-the-players-key) are below. If you rename a button, look for its old name in the other files too.
 
 ## Add a wiki entry
 
@@ -74,14 +74,14 @@ In `progressions.md`, add a line under `## Major` or `## Minor`:
 ```
 
 - Use numbers 1 to 6 with spaces between them, as many as you like, and list each progression once. They count from the major key, even under `## Minor`.
-- The song is optional. Write it as Title, Artist. The last comma splits the two, so an artist with a comma in their name comes out slightly wrong: part of the name is styled as the title.
-- Any line starting with a bullet or dash (`-`, `*`, `+`, `•`, `–`, `—`) is read as a progression, so don't start a note with one.
+- The song is optional. Write it as Title, Artist.
+- Don't start a note with a dash or bullet; it is read as a progression.
 
 Let's jam and the tables in the Progressions entry both update. That entry also talks about particular progressions, so reread [its text](learn/progressions.md) afterwards.
 
 ## Show the player's key
 
-These fill themselves in for whatever key the player is in. They work in the text of wiki entries and the home page, and in `jam-title` in `labels.md`. They don't work in titles or other labels.
+These fill themselves in for whatever key the player is in. They work in the text below the `---` lines of wiki entries and `home.md`, and in `jam-title` in `labels.md`. They don't work in titles or other labels. Where there are numbers, use any from 1 to 6, as many as you like.
 
 | Write | In C / Am it shows |
 | --- | --- |
@@ -110,17 +110,12 @@ Put one of these on a line of its own, in a wiki entry or the home page text:
 
 ## If a check fails
 
-Nothing is published until it's fixed, so the live site is safe. On the pull request, click the failed check called **checks**, then open its **Unit tests** step. One mistake can set off several errors. The useful one names a file in `content/`, either in the message:
+Nothing is published until it's fixed, so the live site is safe. On the pull request, click the failed check called **checks**, then open its **Unit tests** step. One mistake can set off several errors, so search the log for `content/` to find the file. The error quotes the mistake and says what to do:
 
 ```
 Error: content/progressions.md line 12: "- 1 7 5 5" needs chord numbers from 1 to 6 with spaces between them, like "- 1 5 6 4: Song, Artist".
 ```
 
-or in a `FAIL` line just above it:
-
-```
-FAIL  src/content/content.test.tsx > content/learn/palm-muting.md has no mistakes
-Error: "[CAGED shapes](caged-shape.md)" doesn't link to a page in jammr. Link to an entry by its file name, like "[words](number-system.md)", or to "#/" or "#/jam".
-```
+If only **e2e** fails, some wording is most likely too long for the jam page. Shorten the button or heading you changed.
 
 Fix the file on the same branch, and the checks run again.

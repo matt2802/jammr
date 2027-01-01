@@ -112,6 +112,7 @@ it.each([
     name,
     HOME[name],
   ]),
+  ...TOPICS.map(({ slug, title }) => [`content/learn/${slug}.md`, 'title', title]),
 ])('%s: "%s" has no {{ }}, which would show as typed', (file, name, text) => {
   expect(text, `${file}: "${name}" can't use {{ }}. Write the words out instead.`).not.toContain(
     '{{',
