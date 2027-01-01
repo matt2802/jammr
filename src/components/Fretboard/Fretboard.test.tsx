@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { Fretboard } from './Fretboard';
-import { noteX, stringY } from './geometry';
+import { fretLineX, noteX, stringY, viewBox } from './geometry';
 
 describe('<Fretboard>', () => {
   it('renders without throwing', () => {
@@ -93,5 +93,80 @@ describe('<Fretboard>', () => {
       />,
     );
     expect(container.querySelectorAll('[data-testid="position-dot"]')).toHaveLength(2);
+  });
+
+  it('draws zones, arrows and ringed roots', () => {
+    const w: [number, number] = [0, 15];
+    const { container } = render(
+      <Fretboard
+        fretWindow={w}
+        zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]}
+        arrows={[{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }]}
+        positions={[{ string: 6, fret: 5, variant: 'ring' }]}
+      />,
+    );
+    const zone = container.querySelector('[data-testid="fret-zone"]')!;
+    expect(zone.getAttribute('x')).toBe(String(fretLineX(4, w)));
+    expect(zone.getAttribute('width')).toBe(String(fretLineX(8, w) - fretLineX(4, w)));
+    expect(container.textContent).toContain('Shape 1');
+    const arrow = container.querySelector('[data-testid="fret-arrow"]')!;
+    expect(arrow.getAttribute('x1')).toBe(String(noteX(3, w)));
+    expect(arrow.getAttribute('y2')).toBe(String(stringY(1)));
+    expect(container.querySelector('[data-testid="position-ring"]')!.getAttribute('fill')).toBe(
+      'white',
+    );
+  });
+
+  it('layers zones under the strings, and arrows between the strings and the dots', () => {
+    const { container } = render(
+      <Fretboard
+        fretWindow={[0, 15]}
+        zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]}
+        arrows={[{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }]}
+        positions={[{ string: 6, fret: 5 }]}
+      />,
+    );
+    const order = [...container.querySelectorAll('[data-testid]')].map((el) =>
+      el.getAttribute('data-testid'),
+    );
+    expect(order.indexOf('fret-zone')).toBeLessThan(order.indexOf('inlay'));
+    expect(order.indexOf('fret-arrow')).toBeGreaterThan(order.lastIndexOf('string-line'));
+    expect(order.indexOf('fret-arrow')).toBeLessThan(order.indexOf('position-dot'));
+  });
+
+  it('makes headroom above the top string for zone labels only when there are zones', () => {
+    const w: [number, number] = [0, 15];
+    const { width, height } = viewBox(w);
+    const plain = render(<Fretboard fretWindow={w} />);
+    expect(plain.container.querySelector('svg')!.getAttribute('viewBox')).toBe(
+      `0 0 ${width} ${height}`,
+    );
+
+    const zoned = render(
+      <Fretboard fretWindow={w} zones={[{ startFret: 5, endFret: 8, label: 'Shape 1' }]} />,
+    );
+    const [, top, , tall] = zoned.container
+      .querySelector('svg')!
+      .getAttribute('viewBox')!
+      .split(' ')
+      .map(Number);
+    expect(top).toBeLessThan(0);
+    expect(tall).toBe(height - top);
+  });
+
+  it('gives each board its own arrowhead marker', () => {
+    const arrows = [{ from: { string: 6, fret: 3 }, to: { string: 1, fret: 12 } }];
+    const { container } = render(
+      <>
+        <Fretboard fretWindow={[0, 15]} arrows={arrows} />
+        <Fretboard fretWindow={[0, 15]} arrows={arrows} />
+      </>,
+    );
+    const ids = [...container.querySelectorAll('marker')].map((m) => m.id);
+    expect(new Set(ids).size).toBe(2);
+    const ends = [...container.querySelectorAll('[data-testid="fret-arrow"]')].map((a) =>
+      a.getAttribute('marker-end'),
+    );
+    expect(ends).toEqual(ids.map((id) => `url(#${id})`));
   });
 });

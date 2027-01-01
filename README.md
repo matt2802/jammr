@@ -28,12 +28,11 @@ jammr is being cut back to a simpler app. Today it has a home page, one-tap **Le
 - **Edit chords**, which opens the key's six major and minor chords to tap into a progression
 - a chord strip with a CAGED shape for each chord: move all shapes along the neck, nudge one,
   reorder or remove chords; changing key keeps the numbers and transposes the chords
-- a static pentatonic board, with shapes 1 and 4 picked out on the full neck
+- a solo neck with shaded areas for pentatonic shapes 1 and 4, their roots and an arrow along
+  each diagonal, plus **Shape 1**, **Shape 4** and **Diagonals** buttons that add the scale notes
 
-**Planned, not built yet:** the solo neck with shaded areas, diagonal arrows and **Shape 1**,
-**Shape 4** and **Diagonals** highlight buttons, and a short Learn wiki on the number system,
-CAGED shapes, pentatonic shapes and the looper method. See the
-[spec](docs/spec.md) for what's intended and the
+**Planned, not built yet:** a short Learn wiki on the number system, CAGED shapes, pentatonic
+shapes and the looper method. See the [spec](docs/spec.md) for what's intended and the
 [plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
 
 ## Development

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_FRETS,
   boxWindow,
+  diagonalArrow,
   diagonalExtension,
   landmarkBox,
   pentatonicBoard,
 } from './fretboard';
 import type { BoardTone } from './fretboard';
+import { MAJOR_KEYS } from './keys';
 
 /** The tone on `string` at `fret`, or undefined. */
 function toneAt(tones: BoardTone[], string: number, fret: number): BoardTone | undefined {
@@ -87,7 +89,7 @@ describe('landmarkBox', () => {
 });
 
 describe('diagonalExtension', () => {
-  it('box 1 — the 6·4·2-root shape running from the nut through shape 1', () => {
+  it('box 1 — the 6·4·2-root shape running through shape 1', () => {
     expect(fretMap(diagonalExtension('C', 1))).toBe(
       '6:3,5 5:3,5,7 4:5,7 3:5,7,9 2:8,10 1:8,10,12',
     );
@@ -139,30 +141,62 @@ describe('diagonalExtension', () => {
     }
   });
 
-  it('drops to the lower octave when the natural placement runs off the top', () => {
-    // F#'s box-4 shape starts at fret 14 and all but one tone spills past fret 15 —
-    // so the whole shape shifts down an octave to the copy that fits the neck.
+  it('follows its area down the neck, clipped at the nut end', () => {
+    // F#'s shape 4 is shaded at frets 6-9, so its run sits there too.
     expect(fretMap(diagonalExtension('F#', 4))).toBe(
       '6:2,4,6 5:4,6 4:4,6,8 3:6,8 2:7,9,11 1:9,11',
     );
   });
 
-  it('shifts up an octave rather than lean on open strings', () => {
-    // G major's box 1 sits at the nut, so its natural placement plays four open strings.
-    // A diagonal is a moveable shape — take the fretted octave up the neck instead.
-    const run = diagonalExtension('G', 1);
-    expect(run.every((t) => t.fret > 0)).toBe(true);
-    expect(fretMap(run)).toBe('6:10,12 5:10,12,14 4:12,14 3:12,14 2:15 1:15');
+  it('follows its area up the neck, clipped at the top', () => {
+    // G's shape 1 is shaded at frets 12-15 rather than at the nut.
+    expect(fretMap(diagonalExtension('G', 1))).toBe('6:10,12 5:10,12,14 4:12,14 3:12,14 2:15 1:15');
   });
 
   it('keeps most of the shape on the neck for every selectable key', () => {
-    // The full shape is 15 tones; the worst-placed key (its natural octave half off one
-    // end, the other octave half off the other) still keeps 11 once we pick the better
-    // octave — never the near-empty sliver the un-fitted shape used to leave.
+    // The full shape is 15 tones; clipping at either end of the neck still leaves 11.
     for (const key of ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']) {
       for (const shape of [1, 4] as const) {
         expect(diagonalExtension(key, shape).length).toBeGreaterThanOrEqual(11);
       }
+    }
+  });
+
+  it('shares its shaded area\'s octave', () => {
+    expect(fretMap(diagonalExtension('D', 4))).toBe('6:2 5:2 4:2,4 3:2,4 2:3,5,7 1:5,7');
+  });
+});
+
+describe('diagonalArrow', () => {
+  it('runs from the lowest note on the low E to the highest on the high E', () => {
+    expect(diagonalArrow('C', 1)).toEqual({
+      from: { string: 6, fret: 3 },
+      to: { string: 1, fret: 12 },
+    });
+    expect(diagonalArrow('C', 4)).toEqual({
+      from: { string: 6, fret: 8 },
+      to: { string: 1, fret: 15 },
+    });
+    expect(diagonalArrow('G', 1)).toEqual({
+      from: { string: 6, fret: 10 },
+      to: { string: 1, fret: 15 },
+    });
+    expect(diagonalArrow('D', 4)).toEqual({
+      from: { string: 6, fret: 2 },
+      to: { string: 1, fret: 7 },
+    });
+  });
+
+  it.each(MAJOR_KEYS)('%s: areas fit the neck and arrows cross their own area', (key) => {
+    for (const shape of [1, 4] as const) {
+      const [lo, hi] = boxWindow(key, shape);
+      expect(lo).toBeGreaterThanOrEqual(1);
+      expect(hi).toBeLessThanOrEqual(BOARD_FRETS);
+      const { from, to } = diagonalArrow(key, shape);
+      const frets = [6, 5, 4, 3, 2, 1].map(
+        (s) => from.fret + ((6 - s) / 5) * (to.fret - from.fret),
+      );
+      expect(frets.some((f) => f >= lo && f <= hi)).toBe(true);
     }
   });
 });

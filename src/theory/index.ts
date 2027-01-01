@@ -21,6 +21,7 @@ export {
   BOARD_FRETS,
   boxWindow,
   cellKey,
+  diagonalArrow,
   diagonalExtension,
   landmarkBox,
   pentatonicBoard,

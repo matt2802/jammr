@@ -198,7 +198,7 @@ describe('<App> — jams', () => {
     expect(afterNudge.filter((f, i) => f !== beforeNudge[i])).toHaveLength(1);
   });
 
-  it('heads the chord and solo sections, with the full-neck pentatonic board', async () => {
+  it('heads the chord and solo sections, with the solo neck', async () => {
     render(<App />);
     await startCustomJam();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -207,7 +207,7 @@ describe('<App> — jams', () => {
     const solo = screen.getByRole('region', { name: 'Solo' });
     expect(within(solo).getByTestId('fretboard')).toHaveAttribute(
       'aria-label',
-      'Fretboard, frets 0 to 15',
+      'Solo neck in C / Am: shape 1 at frets 5 to 8, shape 4 at frets 12 to 15',
     );
   });
 });

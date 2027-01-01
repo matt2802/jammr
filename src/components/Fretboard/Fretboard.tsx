@@ -1,9 +1,19 @@
+import { useId } from 'react';
 import { fretLineX, inlayFrets, noteX, stringExtentX, stringY, viewBox } from './geometry';
 import { DEFAULT_TUNING, type FretboardProps, type FretPosition } from './types';
 
+/** Extra viewBox height above the neck, so zone labels clear dots on the top string. */
+const ZONE_LABEL_HEADROOM = 14;
+/** How far a zone's shading reaches past the outer strings. */
+const ZONE_OVERHANG = 13;
+const ARROW_COLOR = '#334155';
+const ARROWHEAD_LENGTH = 10;
+/** Gap between the arrowhead's tip and the note it points at, so a dot there leaves it visible. */
+const ARROW_TIP_INSET = 12;
+
 /**
  * The shared SVG fretboard primitive — reused identically for chord-strip mini grips
- * and the large pentatonic board (only `fretWindow`, size, and `positions` differ).
+ * and the large solo neck (only `fretWindow`, size, and what is drawn on it differ).
  *
  * Orientation (keep identical everywhere this is used):
  * - Horizontal neck, headstock to the LEFT: `fretWindow[0]` is the leftmost fret wire.
@@ -20,15 +30,22 @@ export function Fretboard({
   positions = [],
   color,
   overlays = [],
+  zones = [],
+  arrows = [],
   showStringLabels = true,
   className,
+  label,
 }: FretboardProps) {
   const [start, end] = fretWindow;
   const { width, height } = viewBox(fretWindow);
   const [leftEdge, rightEdge] = stringExtentX(fretWindow);
+  const headroom = zones.length > 0 ? ZONE_LABEL_HEADROOM : 0;
+  const arrowheadId = useId();
 
   const renderPosition = (position: FretPosition, key: string, layerColor?: string) => {
-    const isRoot = position.variant === 'root';
+    const variant = position.variant ?? 'dot';
+    const isRoot = variant === 'root';
+    const isRing = variant === 'ring';
     const cx = noteX(position.fret, fretWindow);
     const cy = stringY(position.string);
     const fill = position.color ?? layerColor ?? '#64748b';
@@ -36,13 +53,14 @@ export function Fretboard({
     return (
       <g key={key}>
         <circle
-          data-testid={isRoot ? 'position-root' : 'position-dot'}
+          data-testid={`position-${variant}`}
           cx={cx}
           cy={cy}
+          // A root's white stroke leaves 10 units of colour; a ring's outline ends there too.
           r={isRoot ? 11 : 9}
-          fill={fill}
-          stroke={isRoot ? 'white' : 'none'}
-          strokeWidth={isRoot ? 2 : 0}
+          fill={isRing ? 'white' : fill}
+          stroke={isRing ? fill : isRoot ? 'white' : 'none'}
+          strokeWidth={isRing || isRoot ? 2 : 0}
         />
         {position.label && (
           <text
@@ -52,7 +70,7 @@ export function Fretboard({
             dominantBaseline="central"
             fontSize={11}
             fontWeight={700}
-            fill="white"
+            fill={isRing ? fill : 'white'}
           >
             {position.label}
           </text>
@@ -65,11 +83,41 @@ export function Fretboard({
     <svg
       data-testid="fretboard"
       role="img"
-      aria-label={`Fretboard, frets ${start} to ${end}`}
-      viewBox={`0 0 ${width} ${height}`}
+      aria-label={label ?? `Fretboard, frets ${start} to ${end}`}
+      viewBox={`0 ${0 - headroom} ${width} ${height + headroom}`}
       width="100%"
       className={className}
     >
+      {zones.map(({ startFret, endFret, label }, i) => {
+        const x = fretLineX(startFret - 1, fretWindow);
+        const zoneWidth = fretLineX(endFret, fretWindow) - x;
+        return (
+          <g key={i}>
+            <rect
+              data-testid="fret-zone"
+              x={x}
+              y={stringY(1) - ZONE_OVERHANG}
+              width={zoneWidth}
+              height={stringY(6) - stringY(1) + 2 * ZONE_OVERHANG}
+              rx={8}
+              fill="#f59e0b"
+              fillOpacity={0.14}
+            />
+            <text
+              x={x + zoneWidth / 2}
+              y={stringY(1) - 22}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={12}
+              fontWeight={700}
+              fill="#92400e"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+
       {inlayFrets(fretWindow).map(({ fret, dots }) => {
         // Inlays sit centred in their fret space — the same x a fretted note dot would use.
         const cx = noteX(fret, fretWindow);
@@ -138,6 +186,43 @@ export function Fretboard({
             {tuning[6 - string]}
           </text>
         ))}
+
+      {arrows.length > 0 && (
+        <marker
+          id={arrowheadId}
+          markerUnits="userSpaceOnUse"
+          markerWidth={ARROWHEAD_LENGTH}
+          markerHeight={8}
+          refX={ARROWHEAD_LENGTH + ARROW_TIP_INSET}
+          refY={4}
+          orient="auto"
+        >
+          <path d={`M0,0 L${ARROWHEAD_LENGTH},4 L0,8 Z`} fill={ARROW_COLOR} />
+        </marker>
+      )}
+      {arrows.map(({ from, to }, i) => {
+        const x1 = noteX(from.fret, fretWindow);
+        const y1 = stringY(from.string);
+        const x2 = noteX(to.fret, fretWindow);
+        const y2 = stringY(to.string);
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        // The line ends inside the arrowhead rather than running on past its tip.
+        const drawn = Math.max(length - ARROW_TIP_INSET - ARROWHEAD_LENGTH / 2, 0);
+        return (
+          <line
+            key={i}
+            data-testid="fret-arrow"
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            stroke={ARROW_COLOR}
+            strokeWidth={2}
+            strokeDasharray={`${drawn} ${length}`}
+            markerEnd={`url(#${arrowheadId})`}
+          />
+        );
+      })}
 
       {positions.map((position, i) => renderPosition(position, `base-${i}`, color))}
 
