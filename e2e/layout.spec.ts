@@ -175,7 +175,13 @@ test('every control has a name and shows where the keyboard is', async ({ page }
 test('a jam can be started by keyboard alone', async ({ page }) => {
   await page.goto('/');
   const letsJam = page.getByTestId('lets-jam');
-  for (let i = 0; i < 5 && !(await letsJam.evaluate((el) => el === document.activeElement)); i++) {
+  // The home page's own text may put any number of links ahead of the button.
+  const stops = await page.locator('a[href], button').count();
+  for (
+    let i = 0;
+    i < stops && !(await letsJam.evaluate((el) => el === document.activeElement));
+    i++
+  ) {
     await page.keyboard.press('Tab');
   }
   await expect(letsJam).toBeFocused();

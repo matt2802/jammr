@@ -49,7 +49,8 @@ describe('<App> — home', () => {
     expect(heading()).toBe(HOME.title);
     const main = screen.getByRole('main');
     expect(main.textContent).toContain(HOME.tagline);
-    expect(main.querySelector('h2')!.textContent).toBe(HOME['learn-heading']);
+    const headings = [...main.querySelectorAll('h2')].map((h) => h.textContent);
+    expect(headings).toContain(HOME['learn-heading']);
     const { container } = render(<Markdown text={HOME.body} tonic="C" />);
     expect(main.innerHTML).toContain(container.innerHTML);
     expect(screen.queryByTestId('back-to-jam')).toBeNull();

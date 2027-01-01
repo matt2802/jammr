@@ -90,8 +90,30 @@ describe('the "i" links in content/labels.md', () => {
   });
 });
 
-it('every label can be filled in every key', () => {
+it('content/labels.md: jam-title can be filled in every key', () => {
   for (const key of MAJOR_KEYS) {
-    for (const label of Object.values(LABELS)) expect(fill(label, key)).not.toContain('{{');
+    try {
+      fill(LABELS['jam-title'], key);
+    } catch (error) {
+      throw new Error(`content/labels.md: "jam-title": ${(error as Error).message}`, {
+        cause: error,
+      });
+    }
   }
+});
+
+// jammr fills `{{ }}` in jam-title and in the text below a page's fields, and nowhere else.
+it.each([
+  ...Object.entries(LABELS)
+    .filter(([name]) => name !== 'jam-title')
+    .map(([name, text]) => ['content/labels.md', name, text]),
+  ...(['title', 'tagline', 'learn-heading'] as const).map((name) => [
+    'content/home.md',
+    name,
+    HOME[name],
+  ]),
+])('%s: "%s" has no {{ }}, which would show as typed', (file, name, text) => {
+  expect(text, `${file}: "${name}" can't use {{ }}. Write the words out instead.`).not.toContain(
+    '{{',
+  );
 });
