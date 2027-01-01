@@ -83,28 +83,56 @@ describe('sessionReducer — key', () => {
   });
 });
 
-describe('sessionReducer — clearing the progression', () => {
-  it('empties the progression but holds the current key', () => {
-    const next = sessionReducer(
-      session({ key: 'D', progression: [C, G, Am] }),
-      { type: 'clearProgression' },
-    );
-    expect(next.progression).toEqual([]);
-    expect(next.key).toBe('D');
+describe('sessionReducer — jams', () => {
+  it('starts with no jam and the picker closed', () => {
+    expect(initialSession).toMatchObject({ started: false, editing: false });
   });
 
-  it('resets per-chord overrides and the CAGED position', () => {
+  it('startJam replaces everything, even mid-edit', () => {
     const next = sessionReducer(
       session({
-        key: 'D',
-        progression: [C, G],
-        perChordShapeOverrides: { 0: 2 },
+        started: true,
+        editing: true,
+        perChordShapeOverrides: { 0: 1 },
         cagedPositionIndex: 3,
       }),
-      { type: 'clearProgression' },
+      { type: 'startJam', jam: { key: 'G', numbers: [6, 4, 1, 5] } },
     );
-    expect(next.perChordShapeOverrides).toEqual({});
-    expect(next.cagedPositionIndex).toBe(1); // D major's first barre position, skipping open D
+    expect(next).toEqual({
+      key: 'G',
+      progression: triadsForNumbers('G', [6, 4, 1, 5]),
+      cagedPositionIndex: defaultPosition(pitchClass('G')),
+      perChordShapeOverrides: {},
+      started: true,
+      editing: false,
+    });
+  });
+
+  it('startCustom keeps the key, empties the chords and opens the picker', () => {
+    const next = sessionReducer(
+      session({
+        key: 'A',
+        progression: [C, G],
+        perChordShapeOverrides: { 0: 1 },
+        cagedPositionIndex: 3,
+      }),
+      { type: 'startCustom' },
+    );
+    expect(next).toEqual({
+      key: 'A',
+      progression: [],
+      cagedPositionIndex: defaultPosition(pitchClass('A')),
+      perChordShapeOverrides: {},
+      started: true,
+      editing: true,
+    });
+  });
+
+  it('opens and closes the picker without touching the chords', () => {
+    const state = session({ started: true, progression: [C, G] });
+    const open = sessionReducer(state, { type: 'setEditing', editing: true });
+    expect(open).toEqual({ ...state, editing: true });
+    expect(sessionReducer(open, { type: 'setEditing', editing: false })).toEqual(state);
   });
 });
 

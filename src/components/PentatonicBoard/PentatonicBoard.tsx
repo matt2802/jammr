@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Fretboard } from '../Fretboard';
 import type { FretPosition } from '../Fretboard';
 import { BOARD_FRETS, cellKey, landmarkBox, pentatonicBoard } from '../../theory';
@@ -24,18 +25,22 @@ function dedupe(tones: BoardTone[]): BoardTone[] {
 }
 
 /**
- * One large full-neck fretboard showing the key's pentatonic. The whole scale is
+ * The Solo section: one large full-neck fretboard showing the key's pentatonic. The whole scale is
  * drawn as a faint wash, with boxes 1 and 4 lifted out as full dots on top.
  */
 export function PentatonicBoard() {
   const { session } = useSession();
   const { key } = session;
+  const headingId = useId();
 
   const board = pentatonicBoard(key);
   const emphasised = dedupe([...landmarkBox(key, 1), ...landmarkBox(key, 4)]);
 
   return (
-    <section className="pentatonic-board" data-testid="pentatonic-board" aria-label="Pentatonic board">
+    <section data-testid="pentatonic-board" aria-labelledby={headingId}>
+      <div className="section-head">
+        <h2 id={headingId}>Solo</h2>
+      </div>
       <div className="pentatonic-board__board">
         <Fretboard
           fretWindow={[0, BOARD_FRETS]}

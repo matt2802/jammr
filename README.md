@@ -21,18 +21,18 @@ not reproduce his course materials.
 
 ## Status
 
-jammr is being cut back to a simpler app. Today it is a single page with:
+jammr is being cut back to a simpler app. Today it has a home page, one-tap **Let's jam**
+(a random progression and key) and **Custom jam** (start empty), and a jam page with:
 
 - a key picker listing 12 major keys, each paired with its relative minor (`C / Am`)
-- a palette of the key's six major and minor chords, which you tap to build a progression
+- **Edit chords**, which opens the key's six major and minor chords to tap into a progression
 - a chord strip with a CAGED shape for each chord: move all shapes along the neck, nudge one,
   reorder or remove chords; changing key keeps the numbers and transposes the chords
 - a static pentatonic board, with shapes 1 and 4 picked out on the full neck
 
-**Planned, not built yet:** a home page, one-tap **Let's jam** and **Custom jam**, the solo
-neck with shaded areas, diagonal arrows and **Shape 1**, **Shape 4** and **Diagonals**
-highlight buttons, and a short Learn wiki on the number system, CAGED shapes, pentatonic
-shapes and the looper method. See the
+**Planned, not built yet:** the solo neck with shaded areas, diagonal arrows and **Shape 1**,
+**Shape 4** and **Diagonals** highlight buttons, and a short Learn wiki on the number system,
+CAGED shapes, pentatonic shapes and the looper method. See the
 [spec](docs/spec.md) for what's intended and the
 [plan](docs/superpowers/plans/2027-01-01-simplify-jammr.md) for the order.
 

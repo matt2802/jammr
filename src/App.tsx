@@ -1,24 +1,21 @@
 import { SessionProvider } from './session';
-import { KeyPicker } from './components/KeyPicker';
-import { ChordPalette } from './components/ChordPalette';
-import { ChordStrip } from './components/ChordStrip';
-import { PentatonicBoard } from './components/PentatonicBoard';
+import { useHashRoute } from './routing';
+import { HomePage } from './pages/HomePage';
+import { JamPage } from './pages/JamPage';
 import './App.css';
 
-/**
- * The Jam Sheet: pick a key, add its chords to a progression, see a CAGED grip for each,
- * and solo over the pentatonic board underneath.
- */
+function CurrentPage() {
+  // Learn addresses show home until the wiki is built.
+  return useHashRoute().page === 'jam' ? <JamPage /> : <HomePage />;
+}
+
+/** One session sits above every page, so moving between them keeps the jam. */
 function App() {
   return (
     <SessionProvider>
-      <main className="jam-sheet">
-        <h1 className="jam-sheet__title">jammr</h1>
-        <KeyPicker />
-        <ChordPalette />
-        <ChordStrip />
-        <PentatonicBoard />
-      </main>
+      <div className="jam-sheet">
+        <CurrentPage />
+      </div>
     </SessionProvider>
   );
 }

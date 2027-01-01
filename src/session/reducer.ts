@@ -18,6 +18,8 @@ export const initialSession: Session = {
   progression: [],
   cagedPositionIndex: defaultPosition(pitchClass('C')),
   perChordShapeOverrides: {},
+  started: false,
+  editing: false,
 };
 
 /** Drop the removed slot and slide every higher slot key down by one. */
@@ -72,8 +74,20 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
     case 'appendChord':
       return { ...state, progression: [...state.progression, action.chord] };
 
-    case 'clearProgression':
-      return restart(state, state.key, []);
+    case 'startJam': {
+      const { key, numbers } = action.jam;
+      return {
+        ...restart(state, key, triadsForNumbers(key, numbers)),
+        started: true,
+        editing: false,
+      };
+    }
+
+    case 'startCustom':
+      return { ...restart(state, state.key, []), started: true, editing: true };
+
+    case 'setEditing':
+      return { ...state, editing: action.editing };
 
     case 'removeChord': {
       if (!state.progression[action.slot]) return state;
