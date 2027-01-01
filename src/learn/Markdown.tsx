@@ -13,7 +13,8 @@ const VISUAL_LINE = new RegExp(
 /** The address in the app for a link as written: an entry's file name, or a page's address. */
 function addressOf(href: string): string | undefined {
   if (href === '#/' || href === '#/jam') return href;
-  const topic = TOPICS.find(({ slug }) => href === `${slug}.md` || href === `learn/${slug}.md`);
+  const file = href.replace(/^\.\//, '');
+  const topic = TOPICS.find(({ slug }) => file === `${slug}.md` || file === `learn/${slug}.md`);
   return topic && `#/learn/${topic.slug}`;
 }
 

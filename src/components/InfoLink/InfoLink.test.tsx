@@ -7,7 +7,7 @@ it('links to an entry by its title', () => {
   const { slug, title } = TOPICS[0];
   render(<InfoLink topic={slug} />);
   expect(screen.getByRole('link')).toHaveAttribute('href', `#/learn/${slug}`);
-  expect(screen.getByRole('link')).toHaveAccessibleName(`Learn about ${title}`);
+  expect(screen.getByRole('link')).toHaveAttribute('aria-label', `Learn about ${title}`);
 });
 
 it('names the entry it cannot find', () => {

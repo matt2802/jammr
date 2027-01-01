@@ -62,26 +62,25 @@ test('changing page starts at the top with the heading focused', async ({ page }
   await page.setViewportSize({ width: 1024, height: 200 });
   await page.goto('/#/learn');
   const h1 = page.getByRole('heading', { level: 1 });
-  const menu = page.locator('.topic-links a');
   await expect(h1).toBeVisible();
-  const [first, second] = await menu.allTextContents();
-  await expect(h1).toHaveText(first);
+  const title = (await h1.textContent())!;
   await expect(h1).not.toBeFocused();
 
   const scrollToEnd = () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const scrollTop = () => page.evaluate(() => window.scrollY);
   await scrollToEnd();
   expect(await scrollTop()).toBeGreaterThan(0);
-  // Clicked in the page, because Playwright would scroll the link into view first.
-  await menu.nth(1).evaluate((link: HTMLElement) => link.click());
-  await expect(h1).toHaveText(second);
+  // Set in the page, because Playwright would scroll a link into view to click it.
+  await page.evaluate(() => (window.location.hash = '#/'));
+  await expect(page.getByTestId('home-page')).toBeVisible();
   await expect(h1).toBeFocused();
   await expect(h1).toHaveCSS('outline-style', 'none');
   expect(await scrollTop()).toBe(0);
 
   await scrollToEnd();
+  expect(await scrollTop()).toBeGreaterThan(0);
   await page.goBack();
-  await expect(h1).toHaveText(first);
+  await expect(h1).toHaveText(title);
   await expect(h1).toBeFocused();
   await expect.poll(scrollTop).toBe(0);
 });

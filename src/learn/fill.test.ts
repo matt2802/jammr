@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fill } from './fill';
-import { MAJOR_KEYS, diagonalExtension, pitchClass, relativeMinor } from '../theory';
+import { MAJOR_KEYS, diagonalExtension, interval, pitchClass, relativeMinor } from '../theory';
 import { OPEN_STRING_PC } from '../theory/tuning';
 
 describe('fill', () => {
@@ -35,6 +35,19 @@ describe('fill', () => {
 
   it('refuses a placeholder that is never closed', () => {
     expect(() => fill('In {{key}.', 'C')).toThrow(/"{{"/);
+  });
+
+  it.each(MAJOR_KEYS)('names the right chords in %s, and two frets higher', (key) => {
+    const up = fill('{{key-up}}', key).split(' / ')[0];
+    expect(interval(key, up)).toBe(2);
+    for (const [placeholder, tonic] of [
+      ['{{chords 1 5 6 4}}', key],
+      ['{{chords-up 1 5 6 4}}', up],
+    ]) {
+      const chords = fill(placeholder, key).split('–');
+      expect(chords.map((chord) => interval(tonic, chord.replace('m', '')))).toEqual([0, 7, 9, 5]);
+      expect(chords.map((chord) => chord.endsWith('m'))).toEqual([false, false, true, false]);
+    }
   });
 
   it.each(MAJOR_KEYS)('puts the shapes and their roots on the right frets in %s', (key) => {

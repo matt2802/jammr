@@ -19,7 +19,7 @@ describe.each(TOPICS)('<LearnPage> $slug', ({ slug, title, body }) => {
       TOPICS.map((t) => [t.title, `#/learn/${t.slug}`]),
     );
     expect(links.filter((a) => a.hasAttribute('aria-current'))).toHaveLength(1);
-    expect(getByRole('link', { current: 'page' })).toHaveTextContent(title);
+    expect(getByRole('link', { current: 'page' }).textContent).toBe(title);
   });
 
   it('shows its entry in the jam’s key', () => {
@@ -40,5 +40,5 @@ describe.each(TOPICS)('<LearnPage> $slug', ({ slug, title, body }) => {
 
 it.each(['', 'nope'])('shows the first entry for the address %j', (topic) => {
   const { getByRole } = renderTopic(topic);
-  expect(getByRole('heading', { level: 1 })).toHaveTextContent(TOPICS[0].title);
+  expect(getByRole('heading', { level: 1 }).textContent).toBe(TOPICS[0].title);
 });

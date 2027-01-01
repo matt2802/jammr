@@ -16,6 +16,7 @@ describe('<Markdown>', () => {
   it.each([
     [`${slug}.md`, `#/learn/${slug}`],
     [`learn/${slug}.md`, `#/learn/${slug}`],
+    [`./${slug}.md`, `#/learn/${slug}`],
     ['#/', '#/'],
     ['#/jam', '#/jam'],
   ])('links %s to %s', (written, href) => {
