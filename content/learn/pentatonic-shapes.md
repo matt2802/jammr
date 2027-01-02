@@ -25,7 +25,7 @@ You can repeat the index or pinky rule on the A string with shape 4.
 
 ## The 3 / 2 system
 
-You can also play the pentatonic shapes diagnally, along the neck, which helps cover more sonic ground in a single scale. Its great for lines which build up or down the neck. This is also called the 3 / 2 system, because you play 3 notes on one string, then 2 on the next, and so on.
+You can also play the pentatonic scales diagnally, along the neck, which helps cover more sonic ground in a single scale. Its great for lines which build up or down the neck. This is also called the 3 / 2 system, because you play 3 notes on one string, then 2 on the next, and so on.
 
 TODO - add diagrams here
 
