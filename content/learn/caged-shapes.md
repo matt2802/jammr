@@ -3,18 +3,24 @@ title: CAGED shapes
 order: 3
 ---
 
-Each chord has several homes on the neck, named after the open chords they look like: C, A, G, E and D. In {{key}}, {{major}} (I) is an E shape from its root on the low E string, or an A shape from its root on the A string.
+Each chord can be played up and down the neck, in a shape named after the open chords they look like: C, A, G, E and D. In {{key}}, {{major}} (I) could look like an E shape from its root on the low E string, or an A shape from its root on the A string.
 
 {{diagram caged-shapes}}
 
-## Read the dots
+## Solving the CAGED shapes
 
-1 is the root, 3 is a major third, b3 is a minor third and 5 is the fifth. Part of a shape is enough: in an E or A shape, the D, G and B strings already give you all three.
+Its very useful to choose shapes for each chord in the progression that are around the same place in the neck. This means its easy to play without moving up and down the neck.
 
-## Stay close
+jammr helps you do this by finding useable caged shapes for each chord, that are near to each other and in the "sweet spot" around frets 5-7.
 
-Choose the next chord’s nearest shape and you avoid big jumps. With {{major}} as the E shape shown above, {{chords 4}} (IV) is an A shape in the same position.
+You can use the arrow buttons to move every shape up and down the neck together, or move a single shape.
 
-## Separate the layers
+## Triads
 
-Play the second part in a different area from the first and the two are easier to hear apart. Neck ▲ ▼ moves the whole set of chords. △ ▽ under a chord moves only that one.
+A triad is when you play 3 notes from the full chord shape, one of each degree (1st, 3rd, 5th). They are useful to build rythmn guitar parts or add interest to you backing track.
+
+Playing the entire shape will normally sound muddy when layering over the full chords.
+
+## Why is this important in my jam?
+
+Use the solved caged shapes to build a second layer in your jam. Try arpegiating the triads, strumming them at the start of each bar, or in a complementary rhythm to your chord progression.
