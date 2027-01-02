@@ -21,7 +21,7 @@ In shape 1, find the {{minor-root}} on the low E string with your index finger, 
 
 If you instead find the {{minor-root}} on the low E string with your pinky finger, this puts you in position to play the {{minor-root}} major pentatonic.
 
-You can repeat the index or pinky rule on the A string to with shape 4.
+You can repeat the index or pinky rule on the A string with shape 4.
 
 ## The 3 / 2 system
 
