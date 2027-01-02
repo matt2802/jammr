@@ -3,20 +3,22 @@ title: Progressions
 order: 2
 ---
 
-Let’s jam picks from these progressions, with one chord to a bar. Here they are in {{key}}.
+Chord progressions are a sequence of chords defined using the number system, that are commonly played in a looping pattern in popular music. Songs often use more than one progression - for example, during the verse and chorus.
 
-## Home on I
+Some common progressions are extremely popular across popular music.
 
-I feels like home, IV moves away from it and V pulls back towards it. The first two progressions are the same four chords in a different order. Swap IV for ii in I–vi–IV–V and you get I–vi–ii–V; the swap is smooth because ii and IV share two notes.
+If you select "Let's jam", jammr will choose a chord progression for you from a small selection of popular progressions. You can also add your own progression.
+
+## Major Progressions
 
 {{progressions major}}
 
-## Home on vi
-
-These start on the minor chord and sound darker. vi–IV–I–V is I–V–vi–IV started from its third chord, and vi–I–V–IV puts the same four in another order. vi–V–IV–V walks down and turns back.
+## Minor Progressions
 
 {{progressions minor}}
 
-## Playing along
+## Why is this important in my jam?
 
-The songs may be in another key, hold some chords for longer, or change in other sections. Listen for the pattern, then find it in your jam’s key.
+The chord progression should form the first layer of your loop. Pick a rythmn, and strum through cleanly and in time. Its recommended to use open chords or low barre chords, to leave plenty of room for extra guitar on top.
+
+Make sure your loop smoothly repeats without an awkward crossover so you can play over it.
