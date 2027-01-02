@@ -11,7 +11,7 @@ edit-chords: Edit chords
 add-chord: Add chord
 no-chords: Press Edit chords to add some.
 no-chords-editing: Add chords with the picker above.
-credit: Based on Dustin Hofsess’s approach, in jammr’s own words.
+credit: jammr wiki by Matt Chambers
 key-info: number-system
 chords-info: caged-shapes
 solo-info: pentatonic-shapes
