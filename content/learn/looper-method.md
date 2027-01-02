@@ -3,25 +3,31 @@ title: The looper method
 order: 5
 ---
 
-Build a jam in three layers, then clear the looper and build another.
+jammr is designed to help you practise with yourself using a looper pedal, by making real music. It follows a 3 layer approach that mimics how many real songs are built.
 
-## Foundation
+## Chord progression
 
-Record the progression cleanly with a plain, steady strum. If the timing slips, record it again, because everything else sits on top of it.
+Record your chord progression cleanly with a plain, steady strum. Its recomended to start with open chords. By varying the strumming pattern, see how you can create different vibes already.
+
+As this is your first layer, be careful to keep the timing tight, because everything else sits on top of it.
 
 ## Second part
 
-Use Neck ▲ ▼ to move the chords to a different area, then record something that contrasts with the foundation:
+Use Neck ▲ ▼ to pick caged shapes in an area you like, then use them to record the next layer that builds upon the foundation. Expermiment with different methods to build different sounding loops:
 
-- Arpeggios: pick the chord one note at a time.
-- Sustained chords: strum once and let it ring.
-- Syncopation: play short chords between the beats.
-- Double-stops: play two notes together. In E and A shapes, the third and fifth are on neighbouring strings.
+- Arpeggios: pick the triad one note at a time.
+- Sustained triads: strum once and let it ring.
+- Syncopation: play short triads between the beats.
+- Double-stops: play two notes together.
 
 ## Solo
 
-Play over both layers in {{key}}. Start from the roots in shape 1 or shape 4 and use the diagonals to move between them.
+Keep your loop rolling, and use the pentatonic shapes freely to play over the top. Try building short, melodic phrases, and repeating them or varying them. 
+
+Every note in the pentatonic scale works over every chord, but try to remember where your roots are. By starting or finishing on a root, it can help to make a phrase feel complete.
 
 ## Start again
 
-Erase the loop when you’ve had enough of it. Press Let’s jam for a new progression, or change Key and record the same one in another key.
+Stop the loop when you’ve had enough of it. Press Let’s jam for a new progression, or change Key and record the same one in another key.
+
+If you played some music you liked, amazing! Think about what you played and why you liked it. Is it something you can remember for another jam, or use to write a song? Learning like this will help you become a more confident player.
